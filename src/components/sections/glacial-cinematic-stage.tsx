@@ -12,6 +12,8 @@ import type { S01StripeVariant } from "@/lib/glacier/cinematic-s01-stripes";
 import { clamp01, ramp } from "@/lib/glacier/cinematic-shot-plan";
 import { ABOUT_PROGRESS, CHAPTER_WINDOWS, CINEMATIC_TRAVEL, REVIEW_SHOTS } from "@/lib/glacier/cinematic-timing";
 
+import { S01Wordmark } from "./s01-wordmark";
+
 type Props = {
   children: ReactNode;
   label: string;
@@ -29,6 +31,10 @@ function parseS01AtmosphereVariant(value: string | null): S01AtmosphereVariant {
 
 function parseS01StripeVariant(value: string | null): S01StripeVariant {
   return value === "precision" || value === "bold" ? value : "off";
+}
+
+function parseS01IdentityVariant(value: string | null) {
+  return value === "precision" || value === "signature" ? value : null;
 }
 
 export function GlacialCinematicStage({ children, label, skipLabel, scrollLabel, ghostWords, previewIdentity }: Props) {
@@ -57,11 +63,17 @@ export function GlacialCinematicStage({ children, label, skipLabel, scrollLabel,
     const s01Atmosphere = s01Stripe === "off" ? requestedAtmosphere : "dense";
     const hasS01Atmosphere = s01Atmosphere !== "off";
     const backgroundOnly = s01Preview && hasS01Atmosphere && params.has("s01BackgroundOnly");
+    const s01Identity = s01Preview ? parseS01IdentityVariant(params.get("s01Identity")) : null;
+    const identityDiagnostic = s01Identity !== null && params.get("s01Wordmark") === "diagnostic";
     stage.classList.toggle("is-s01-preview", s01Preview);
     stage.classList.toggle("is-s01-diagnostic", s01Diagnostic);
     stage.classList.toggle("has-s01-guides", s01Preview && params.has("s01Guides") && !s01Diagnostic);
     stage.classList.toggle("has-s01-atmosphere", s01Preview && hasS01Atmosphere);
     stage.classList.toggle("is-s01-background-only", backgroundOnly);
+    stage.classList.toggle("has-s01-identity", s01Identity !== null);
+    stage.classList.toggle("is-s01-identity-precision", s01Identity === "precision");
+    stage.classList.toggle("is-s01-identity-signature", s01Identity === "signature");
+    stage.classList.toggle("has-s01-wordmark-diagnostic", identityDiagnostic);
     document.documentElement.classList.toggle("has-s01-background-only", backgroundOnly);
     gsap.registerPlugin(ScrollTrigger);
     const media = gsap.matchMedia();
@@ -139,7 +151,7 @@ export function GlacialCinematicStage({ children, label, skipLabel, scrollLabel,
       return () => {
         fallbackRef.current = null;
         media.revert();
-        stage.classList.remove("is-s01-preview", "is-s01-diagnostic", "has-s01-guides", "has-s01-atmosphere", "is-s01-background-only");
+        stage.classList.remove("is-s01-preview", "is-s01-diagnostic", "has-s01-guides", "has-s01-atmosphere", "is-s01-background-only", "has-s01-identity", "is-s01-identity-precision", "is-s01-identity-signature", "has-s01-wordmark-diagnostic");
         document.documentElement.classList.remove("has-s01-background-only");
         panels.forEach((panel) => {
           panel.inert = false;
@@ -313,8 +325,27 @@ export function GlacialCinematicStage({ children, label, skipLabel, scrollLabel,
       {process.env.NODE_ENV === "development" && (
         <div className="s01-preview-identity">
           <p className="s01-preview-label">{previewIdentity.label}</p>
-          <p className="s01-preview-name">{previewIdentity.name}</p>
+          <p className="s01-preview-name">
+            <span className="s01-wordmark-semantic">{previewIdentity.name}</span>
+            <span aria-hidden="true" className="s01-wordmark-baseline">{previewIdentity.name}</span>
+            <S01Wordmark className="s01-wordmark s01-wordmark-precision" name={previewIdentity.name} variant="precision" />
+            <S01Wordmark className="s01-wordmark s01-wordmark-signature" name={previewIdentity.name} variant="signature" />
+          </p>
           <p className="s01-preview-career">{previewIdentity.career}</p>
+        </div>
+      )}
+      {process.env.NODE_ENV === "development" && (
+        <div aria-hidden="true" className="s01-wordmark-diagnostic">
+          <div className="s01-wordmark-diagnostic-row s01-diagnostic-solid">
+            <span>SOLID / SPECULAR WHITE</span>
+            <S01Wordmark className="s01-wordmark s01-wordmark-precision" name={previewIdentity.name} variant="precision" />
+            <S01Wordmark className="s01-wordmark s01-wordmark-signature" name={previewIdentity.name} variant="signature" />
+          </div>
+          <div className="s01-wordmark-diagnostic-row s01-diagnostic-outline">
+            <span>OUTLINE / ACID GREEN</span>
+            <S01Wordmark className="s01-wordmark s01-wordmark-precision" name={previewIdentity.name} treatment="outline" variant="precision" />
+            <S01Wordmark className="s01-wordmark s01-wordmark-signature" name={previewIdentity.name} treatment="outline" variant="signature" />
+          </div>
         </div>
       )}
       {process.env.NODE_ENV === "development" && (
