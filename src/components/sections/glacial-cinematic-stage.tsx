@@ -6,6 +6,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useTranslations } from "next-intl";
 
 import type { CinematicInspection, CinematicSceneController } from "@/lib/glacier/cinematic-scene";
+import type { S01PoseVariant } from "@/lib/glacier/cinematic-animation";
 import type { S01AtmosphereVariant } from "@/lib/glacier/cinematic-s01-atmosphere";
 import type { S01LookVariant } from "@/lib/glacier/cinematic-s01-look";
 import type { S01StripeVariant } from "@/lib/glacier/cinematic-s01-stripes";
@@ -44,6 +45,10 @@ function parseS01HudVariant(value: string | null) {
 
 function parseS01HudState(value: string | null) {
   return value === "initialization" ? "initialization" : "standby";
+}
+
+function parseS01PoseVariant(value: string | null): S01PoseVariant {
+  return value === "subtle-bow" || value === "dormant" ? value : "neutral";
 }
 
 export function GlacialCinematicStage({ children, label, skipLabel, scrollLabel, ghostWords, previewIdentity }: Props) {
@@ -238,6 +243,7 @@ export function GlacialCinematicStage({ children, label, skipLabel, scrollLabel,
     const requestedS01Stripe = s01Value !== null ? parseS01StripeVariant(params.get("s01Stripe")) : "off";
     const s01Hud = s01Value !== null ? parseS01HudVariant(params.get("s01Hud")) : null;
     const s01HudState = parseS01HudState(params.get("s01HudState"));
+    const s01Pose = parseS01PoseVariant(params.get("s01Pose"));
     const s01Stripe = s01Hud !== null && s01HudState === "initialization" ? "off" : requestedS01Stripe;
     const requestedAtmosphere = parseS01AtmosphereVariant(params.get("s01Background"));
     const s01Atmosphere = requestedS01Stripe === "off" ? requestedAtmosphere : "dense";
@@ -267,6 +273,7 @@ export function GlacialCinematicStage({ children, label, skipLabel, scrollLabel,
           atmosphere: s01Atmosphere,
           stripe: s01Stripe,
           backgroundOnly: s01BackgroundOnly,
+          pose: s01Pose,
         });
         if (disposed) { controller.dispose(); return; }
         controllerRef.current = controller;

@@ -7,7 +7,7 @@ import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
 
 import { loadGlacierCharacter } from "./character";
-import { sampleCinematicAnimation, sampleRootPosition } from "./cinematic-animation";
+import { applyS01HeadPose, sampleCinematicAnimation, sampleRootPosition, type S01PoseVariant } from "./cinematic-animation";
 import { createCinematicAura } from "./cinematic-aura";
 import { createCinematicAfterimages } from "./cinematic-afterimages";
 import { CONTACT_PROGRESS } from "./cinematic-timing";
@@ -36,6 +36,7 @@ export type S01SceneOptions = {
   atmosphere?: S01AtmosphereVariant;
   stripe?: S01StripeVariant;
   backgroundOnly?: boolean;
+  pose?: S01PoseVariant;
 };
 
 // One renderer, one provisional character and one absolute scroll coordinate.
@@ -105,6 +106,7 @@ export async function createCinematicScene(canvas: HTMLCanvasElement, words: rea
     character.root.rotation.y = 0;
     character.root.visible = !s01BackgroundOnly;
     sampleCinematicAnimation(character, progress, inspection === "source");
+    const s01PoseOffsets = s01Preview ? applyS01HeadPose(character, s01Options.pose ?? "neutral") : null;
     materials?.setProgress(progress);
     backdrop?.setProgress(progress);
     typography?.setProgress(progress);
@@ -163,6 +165,15 @@ export async function createCinematicScene(canvas: HTMLCanvasElement, words: rea
       canvas.dataset.s01Atmosphere = s01Options.atmosphere ?? "off";
       canvas.dataset.s01Stripe = s01Options.stripe ?? "off";
       canvas.dataset.s01BackgroundOnly = String(s01BackgroundOnly);
+      canvas.dataset.s01Pose = s01Options.pose ?? "neutral";
+      canvas.dataset.s01PoseOffset = s01PoseOffsets
+        ? `${s01PoseOffsets.headPitch.toFixed(4)},${s01PoseOffsets.neckPitch.toFixed(4)}`
+        : "0.0000,0.0000";
+      canvas.dataset.s01PoseSample = "idle@0.4800";
+      for (const [datasetKey, boneName] of [["s01HeadQuaternion", "Head_Jt"], ["s01NeckQuaternion", "Neck_Jt"]] as const) {
+        const bone = character.root.getObjectByName(boneName);
+        if (bone) canvas.dataset[datasetKey] = bone.quaternion.toArray().map(value => value.toFixed(6)).join(",");
+      }
     }
     typography?.resize(camera.aspect, camera.fov);
     const s01Lighting = getS01LightingProfile(s01Look);
@@ -230,6 +241,11 @@ export async function createCinematicScene(canvas: HTMLCanvasElement, words: rea
       delete canvas.dataset.s01Atmosphere;
       delete canvas.dataset.s01Stripe;
       delete canvas.dataset.s01BackgroundOnly;
+      delete canvas.dataset.s01Pose;
+      delete canvas.dataset.s01PoseOffset;
+      delete canvas.dataset.s01PoseSample;
+      delete canvas.dataset.s01HeadQuaternion;
+      delete canvas.dataset.s01NeckQuaternion;
       renderer.dispose();
       renderer.forceContextLoss();
     },

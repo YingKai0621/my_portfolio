@@ -120,7 +120,7 @@ registerHooks({
     return nextResolve(specifier, context);
   },
 });
-const { sampleCinematicAnimation } = await import("../src/lib/glacier/cinematic-animation.ts");
+const { applyS01HeadPose, sampleCinematicAnimation } = await import("../src/lib/glacier/cinematic-animation.ts");
 const actions = Object.fromEntries(Object.entries(clips).map(([name, clip]) => {
   const action = mixer.clipAction(clip).play();
   action.setEffectiveWeight(0);
@@ -141,5 +141,25 @@ for (const progress of [.24, .28, .35, .38, .40, .4399, .44, .4401, .45, .55]) {
   sampleCinematicAnimation(rig, progress);
   const reversed = maxChange(first);
   console.log(JSON.stringify({ progress, joints: controlled.length, repeatedMaxDegrees: +repeated.toFixed(6), reverseSeekMaxDegrees: +reversed.toFixed(6) }));
+  if (repeated > .01 || reversed > .01) process.exitCode = 1;
+}
+
+const poseControlled = bones.filter((bone) => /^(Head_Jt|Neck_Jt|Spine_[12]_Jt|Right_Shoulder_Jt|Left_Shoulder_Jt)$/.test(bone.name));
+const poseSnapshot = () => poseControlled.map((bone) => bone.quaternion.clone());
+const poseMaxChange = (before) => Math.max(...poseControlled.map((bone, index) => angle(before[index], bone.quaternion)));
+for (const variant of ["neutral", "subtle-bow", "dormant"]) {
+  sampleCinematicAnimation(rig, 0);
+  const offsets = applyS01HeadPose(rig, variant);
+  const first = poseSnapshot();
+  for (let repeat = 0; repeat < 8; repeat++) {
+    sampleCinematicAnimation(rig, 0);
+    applyS01HeadPose(rig, variant);
+  }
+  const repeated = poseMaxChange(first);
+  sampleCinematicAnimation(rig, .55);
+  sampleCinematicAnimation(rig, 0);
+  applyS01HeadPose(rig, variant);
+  const reversed = poseMaxChange(first);
+  console.log(JSON.stringify({ variant, offsets, joints: poseControlled.length, repeatedMaxDegrees: +repeated.toFixed(6), reverseSeekMaxDegrees: +reversed.toFixed(6) }));
   if (repeated > .01 || reversed > .01) process.exitCode = 1;
 }

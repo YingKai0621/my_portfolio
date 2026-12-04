@@ -3,11 +3,17 @@ import type { loadGlacierCharacter } from "./character";
 import { ramp } from "./cinematic-shot-plan";
 
 export type CinematicRig = Pick<Awaited<ReturnType<typeof loadGlacierCharacter>>, "root" | "mixer" | "clips">;
+export type S01PoseVariant = "neutral" | "subtle-bow" | "dormant";
 const zAxis = new Vector3(0, 0, 1);
 const turn = new Quaternion();
 type PoseTrack = { bone: NonNullable<ReturnType<CinematicRig["root"]["getObjectByName"]>>; open: Quaternion; closed: Quaternion };
 type RigPose = { fingers: PoseTrack[]; baseRotations: Map<Object3D, Quaternion> };
 const poses = new WeakMap<CinematicRig, RigPose>();
+const s01HeadPoseOffsets = {
+  neutral: { headPitch: 0, neckPitch: 0 },
+  "subtle-bow": { headPitch: -.0873, neckPitch: 0 },
+  dormant: { headPitch: -.1571, neckPitch: 0 },
+} as const satisfies Record<S01PoseVariant, { headPitch: number; neckPitch: number }>;
 
 // Build presents the right hand at 75%, then lowers it. Hold that presentation
 // while retiming only its real finger tracks; no invented animation names.
@@ -105,6 +111,23 @@ export function sampleCinematicAnimation(rig: CinematicRig, p: number, originalC
     if (bone) bone.quaternion.multiply(turn.setFromAxisAngle(zAxis, pitch));
   }
   rig.root.updateMatrixWorld(true);
+}
+
+/**
+ * Development-only S01 pose calibration. This reuses the animation sampler's
+ * saved animation-only quaternions, so repeated renders and resize redraws
+ * cannot accumulate offsets. Local -Z is the verified downward pitch sign.
+ */
+export function applyS01HeadPose(rig: CinematicRig, variant: S01PoseVariant) {
+  const pose = rigPose(rig);
+  const offsets = s01HeadPoseOffsets[variant];
+  for (const [name, pitch] of [["Head_Jt", offsets.headPitch], ["Neck_Jt", offsets.neckPitch]] as const) {
+    const bone = rig.root.getObjectByName(name);
+    const animationOnly = bone ? pose.baseRotations.get(bone) : undefined;
+    if (bone && animationOnly) bone.quaternion.copy(animationOnly).multiply(turn.setFromAxisAngle(zAxis, pitch));
+  }
+  rig.root.updateMatrixWorld(true);
+  return offsets;
 }
 
 export function sampleRootPosition(p: number, target: Vector3) {
