@@ -166,14 +166,15 @@ export function createS01MaterialAmbient(slots: Map<MeshStandardMaterial, Materi
     environment: material.envMapIntensity,
   }));
   return {
-    setTime(elapsedSeconds: number, intensity: number) {
+    setTime(elapsedSeconds: number, intensity: number, activation = 0) {
       const amount = Math.max(0, Math.min(1, intensity));
+      const power = Math.max(0, Math.min(1, activation));
       const visorPulse = Math.sin(elapsedSeconds * Math.PI * 2 / 6.8) * .5
         + Math.sin(elapsedSeconds * Math.PI * 2 / 11.6 + .7) * .25;
       const reflectionPulse = Math.sin(elapsedSeconds * Math.PI * 2 / 9.7 + .4);
       for (const slot of tracked) {
         if (slot.role === "emissive" || slot.role === "gold") {
-          slot.material.emissiveIntensity = slot.emissiveIntensity * (1 + visorPulse * .055 * amount);
+          slot.material.emissiveIntensity = slot.emissiveIntensity * (1 + power * .38 + visorPulse * .055 * amount);
         }
         slot.material.envMapIntensity = slot.environment * (1 + reflectionPulse * .012 * amount);
       }

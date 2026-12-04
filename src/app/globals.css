@@ -1368,6 +1368,10 @@ html[lang="vi"] .cinematic-behind-title { font-size: clamp(3.4rem, 5.55vw, 6.1re
 .s01-transition-diagnostic output,
 .s01-transition-diagnostic b { color: #b6ff00; font-weight: 650; }
 .s01-transition-diagnostic span { grid-column: 1 / -1; }
+.s01-awakening-diagnostic-row { display: none !important; }
+.cinematic-opening.is-s01-awakening .s01-transition-diagnostic .s01-awakening-diagnostic-row { display: block !important; }
+.cinematic-opening.is-s01-awakening .s01-transition-diagnostic label.s01-awakening-diagnostic-row { display: contents !important; }
+.cinematic-opening.is-s01-awakening .s01-transition-diagnostic span.s01-awakening-diagnostic-row { grid-column: 1 / -1; }
 .cinematic-opening.has-s01-ambient .s01-hud-activity-bars span,
 .cinematic-opening.has-s01-ambient .s01-hud-diagnostic-track b {
   transform-origin: center bottom;

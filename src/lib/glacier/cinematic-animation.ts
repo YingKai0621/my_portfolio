@@ -119,9 +119,15 @@ export function sampleCinematicAnimation(rig: CinematicRig, p: number, originalC
  * cannot accumulate offsets. Local -Z is the verified downward pitch sign.
  */
 export function applyS01HeadPose(rig: CinematicRig, variant: S01PoseVariant) {
-  const pose = rigPose(rig);
   const offsets = s01HeadPoseOffsets[variant];
-  for (const [name, pitch] of [["Head_Jt", offsets.headPitch], ["Neck_Jt", offsets.neckPitch]] as const) {
+  return applyS01HeadPitch(rig, offsets.headPitch, offsets.neckPitch);
+}
+
+/** Apply a bounded local-Z head offset from the latest animation-only sample. */
+export function applyS01HeadPitch(rig: CinematicRig, headPitch: number, neckPitch = 0) {
+  const pose = rigPose(rig);
+  const offsets = { headPitch, neckPitch };
+  for (const [name, pitch] of [["Head_Jt", headPitch], ["Neck_Jt", neckPitch]] as const) {
     const bone = rig.root.getObjectByName(name);
     const animationOnly = bone ? pose.baseRotations.get(bone) : undefined;
     if (bone && animationOnly) bone.quaternion.copy(animationOnly).multiply(turn.setFromAxisAngle(zAxis, pitch));
@@ -141,6 +147,7 @@ export function sampleS01AmbientAnimation(
   elapsedSeconds: number,
   variant: S01PoseVariant = "dormant",
   intensity = 1,
+  headPitchOverride?: number,
 ) {
   const pose = rigPose(rig);
   for (const [bone, base] of pose.baseRotations) bone.quaternion.copy(base);
@@ -159,7 +166,9 @@ export function sampleS01AmbientAnimation(
   }
   rig.mixer.update(0);
   for (const [bone, base] of pose.baseRotations) base.copy(bone.quaternion);
-  const offsets = applyS01HeadPose(rig, variant);
+  const offsets = headPitchOverride === undefined
+    ? applyS01HeadPose(rig, variant)
+    : applyS01HeadPitch(rig, headPitchOverride, 0);
   return { idleTime, offsets };
 }
 

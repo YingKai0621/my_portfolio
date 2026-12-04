@@ -1,5 +1,5 @@
 type HudAmbientController = {
-  setTime(elapsedSeconds: number, intensity: number): void;
+  setTime(elapsedSeconds: number, intensity: number, activation?: number): void;
   dispose(): void;
 };
 
@@ -41,8 +41,9 @@ export function createS01HudAmbientController(stage: HTMLElement): HudAmbientCon
   let lastVectorSample = Number.NEGATIVE_INFINITY;
 
   return {
-    setTime(elapsedSeconds: number, intensity: number) {
+    setTime(elapsedSeconds: number, intensity: number, activation = 0) {
       const amount = Math.max(0, Math.min(1, intensity));
+      const power = Math.max(0, Math.min(1, activation));
       if (elapsedSeconds - lastVectorSample >= 1 / 30 || elapsedSeconds < lastVectorSample) {
         mainWave?.setAttribute("d", signalPath(elapsedSeconds, false));
         systemWave?.setAttribute("d", signalPath(elapsedSeconds + 1.7, true));
@@ -51,14 +52,14 @@ export function createS01HudAmbientController(stage: HTMLElement): HudAmbientCon
       activityBars.forEach((bar, index) => {
         const wave = Math.sin(elapsedSeconds * (1.18 + index % 5 * .07) + index * 1.13);
         const secondary = Math.sin(elapsedSeconds * .47 + index * .51);
-        const scale = 1 + (wave * .12 + secondary * .045) * amount;
+        const scale = 1 + (wave * .12 + secondary * .045) * amount * (1 + power * .28);
         bar.style.transform = `scaleY(${scale.toFixed(4)})`;
       });
       diagnosticTracks.forEach((track, index) => {
-        const scale = 1 + Math.sin(elapsedSeconds * (.42 + index * .035) + index * 1.4) * .035 * amount;
+        const scale = 1 + Math.sin(elapsedSeconds * (.42 + index * .035) + index * 1.4) * .035 * amount * (1 + power * .22);
         track.style.transform = `scaleX(${scale.toFixed(4)})`;
       });
-      if (coreArc) coreArc.style.transform = `rotate(${(-90 + elapsedSeconds * 30 * amount).toFixed(3)}deg)`;
+      if (coreArc) coreArc.style.transform = `rotate(${(-90 + elapsedSeconds * 30 * amount * (1 + power * .18)).toFixed(3)}deg)`;
       markers.forEach((marker, index) => {
         const x = Math.sin(elapsedSeconds * .34 + index * 1.7) * 1.35 * amount;
         const y = Math.cos(elapsedSeconds * .29 + index * 1.1) * .9 * amount;
@@ -68,9 +69,10 @@ export function createS01HudAmbientController(stage: HTMLElement): HudAmbientCon
         marker.style.opacity = ((markerBaseOpacity[index] + Math.sin(elapsedSeconds * .38 + index) * .06 * amount) * reveal).toFixed(3);
       });
       fragments.forEach((fragment, index) => {
-        fragment.style.opacity = (fragmentBaseOpacity[index] + Math.sin(elapsedSeconds * .31 + index * .73) * .07 * amount).toFixed(3);
+        fragment.style.opacity = Math.min(1, (fragmentBaseOpacity[index] + Math.sin(elapsedSeconds * .31 + index * .73) * .07 * amount) * (1 + power * .08)).toFixed(3);
       });
       stage.style.setProperty("--s01-ambient-time", elapsedSeconds.toFixed(3));
+      stage.style.setProperty("--s01-awakening-power", power.toFixed(4));
     },
     dispose() {
       if (mainWave) mainWave.setAttribute("d", mainWaveBaseline);
@@ -80,6 +82,7 @@ export function createS01HudAmbientController(stage: HTMLElement): HudAmbientCon
         element.style.removeProperty("opacity");
       }
       stage.style.removeProperty("--s01-ambient-time");
+      stage.style.removeProperty("--s01-awakening-power");
     },
   };
 }
