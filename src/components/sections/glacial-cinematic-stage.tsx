@@ -13,10 +13,12 @@ import type { S01StripeVariant } from "@/lib/glacier/cinematic-s01-stripes";
 import { createS01HudAmbientController } from "@/lib/glacier/cinematic-s01-hud-motion";
 import {
   getS01AwakeningBeat,
+  parseS01AwakeningPolishVariant,
   sampleS01Awakening,
   S01_AWAKENING_TRAVEL_DESKTOP,
   S01_AWAKENING_TRAVEL_MOBILE,
   type S01AwakeningBeat,
+  type S01AwakeningPolishVariant,
 } from "@/lib/glacier/cinematic-s01-awakening";
 import {
   createS01TransitionController,
@@ -112,6 +114,11 @@ export function GlacialCinematicStage({ children, label, skipLabel, scrollLabel,
   const awakeningPitchRef = useRef<HTMLSpanElement>(null);
   const awakeningQuaternionRef = useRef<HTMLSpanElement>(null);
   const awakeningTravelRef = useRef<HTMLSpanElement>(null);
+  const awakeningPowerRef = useRef<HTMLSpanElement>(null);
+  const awakeningEmphasisRef = useRef<HTMLSpanElement>(null);
+  const awakeningVisorRef = useRef<HTMLSpanElement>(null);
+  const awakeningHudRef = useRef<HTMLSpanElement>(null);
+  const awakeningCoreRef = useRef<HTMLSpanElement>(null);
 
   useLayoutEffect(() => {
     if (process.env.NODE_ENV !== "development") return;
@@ -132,6 +139,7 @@ export function GlacialCinematicStage({ children, label, skipLabel, scrollLabel,
     const s01HudState = parseS01HudState(params.get("s01HudState"));
     const s01Motion = params.get("s01Motion");
     const s01AwakeningRequested = s01Preview && s01Motion === "awakening";
+    const s01AwakeningPolish = parseS01AwakeningPolishVariant(params.get("s01AwakeningPolish"));
     const s01TransitionRequested = s01Preview && (s01Motion === "transition" || s01AwakeningRequested);
     const s01TransitionDebug = s01TransitionRequested && (params.has("s01TransitionDebug") || params.has("s01AwakeningDebug"));
     const s01AmbientRequested = s01Preview && (s01Motion === "ambient" || s01TransitionRequested);
@@ -159,6 +167,7 @@ export function GlacialCinematicStage({ children, label, skipLabel, scrollLabel,
     stage.classList.toggle("is-s01-transition-debug", s01TransitionDebug && !s01ReducedMotion);
     stage.dataset.s01Transition = String(s01TransitionRequested);
     stage.dataset.s01Awakening = String(s01AwakeningRequested);
+    stage.dataset.s01AwakeningPolish = s01AwakeningPolish;
     stage.dataset.s01Motion = s01AwakeningRequested
       ? s01ReducedMotion ? "awakening-static-reduced" : "awakening"
       : s01TransitionRequested
@@ -247,6 +256,7 @@ export function GlacialCinematicStage({ children, label, skipLabel, scrollLabel,
         delete stage.dataset.s01Motion;
         delete stage.dataset.s01Transition;
         delete stage.dataset.s01Awakening;
+        delete stage.dataset.s01AwakeningPolish;
         delete stage.dataset.s01TransitionTravel;
         delete stage.dataset.s01TransitionStart;
         delete stage.dataset.s01TransitionEnd;
@@ -254,6 +264,8 @@ export function GlacialCinematicStage({ children, label, skipLabel, scrollLabel,
         delete stage.dataset.s01AwakeningProgress;
         delete stage.dataset.s01AwakeningBeat;
         delete stage.dataset.s01AwakeningPitch;
+        delete stage.dataset.s01AwakeningPower;
+        delete stage.dataset.s01AwakeningEmphasis;
         document.documentElement.classList.remove("has-s01-background-only", "has-s01-transition-preview");
         panels.forEach((panel) => {
           panel.inert = false;
@@ -305,14 +317,18 @@ export function GlacialCinematicStage({ children, label, skipLabel, scrollLabel,
           lastAwakeningProgress = progress;
           awakeningProgressRef.current = progress;
           controllerRef.current?.setS01AwakeningProgress(progress);
-          const sample = sampleS01Awakening(progress);
+          const sample = sampleS01Awakening(progress, s01AwakeningPolish);
           stage.dataset.s01AwakeningProgress = progress.toFixed(4);
           stage.dataset.s01AwakeningBeat = sample.beat;
           stage.dataset.s01AwakeningPitch = sample.headPitch.toFixed(6);
+          stage.dataset.s01AwakeningPower = sample.power.toFixed(4);
+          stage.dataset.s01AwakeningEmphasis = sample.emphasis.toFixed(4);
           if (awakeningRangeRef.current) awakeningRangeRef.current.value = progress.toFixed(4);
           if (awakeningOutputRef.current) awakeningOutputRef.current.value = progress.toFixed(4);
           if (awakeningBeatRef.current) awakeningBeatRef.current.textContent = awakeningBeatLabel(getS01AwakeningBeat(progress));
           if (awakeningPitchRef.current) awakeningPitchRef.current.textContent = `${(sample.headPitch * 180 / Math.PI).toFixed(2)}°`;
+          if (awakeningPowerRef.current) awakeningPowerRef.current.textContent = sample.power.toFixed(3);
+          if (awakeningEmphasisRef.current) awakeningEmphasisRef.current.textContent = sample.emphasis.toFixed(3);
         };
 
         const updateSequence = (value: number) => {
@@ -447,6 +463,7 @@ export function GlacialCinematicStage({ children, label, skipLabel, scrollLabel,
     const s01HudState = parseS01HudState(params.get("s01HudState"));
     const s01Motion = params.get("s01Motion");
     const awakeningRequested = s01Value !== null && s01Motion === "awakening";
+    const awakeningPolish: S01AwakeningPolishVariant = parseS01AwakeningPolishVariant(params.get("s01AwakeningPolish"));
     const transitionRequested = s01Value !== null && (s01Motion === "transition" || awakeningRequested);
     const ambientRequested = s01Value !== null && (s01Motion === "ambient" || transitionRequested);
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -515,6 +532,7 @@ export function GlacialCinematicStage({ children, label, skipLabel, scrollLabel,
           awakening: {
             enabled: awakeningRequested,
             initialProgress: awakeningProgressRef.current,
+            variant: awakeningPolish,
           },
           ambient: {
             enabled: ambientEnabled,
@@ -522,8 +540,16 @@ export function GlacialCinematicStage({ children, label, skipLabel, scrollLabel,
             initialTime: initialAmbientTime,
             intensity: ambientIntensity,
             onFrame: (elapsedSeconds, playing) => {
-              const awakening = sampleS01Awakening(awakeningProgressRef.current);
-              hudAmbient?.setTime(elapsedSeconds, ambientIntensity, awakeningRequested ? awakening.power : 0);
+              const awakening = sampleS01Awakening(awakeningProgressRef.current, awakeningPolish);
+              const hudSample = hudAmbient?.setTime(elapsedSeconds, ambientIntensity, awakeningRequested
+                ? {
+                    power: awakening.power,
+                    emphasis: awakening.emphasis,
+                    response: awakening.hudResponse,
+                    coreOffsetDegrees: awakening.coreOffsetDegrees,
+                    polished: awakeningPolish !== "baseline",
+                  }
+                : undefined);
               if (elapsedSeconds - lastAmbientUiSample >= .1 || elapsedSeconds < lastAmbientUiSample) {
                 if (ambientRangeRef.current) ambientRangeRef.current.value = (elapsedSeconds % 30).toFixed(3);
                 if (ambientOutputRef.current) ambientOutputRef.current.value = `${elapsedSeconds.toFixed(2)}s`;
@@ -534,6 +560,11 @@ export function GlacialCinematicStage({ children, label, skipLabel, scrollLabel,
                 if (awakeningQuaternionRef.current) {
                   awakeningQuaternionRef.current.textContent = canvas.dataset.s01HeadQuaternion ?? "—";
                 }
+                if (awakeningVisorRef.current) awakeningVisorRef.current.textContent = canvas.dataset.s01VisorIntensity ?? "0.0000";
+                if (awakeningHudRef.current) awakeningHudRef.current.textContent = (hudSample?.response ?? 0).toFixed(3);
+                if (awakeningCoreRef.current) awakeningCoreRef.current.textContent = `${(hudSample?.corePhaseDegrees ?? -90).toFixed(2)}°`;
+                stage.dataset.s01HudResponse = (hudSample?.response ?? 0).toFixed(4);
+                stage.dataset.s01CorePhase = (hudSample?.corePhaseDegrees ?? -90).toFixed(4);
                 lastAmbientUiSample = elapsedSeconds;
               }
             },
@@ -591,6 +622,8 @@ export function GlacialCinematicStage({ children, label, skipLabel, scrollLabel,
       delete stage.dataset.s01AwakeningProgress;
       delete stage.dataset.s01AwakeningBeat;
       delete stage.dataset.s01AwakeningPitch;
+      delete stage.dataset.s01HudResponse;
+      delete stage.dataset.s01CorePhase;
       stage.classList.remove("is-neutral-inspection");
     };
   }, [ghostWords]);
@@ -676,6 +709,11 @@ export function GlacialCinematicStage({ children, label, skipLabel, scrollLabel,
           <span className="s01-awakening-diagnostic-row">{t("awakeningBeat")} <b ref={awakeningBeatRef}>{t("awakeningBeatDormant")}</b></span>
           <span className="s01-awakening-diagnostic-row">{t("awakeningPitch")} <b ref={awakeningPitchRef}>-9.00°</b></span>
           <span className="s01-awakening-diagnostic-row">{t("awakeningQuaternion")} <b ref={awakeningQuaternionRef}>—</b></span>
+          <span className="s01-awakening-diagnostic-row">{t("awakeningPower")} <b ref={awakeningPowerRef}>0.000</b></span>
+          <span className="s01-awakening-diagnostic-row">{t("awakeningEmphasis")} <b ref={awakeningEmphasisRef}>0.000</b></span>
+          <span className="s01-awakening-diagnostic-row">{t("awakeningVisor")} <b ref={awakeningVisorRef}>0.0000</b></span>
+          <span className="s01-awakening-diagnostic-row">{t("awakeningHud")} <b ref={awakeningHudRef}>0.000</b></span>
+          <span className="s01-awakening-diagnostic-row">{t("awakeningCore")} <b ref={awakeningCoreRef}>-90.00°</b></span>
           <span className="s01-awakening-diagnostic-row">{t("awakeningTravel")} <b ref={awakeningTravelRef}>{Math.round(S01_AWAKENING_TRAVEL_DESKTOP * 100)}vh</b></span>
         </div>
       )}

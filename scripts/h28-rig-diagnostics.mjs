@@ -196,28 +196,31 @@ sampleS01AmbientAnimation(rig, 4.25, "dormant", 1, sampleS01Awakening(0).headPit
 const neckBeforeAwakening = neck.quaternion.clone();
 const rootBeforeAwakening = rigRoot.quaternion.clone();
 const awakeningSamples = [0, .2, .4, .55, .7, .85, 1];
-for (const progress of awakeningSamples) {
-  const awakening = sampleS01Awakening(progress);
-  const firstSample = sampleS01AmbientAnimation(rig, 4.25, "dormant", 1, awakening.headPitch);
-  const first = poseSnapshot();
-  for (let repeat = 0; repeat < 8; repeat++) {
+for (const variant of ["baseline", "assertive", "cinematic"]) {
+  for (const progress of awakeningSamples) {
+    const awakening = sampleS01Awakening(progress, variant);
+    const firstSample = sampleS01AmbientAnimation(rig, 4.25, "dormant", 1, awakening.headPitch);
+    const first = poseSnapshot();
+    for (let repeat = 0; repeat < 8; repeat++) {
+      sampleS01AmbientAnimation(rig, 4.25, "dormant", 1, awakening.headPitch);
+    }
+    const repeated = poseMaxChange(first);
+    const reverseSample = sampleS01Awakening(1 - progress, variant);
+    sampleS01AmbientAnimation(rig, 4.25, "dormant", 1, reverseSample.headPitch);
     sampleS01AmbientAnimation(rig, 4.25, "dormant", 1, awakening.headPitch);
+    const reversed = poseMaxChange(first);
+    const neckDelta = angle(neckBeforeAwakening, neck.quaternion);
+    const rootDelta = angle(rootBeforeAwakening, rigRoot.quaternion);
+    console.log(JSON.stringify({
+      awakeningVariant: variant,
+      awakeningProgress: progress,
+      beat: awakening.beat,
+      intendedHeadPitchDegrees: +(firstSample.offsets.headPitch * 180 / Math.PI).toFixed(4),
+      repeatedMaxDegrees: +repeated.toFixed(6),
+      reverseSeekMaxDegrees: +reversed.toFixed(6),
+      neckDeltaDegrees: +neckDelta.toFixed(6),
+      rootDeltaDegrees: +rootDelta.toFixed(6),
+    }));
+    if (repeated > .01 || reversed > .01 || neckDelta > .01 || rootDelta > .01) process.exitCode = 1;
   }
-  const repeated = poseMaxChange(first);
-  const reverseSample = sampleS01Awakening(1 - progress);
-  sampleS01AmbientAnimation(rig, 4.25, "dormant", 1, reverseSample.headPitch);
-  sampleS01AmbientAnimation(rig, 4.25, "dormant", 1, awakening.headPitch);
-  const reversed = poseMaxChange(first);
-  const neckDelta = angle(neckBeforeAwakening, neck.quaternion);
-  const rootDelta = angle(rootBeforeAwakening, rigRoot.quaternion);
-  console.log(JSON.stringify({
-    awakeningProgress: progress,
-    beat: awakening.beat,
-    intendedHeadPitchDegrees: +(firstSample.offsets.headPitch * 180 / Math.PI).toFixed(4),
-    repeatedMaxDegrees: +repeated.toFixed(6),
-    reverseSeekMaxDegrees: +reversed.toFixed(6),
-    neckDeltaDegrees: +neckDelta.toFixed(6),
-    rootDeltaDegrees: +rootDelta.toFixed(6),
-  }));
-  if (repeated > .01 || reversed > .01 || neckDelta > .01 || rootDelta > .01) process.exitCode = 1;
 }

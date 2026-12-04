@@ -1,9 +1,21 @@
 type HudAmbientController = {
-  setTime(elapsedSeconds: number, intensity: number, activation?: number): void;
+  setTime(elapsedSeconds: number, intensity: number, energy?: HudAwakeningEnergy): HudAmbientSample;
   dispose(): void;
 };
 
-function signalPath(time: number, quiet: boolean) {
+export type HudAwakeningEnergy = {
+  power: number;
+  emphasis: number;
+  response: number;
+  coreOffsetDegrees: number;
+  polished?: boolean;
+};
+
+export type HudAmbientSample = { response: number; corePhaseDegrees: number };
+
+const IDLE_ENERGY: HudAwakeningEnergy = { power: 0, emphasis: 0, response: 0, coreOffsetDegrees: 0 };
+
+function signalPath(time: number, quiet: boolean, response: number, emphasis: number) {
   const width = quiet ? 180 : 220;
   const baseline = quiet ? 15 : 24;
   const points = quiet ? 19 : 23;
@@ -16,8 +28,11 @@ function signalPath(time: number, quiet: boolean) {
     const envelope = Math.exp(-(distance * distance) / (quiet ? 190 : 310));
     const carrier = Math.sin(index * (quiet ? 1.28 : 1.63) + time * (quiet ? 1.05 : 1.42));
     const background = Math.sin(index * .55 - time * .44);
-    const amplitude = quiet ? 1.1 + envelope * 3.2 : 2.1 + envelope * 7.2;
-    const y = baseline + carrier * amplitude + background * (quiet ? .45 : .85);
+    const responseScale = 1 + response * (quiet ? .08 : .16);
+    const amplitude = (quiet ? 1.1 + envelope * 3.2 : 2.1 + envelope * 7.2) * responseScale;
+    const activationPulse = Math.exp(-Math.pow(index - points * .62, 2) / (quiet ? 11 : 16))
+      * emphasis * Math.sin(index * (quiet ? .92 : 1.08)) * (quiet ? .65 : 1.7);
+    const y = baseline + carrier * amplitude + background * (quiet ? .45 : .85) + activationPulse;
     path += ` L${x.toFixed(2)} ${y.toFixed(2)}`;
   }
   return path;
@@ -39,27 +54,40 @@ export function createS01HudAmbientController(stage: HTMLElement): HudAmbientCon
   const touched: Array<HTMLElement | SVGElement> = [...activityBars, ...diagnosticTracks, ...markers, ...fragments];
   if (coreArc) touched.push(coreArc);
   let lastVectorSample = Number.NEGATIVE_INFINITY;
+  let lastVectorResponse = Number.NEGATIVE_INFINITY;
+  let lastVectorEmphasis = Number.NEGATIVE_INFINITY;
 
   return {
-    setTime(elapsedSeconds: number, intensity: number, activation = 0) {
+    setTime(elapsedSeconds: number, intensity: number, energy = IDLE_ENERGY) {
       const amount = Math.max(0, Math.min(1, intensity));
-      const power = Math.max(0, Math.min(1, activation));
-      if (elapsedSeconds - lastVectorSample >= 1 / 30 || elapsedSeconds < lastVectorSample) {
-        mainWave?.setAttribute("d", signalPath(elapsedSeconds, false));
-        systemWave?.setAttribute("d", signalPath(elapsedSeconds + 1.7, true));
+      const power = Math.max(0, Math.min(1, energy.power));
+      const polished = Boolean(energy.polished);
+      const emphasis = polished ? Math.max(0, Math.min(1, energy.emphasis)) : 0;
+      const response = polished ? Math.max(0, Math.min(1, energy.response)) : 0;
+      const responseChanged = Math.abs(response - lastVectorResponse) > .002 || Math.abs(emphasis - lastVectorEmphasis) > .002;
+      if (elapsedSeconds - lastVectorSample >= 1 / 30 || elapsedSeconds < lastVectorSample || responseChanged) {
+        mainWave?.setAttribute("d", signalPath(elapsedSeconds, false, response, emphasis));
+        systemWave?.setAttribute("d", signalPath(elapsedSeconds + 1.7, true, response, emphasis * .55));
         lastVectorSample = elapsedSeconds;
+        lastVectorResponse = response;
+        lastVectorEmphasis = emphasis;
       }
       activityBars.forEach((bar, index) => {
         const wave = Math.sin(elapsedSeconds * (1.18 + index % 5 * .07) + index * 1.13);
         const secondary = Math.sin(elapsedSeconds * .47 + index * .51);
-        const scale = 1 + (wave * .12 + secondary * .045) * amount * (1 + power * .28);
+        const activationScale = polished
+          ? 1 + response * .22 + emphasis * .08 * ((index % 4) / 3)
+          : 1 + power * .28;
+        const scale = 1 + (wave * .12 + secondary * .045) * amount * activationScale;
         bar.style.transform = `scaleY(${scale.toFixed(4)})`;
       });
       diagnosticTracks.forEach((track, index) => {
-        const scale = 1 + Math.sin(elapsedSeconds * (.42 + index * .035) + index * 1.4) * .035 * amount * (1 + power * .22);
+        const activationScale = polished ? 1 + response * .14 : 1 + power * .22;
+        const scale = 1 + Math.sin(elapsedSeconds * (.42 + index * .035) + index * 1.4) * .035 * amount * activationScale;
         track.style.transform = `scaleX(${scale.toFixed(4)})`;
       });
-      if (coreArc) coreArc.style.transform = `rotate(${(-90 + elapsedSeconds * 30 * amount * (1 + power * .18)).toFixed(3)}deg)`;
+      const corePhaseDegrees = -90 + elapsedSeconds * 30 * amount + Math.max(-24, Math.min(24, energy.coreOffsetDegrees));
+      if (coreArc) coreArc.style.transform = `rotate(${corePhaseDegrees.toFixed(3)}deg)`;
       markers.forEach((marker, index) => {
         const x = Math.sin(elapsedSeconds * .34 + index * 1.7) * 1.35 * amount;
         const y = Math.cos(elapsedSeconds * .29 + index * 1.1) * .9 * amount;
@@ -73,6 +101,9 @@ export function createS01HudAmbientController(stage: HTMLElement): HudAmbientCon
       });
       stage.style.setProperty("--s01-ambient-time", elapsedSeconds.toFixed(3));
       stage.style.setProperty("--s01-awakening-power", power.toFixed(4));
+      const diagnosticResponse = polished ? response : power;
+      stage.style.setProperty("--s01-awakening-response", diagnosticResponse.toFixed(4));
+      return { response: diagnosticResponse, corePhaseDegrees };
     },
     dispose() {
       if (mainWave) mainWave.setAttribute("d", mainWaveBaseline);
@@ -83,6 +114,7 @@ export function createS01HudAmbientController(stage: HTMLElement): HudAmbientCon
       }
       stage.style.removeProperty("--s01-ambient-time");
       stage.style.removeProperty("--s01-awakening-power");
+      stage.style.removeProperty("--s01-awakening-response");
     },
   };
 }

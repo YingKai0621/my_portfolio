@@ -18,7 +18,7 @@ import { applyS01Look, createS01MaterialAmbient, getS01LightingProfile, type S01
 import { createS01Atmosphere, type S01AtmosphereVariant } from "./cinematic-s01-atmosphere";
 import { getS01PreviewCamera } from "./cinematic-s01-preview";
 import { createS01IndustrialStripes, type S01StripeVariant } from "./cinematic-s01-stripes";
-import { sampleS01Awakening } from "./cinematic-s01-awakening";
+import { sampleS01Awakening, type S01AwakeningPolishVariant } from "./cinematic-s01-awakening";
 import { createCinematicType } from "./cinematic-type";
 import { sampleCinematicShot, sampleCinematicCameraArc, HARD_CUT_PROGRESS, clamp01, ramp } from "./cinematic-shot-plan";
 import { createHeroLighting } from "./hero-lighting";
@@ -49,6 +49,7 @@ export type S01SceneOptions = {
   awakening?: {
     enabled: boolean;
     initialProgress?: number;
+    variant?: S01AwakeningPolishVariant;
   };
   ambient?: {
     enabled: boolean;
@@ -68,6 +69,7 @@ export async function createCinematicScene(canvas: HTMLCanvasElement, words: rea
   const s01BackgroundOnly = s01Preview && Boolean(s01Options.backgroundOnly);
   const s01TransitionActive = s01Preview && Boolean(s01Options.transition?.enabled);
   const s01AwakeningActive = s01Preview && Boolean(s01Options.awakening?.enabled);
+  const s01AwakeningVariant = s01Options.awakening?.variant ?? "baseline";
   const s01AmbientActive = s01Preview && Boolean(s01Options.ambient?.enabled);
   const s01AmbientIntensity = Math.max(0, Math.min(1, s01Options.ambient?.intensity ?? 1));
   const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: "high-performance" });
@@ -150,7 +152,7 @@ export async function createCinematicScene(canvas: HTMLCanvasElement, words: rea
     character.root.position.set(0, 0, 0);
     character.root.rotation.y = 0;
     character.root.visible = !s01BackgroundOnly;
-    const s01AwakeningSample = sampleS01Awakening(s01AwakeningProgress);
+    const s01AwakeningSample = sampleS01Awakening(s01AwakeningProgress, s01AwakeningVariant);
     const s01AmbientSample = s01AmbientActive
       ? sampleS01AmbientAnimation(
         character,
@@ -167,7 +169,12 @@ export async function createCinematicScene(canvas: HTMLCanvasElement, words: rea
           ? applyS01HeadPitch(character, s01AwakeningSample.headPitch, 0)
           : applyS01HeadPose(character, s01Options.pose ?? "neutral")
         : null);
-    s01MaterialAmbient?.setTime(ambientTime, s01AmbientIntensity, s01AwakeningActive ? s01AwakeningSample.power : 0);
+    const materialResponse = s01MaterialAmbient?.setTime(
+      ambientTime,
+      s01AmbientIntensity,
+      s01AwakeningActive ? s01AwakeningSample.visorBoost : 0,
+      s01AwakeningActive ? s01AwakeningSample.reflectionBoost : 0,
+    );
     s01Atmosphere?.setTime(ambientTime, s01AmbientActive ? s01AmbientIntensity : 0);
     s01Stripes?.setTime(ambientTime, s01AmbientActive ? s01AmbientIntensity : 0);
     s01Stripes?.setTransitionProgress(s01TransitionActive ? s01TransitionProgress : 0);
@@ -243,6 +250,10 @@ export async function createCinematicScene(canvas: HTMLCanvasElement, words: rea
       canvas.dataset.s01AwakeningProgress = s01AwakeningProgress.toFixed(4);
       canvas.dataset.s01AwakeningBeat = s01AwakeningSample.beat;
       canvas.dataset.s01AwakeningPower = s01AwakeningSample.power.toFixed(4);
+      canvas.dataset.s01AwakeningEmphasis = s01AwakeningSample.emphasis.toFixed(4);
+      canvas.dataset.s01VisorMultiplier = (materialResponse?.visorMultiplier ?? 1).toFixed(4);
+      canvas.dataset.s01VisorIntensity = (materialResponse?.maxEmissiveIntensity ?? 0).toFixed(4);
+      canvas.dataset.s01HudResponse = s01AwakeningSample.hudResponse.toFixed(4);
       canvas.dataset.s01IntendedHeadPitch = s01AwakeningSample.headPitch.toFixed(6);
       canvas.dataset.s01IntendedHeadPitchDegrees = (s01AwakeningSample.headPitch * 180 / Math.PI).toFixed(3);
       canvas.dataset.s01NeckOffset = "0.000000";
@@ -260,11 +271,14 @@ export async function createCinematicScene(canvas: HTMLCanvasElement, words: rea
     const s01Lighting = getS01LightingProfile(s01Look);
     if (s01Preview) {
       const power = s01AwakeningActive ? s01AwakeningSample.power : 0;
+      const polished = s01AwakeningActive && s01AwakeningVariant !== "baseline";
+      const emphasis = polished ? s01AwakeningSample.emphasis : 0;
+      const settled = polished ? s01AwakeningSample.settled : 0;
       lighting.setScene(
-        s01Lighting.key * (1 + power * .055),
-        s01Lighting.fill * (1 + power * .035),
-        s01Lighting.rim * (1 + power * .11),
-        s01Lighting.environment * (1 + power * .045),
+        s01Lighting.key * (1 + (polished ? power * .018 + emphasis * .016 : power * .055)),
+        s01Lighting.fill * (1 + (polished ? power * .012 + emphasis * .01 : power * .035)),
+        s01Lighting.rim * (1 + (polished ? power * .045 + emphasis * .07 + settled * .02 : power * .11)),
+        s01Lighting.environment * (1 + (polished ? power * .018 + emphasis * .025 + settled * .007 : power * .045)),
         s01Lighting.spectral,
       );
     }
@@ -355,6 +369,10 @@ export async function createCinematicScene(canvas: HTMLCanvasElement, words: rea
       delete canvas.dataset.s01AwakeningProgress;
       delete canvas.dataset.s01AwakeningBeat;
       delete canvas.dataset.s01AwakeningPower;
+      delete canvas.dataset.s01AwakeningEmphasis;
+      delete canvas.dataset.s01VisorMultiplier;
+      delete canvas.dataset.s01VisorIntensity;
+      delete canvas.dataset.s01HudResponse;
       delete canvas.dataset.s01IntendedHeadPitch;
       delete canvas.dataset.s01IntendedHeadPitchDegrees;
       delete canvas.dataset.s01NeckOffset;
