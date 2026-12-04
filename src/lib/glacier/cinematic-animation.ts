@@ -1,5 +1,6 @@
 import { Quaternion, Vector3, type Object3D } from "three";
 import type { loadGlacierCharacter } from "./character";
+import type { CharacterClip } from "./manifest";
 import { ramp } from "./cinematic-shot-plan";
 
 export type CinematicRig = Pick<Awaited<ReturnType<typeof loadGlacierCharacter>>, "root" | "mixer" | "clips">;
@@ -136,6 +137,39 @@ export function applyS01HeadPitch(rig: CinematicRig, headPitch: number, neckPitc
   return offsets;
 }
 
+/** Sample one untouched GLB clip for development-only pose review. */
+export function sampleAuthoredClip(rig: CinematicRig, clipName: CharacterClip, time: number) {
+  const pose = rigPose(rig);
+  for (const [bone, base] of pose.baseRotations) bone.quaternion.copy(base);
+  let sampledTime = 0;
+  for (const name of ["idle", "power_on", "build", "descent"] as const) {
+    const { action, clip } = rig.clips[name];
+    action.enabled = true;
+    action.paused = true;
+    action.setEffectiveWeight(name === clipName ? 1 : 0);
+    if (name === clipName) sampledTime = Math.max(0, Math.min(clip.duration - .001, time));
+    action.time = name === clipName ? sampledTime : 0;
+  }
+  rig.mixer.update(0);
+  for (const [bone, base] of pose.baseRotations) base.copy(bone.quaternion);
+  rig.root.updateMatrixWorld(true);
+  return sampledTime;
+}
+
+/** Fixed authored-idle sampler used by deterministic camera calibration. */
+export function sampleS01IdlePose(
+  rig: CinematicRig,
+  idleTime: number,
+  variant: S01PoseVariant = "dormant",
+  headPitchOverride?: number,
+) {
+  const sampledTime = sampleAuthoredClip(rig, "idle", idleTime);
+  const offsets = headPitchOverride === undefined
+    ? applyS01HeadPose(rig, variant)
+    : applyS01HeadPitch(rig, headPitchOverride, 0);
+  return { idleTime: sampledTime, offsets };
+}
+
 /**
  * Deterministic S01-only idle sampling. Ambient time never advances cinematic
  * progress: it only moves through a verified, narrow window around idle@0.48s.
@@ -149,27 +183,13 @@ export function sampleS01AmbientAnimation(
   intensity = 1,
   headPitchOverride?: number,
 ) {
-  const pose = rigPose(rig);
-  for (const [bone, base] of pose.baseRotations) bone.quaternion.copy(base);
   const boundedIntensity = Math.max(0, Math.min(1, intensity));
   const idleOffset = (
     Math.sin(elapsedSeconds * Math.PI * 2 / 8.4) * .011
     + Math.sin(elapsedSeconds * Math.PI * 2 / 13.2) * .0035
   ) * boundedIntensity;
   const idleTime = Math.max(.462, Math.min(.498, .48 + idleOffset));
-  for (const name of ["idle", "power_on", "build", "descent"] as const) {
-    const { action, clip } = rig.clips[name];
-    action.enabled = true;
-    action.paused = true;
-    action.setEffectiveWeight(name === "idle" ? 1 : 0);
-    action.time = name === "idle" ? Math.min(clip.duration - .001, idleTime) : 0;
-  }
-  rig.mixer.update(0);
-  for (const [bone, base] of pose.baseRotations) base.copy(bone.quaternion);
-  const offsets = headPitchOverride === undefined
-    ? applyS01HeadPose(rig, variant)
-    : applyS01HeadPitch(rig, headPitchOverride, 0);
-  return { idleTime, offsets };
+  return sampleS01IdlePose(rig, idleTime, variant, headPitchOverride);
 }
 
 export function sampleRootPosition(p: number, target: Vector3) {

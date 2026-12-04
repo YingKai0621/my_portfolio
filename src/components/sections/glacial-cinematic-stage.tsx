@@ -30,10 +30,12 @@ import {
 import {
   createS01PullbackDomController,
   getS01PullbackBeat,
-  S01_PULLBACK_TRAVEL_DESKTOP,
-  S01_PULLBACK_TRAVEL_MOBILE,
+  getS01PullbackTravel,
+  S01_PULLBACK_DELIBERATE_TRAVEL_DESKTOP,
   type S01PullbackBeat,
+  type S01PullbackPacing,
 } from "@/lib/glacier/cinematic-s01-pullback";
+import type { CharacterClip } from "@/lib/glacier/manifest";
 import { clamp01, ramp } from "@/lib/glacier/cinematic-shot-plan";
 import { ABOUT_PROGRESS, CHAPTER_WINDOWS, CINEMATIC_TRAVEL, REVIEW_SHOTS } from "@/lib/glacier/cinematic-timing";
 
@@ -91,12 +93,25 @@ function parseS01AwakeningTravel(value: string | null, mobile: boolean) {
   return Math.max(mobile ? .8 : 1.2, Math.min(mobile ? 1.8 : 3, parsed));
 }
 
-function parseS01PullbackTravel(value: string | null, mobile: boolean) {
-  const fallback = mobile ? S01_PULLBACK_TRAVEL_MOBILE : S01_PULLBACK_TRAVEL_DESKTOP;
+function parseS01PullbackPacing(value: string | null): S01PullbackPacing {
+  return value === "current" ? "current" : "deliberate";
+}
+
+function parseS01PullbackTravel(value: string | null, pacing: S01PullbackPacing, mobile: boolean) {
+  const fallback = getS01PullbackTravel(pacing, mobile);
   if (value === null || value.trim() === "") return fallback;
   const parsed = Number(value);
   if (!Number.isFinite(parsed)) return fallback;
   return Math.max(mobile ? .9 : 1.4, Math.min(mobile ? 2 : 3.2, parsed));
+}
+
+function parseS01PoseAudit(value: string | null) {
+  if (!value) return undefined;
+  const [clipValue, timeValue] = value.split(":");
+  if (!["idle", "power_on", "build", "descent"].includes(clipValue)) return undefined;
+  const time = Number(timeValue);
+  if (!Number.isFinite(time) || time < 0) return undefined;
+  return { clip: clipValue as CharacterClip, time };
 }
 
 export function GlacialCinematicStage({ children, label, skipLabel, scrollLabel, ghostWords, previewIdentity }: Props) {
@@ -169,6 +184,7 @@ export function GlacialCinematicStage({ children, label, skipLabel, scrollLabel,
     const s01HudState = parseS01HudState(params.get("s01HudState"));
     const s01Motion = params.get("s01Motion");
     const s01PullbackRequested = s01Preview && s01Motion === "pullback";
+    const s01PullbackPacing = parseS01PullbackPacing(params.get("s01PullbackPacing"));
     const s01AwakeningRequested = s01Preview && (s01Motion === "awakening" || s01PullbackRequested);
     const s01AwakeningPolish = s01PullbackRequested
       ? "assertive"
@@ -203,6 +219,7 @@ export function GlacialCinematicStage({ children, label, skipLabel, scrollLabel,
     stage.dataset.s01Transition = String(s01TransitionRequested);
     stage.dataset.s01Awakening = String(s01AwakeningRequested);
     stage.dataset.s01Pullback = String(s01PullbackRequested);
+    stage.dataset.s01PullbackPacing = s01PullbackPacing;
     stage.dataset.s01AwakeningPolish = s01AwakeningPolish;
     stage.dataset.s01Motion = s01PullbackRequested
       ? s01ReducedMotion ? "pullback-static-reduced" : "pullback"
@@ -295,6 +312,7 @@ export function GlacialCinematicStage({ children, label, skipLabel, scrollLabel,
         delete stage.dataset.s01Transition;
         delete stage.dataset.s01Awakening;
         delete stage.dataset.s01Pullback;
+        delete stage.dataset.s01PullbackPacing;
         delete stage.dataset.s01AwakeningPolish;
         delete stage.dataset.s01TransitionTravel;
         delete stage.dataset.s01TransitionStart;
@@ -337,7 +355,7 @@ export function GlacialCinematicStage({ children, label, skipLabel, scrollLabel,
           ? parseS01AwakeningTravel(params.get("s01AwakeningTravel"), window.innerWidth < 768)
           : 0;
         const currentPullbackTravel = () => s01PullbackRequested
-          ? parseS01PullbackTravel(params.get("s01PullbackTravel"), window.innerWidth < 768)
+          ? parseS01PullbackTravel(params.get("s01PullbackTravel"), s01PullbackPacing, window.innerWidth < 768)
           : 0;
         const updateTransition = (value: number) => {
           const progress = clamp01(value);
@@ -549,6 +567,7 @@ export function GlacialCinematicStage({ children, label, skipLabel, scrollLabel,
     const s01HudState = parseS01HudState(params.get("s01HudState"));
     const s01Motion = params.get("s01Motion");
     const pullbackRequested = s01Value !== null && s01Motion === "pullback";
+    const poseAudit = parseS01PoseAudit(params.get("s01PoseAudit"));
     const awakeningRequested = s01Value !== null && (s01Motion === "awakening" || pullbackRequested);
     const awakeningPolish: S01AwakeningPolishVariant = pullbackRequested
       ? "assertive"
@@ -628,6 +647,7 @@ export function GlacialCinematicStage({ children, label, skipLabel, scrollLabel,
             initialProgress: pullbackProgressRef.current,
             debug: pullbackRequested && params.has("s01PullbackDebug"),
           },
+          poseAudit,
           ambient: {
             enabled: ambientEnabled,
             playing: initialAmbientPlaying,
@@ -806,8 +826,16 @@ export function GlacialCinematicStage({ children, label, skipLabel, scrollLabel,
             <span>{t("pullbackDescription")}</span>
           </div>
           <div className="s01-pullback-graphics" aria-hidden="true">
-            <span className="s01-pullback-axis">{t("pullbackWideLabel")}</span>
-            <span className="s01-pullback-cross" />
+            <span className="s01-pullback-rail s01-pullback-rail-a" />
+            <span className="s01-pullback-rail s01-pullback-rail-b" />
+            <span className="s01-pullback-cross s01-pullback-cross-a" />
+            <span className="s01-pullback-cross s01-pullback-cross-b" />
+            <span className="s01-pullback-optic" />
+            <span className="s01-pullback-corner s01-pullback-corner-a" />
+            <span className="s01-pullback-corner s01-pullback-corner-b" />
+            <span className="s01-pullback-ticks" />
+            <span className="s01-pullback-pixels s01-pullback-pixels-a"><i /><i /><i /><i /></span>
+            <span className="s01-pullback-pixels s01-pullback-pixels-b"><i /><i /><i /></span>
           </div>
         </>
       )}
@@ -849,7 +877,7 @@ export function GlacialCinematicStage({ children, label, skipLabel, scrollLabel,
           <span className="s01-pullback-diagnostic-row">{t("pullbackProjected")} <b ref={pullbackProjectedRef}>—</b></span>
           <span className="s01-pullback-diagnostic-row">{t("pullbackHud")} <b ref={pullbackHudRef}>—</b></span>
           <span className="s01-pullback-diagnostic-row">{t("pullbackType")} <b ref={pullbackTypeRef}>—</b></span>
-          <span className="s01-pullback-diagnostic-row">{t("pullbackTravel")} <b ref={pullbackTravelRef}>{Math.round(S01_PULLBACK_TRAVEL_DESKTOP * 100)}vh</b></span>
+          <span className="s01-pullback-diagnostic-row">{t("pullbackTravel")} <b ref={pullbackTravelRef}>{Math.round(S01_PULLBACK_DELIBERATE_TRAVEL_DESKTOP * 100)}vh</b></span>
         </div>
       )}
       {children}

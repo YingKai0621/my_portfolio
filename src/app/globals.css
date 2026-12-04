@@ -1385,10 +1385,10 @@ html[lang="vi"] .cinematic-behind-title { font-size: clamp(3.4rem, 5.55vw, 6.1re
 .cinematic-opening.is-s01-pullback .s01-pullback-story {
   position: absolute;
   z-index: 6;
-  inset-block-start: 55%;
+  inset-block-start: 54%;
   inset-inline-start: max(3rem, 5vw);
   display: grid;
-  inline-size: min(38rem, 38vw);
+  inline-size: min(44rem, 43vw);
   gap: .65rem;
   color: #f2f5ef;
   text-align: start;
@@ -1400,7 +1400,7 @@ html[lang="vi"] .cinematic-behind-title { font-size: clamp(3.4rem, 5.55vw, 6.1re
 .s01-pullback-story span { margin: 0; }
 .s01-pullback-story p {
   font-family: var(--font-be-vietnam-pro), sans-serif;
-  font-size: clamp(3.8rem, 5.6vw, 6.8rem);
+  font-size: clamp(3.8rem, 5.8vw, 7rem);
   font-weight: 900;
   letter-spacing: -.065em;
   line-height: .86;
@@ -1427,24 +1427,94 @@ html[lang="vi"] .cinematic-behind-title { font-size: clamp(3.4rem, 5.55vw, 6.1re
   pointer-events: none;
   will-change: transform, opacity;
 }
-.s01-pullback-axis {
+.s01-pullback-rail {
   position: absolute;
-  inset-block-start: 48%;
-  inset-inline-start: max(3rem, 5vw);
-  display: flex;
-  align-items: center;
-  gap: .8rem;
+  display: block;
+  block-size: 1px;
+  background: linear-gradient(90deg, transparent, currentColor 9%, currentColor 64%, transparent);
+  opacity: .58;
 }
-.s01-pullback-axis::after { display: block; inline-size: 5rem; block-size: 1px; background: currentColor; content: ""; opacity: .55; }
+.s01-pullback-rail::after {
+  position: absolute;
+  inset-block-start: -3px;
+  inline-size: 2.25rem;
+  block-size: 7px;
+  border-inline: 1px solid currentColor;
+  content: "";
+}
+.s01-pullback-rail-a { inset-block-start: 47%; inset-inline-start: 3.6%; inline-size: 31%; }
+.s01-pullback-rail-a::after { inset-inline-end: 22%; }
+.s01-pullback-rail-b {
+  inset-block-start: 24%;
+  inset-inline-end: 3.8%;
+  inline-size: 18%;
+  color: rgb(242 245 239 / .7);
+  transform: scaleX(-1);
+}
+.s01-pullback-rail-b::after { inset-inline-end: 12%; }
 .s01-pullback-cross {
   position: absolute;
-  inset-inline-end: 5vw;
-  inset-block-end: 8%;
   inline-size: 1.3rem;
   aspect-ratio: 1;
   background: linear-gradient(currentColor, currentColor) 50% 0 / 1px 100% no-repeat, linear-gradient(90deg, currentColor, currentColor) 0 50% / 100% 1px no-repeat;
   opacity: .62;
 }
+.s01-pullback-cross::after {
+  position: absolute;
+  inset: 36%;
+  border: 1px solid currentColor;
+  content: "";
+  transform: rotate(45deg);
+}
+.s01-pullback-cross-a { inset-inline-end: 5vw; inset-block-end: 8%; }
+.s01-pullback-cross-b { inset-inline-start: 39%; inset-block-start: 19%; inline-size: .8rem; color: #963cff; opacity: .56; }
+.s01-pullback-optic {
+  position: absolute;
+  inset-inline-end: 10.5%;
+  inset-block-start: 55%;
+  inline-size: clamp(2.8rem, 4vw, 4.8rem);
+  aspect-ratio: 1;
+  border: 1px solid rgb(182 255 0 / .48);
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 .55rem rgb(182 255 0 / .025);
+}
+.s01-pullback-optic::before,
+.s01-pullback-optic::after {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  background: currentColor;
+  content: "";
+  transform: translate(-50%, -50%);
+  opacity: .58;
+}
+.s01-pullback-optic::before { inline-size: 140%; block-size: 1px; }
+.s01-pullback-optic::after { inline-size: 1px; block-size: 140%; }
+.s01-pullback-corner {
+  position: absolute;
+  inline-size: clamp(3rem, 5vw, 6rem);
+  block-size: clamp(2.25rem, 4vw, 4.8rem);
+  opacity: .34;
+}
+.s01-pullback-corner-a { inset-block-start: 31%; inset-inline-start: 2.8%; border-block-start: 1px solid currentColor; border-inline-start: 1px solid currentColor; }
+.s01-pullback-corner-b { inset-inline-end: 2.8%; inset-block-end: 18%; border-inline-end: 1px solid currentColor; border-block-end: 1px solid currentColor; }
+.s01-pullback-ticks {
+  position: absolute;
+  inset-inline-start: 3.5%;
+  inset-block-end: 15%;
+  inline-size: min(24vw, 19rem);
+  block-size: .48rem;
+  background: repeating-linear-gradient(90deg, rgb(242 245 239 / .5) 0 1px, transparent 1px 12px);
+  opacity: .42;
+}
+.s01-pullback-pixels { position: absolute; display: flex; gap: .34rem; align-items: end; }
+.s01-pullback-pixels i { display: block; inline-size: .28rem; background: currentColor; }
+.s01-pullback-pixels i:nth-child(1) { block-size: .28rem; }
+.s01-pullback-pixels i:nth-child(2) { block-size: .55rem; opacity: .52; }
+.s01-pullback-pixels i:nth-child(3) { block-size: .85rem; opacity: .3; }
+.s01-pullback-pixels i:nth-child(4) { block-size: .4rem; opacity: .68; }
+.s01-pullback-pixels-a { inset-inline-end: 21%; inset-block-start: 14%; }
+.s01-pullback-pixels-b { inset-inline-start: 43%; inset-block-end: 9%; color: rgb(242 245 239 / .7); transform: rotate(90deg); }
+:lang(vi) .s01-pullback-story p { font-size: clamp(3.1rem, 4.65vw, 5.7rem); letter-spacing: -.055em; }
 .cinematic-opening.is-s01-pullback .s01-hud-group,
 .cinematic-opening.is-s01-pullback .s01-hud-registration,
 .cinematic-opening.is-s01-pullback .s01-hud-fragments { will-change: transform, opacity; }
@@ -1796,8 +1866,17 @@ html.has-s01-background-only .identity-bar { visibility: hidden; }
     white-space: normal;
   }
   .s01-pullback-story span { max-inline-size: 26ch; font-size: .86rem; }
-  .s01-pullback-axis { inset-block-start: 54%; inset-inline-start: 1rem; }
-  .s01-pullback-cross { inset-inline-end: 1rem; inset-block-end: 5%; }
+  .s01-pullback-rail-a { inset-block-start: 51%; inset-inline-start: 1rem; inline-size: 32%; }
+  .s01-pullback-rail-b,
+  .s01-pullback-cross-b,
+  .s01-pullback-corner-a,
+  .s01-pullback-pixels-a { display: none; }
+  .s01-pullback-cross-a { inset-inline-end: 1rem; inset-block-end: 5%; }
+  .s01-pullback-optic { inset-inline-end: 1.2rem; inset-block-start: 37%; inline-size: 2.6rem; }
+  .s01-pullback-corner-b { inset-inline-end: .75rem; inset-block-end: 17%; }
+  .s01-pullback-ticks { inset-inline-start: 1rem; inset-block-end: 26%; inline-size: 31vw; }
+  .s01-pullback-pixels-b { inset-inline-start: auto; inset-inline-end: 1rem; inset-block-end: 21%; }
+  :lang(vi) .s01-pullback-story p { font-size: clamp(1.95rem, 9.2vw, 2.65rem); }
   .cinematic-opening.is-s01-preview.has-s01-ambient .s01-motion-controls {
     inset-block-start: auto;
     inset-block-end: .8rem;

@@ -1,9 +1,13 @@
-import { Box3, MathUtils, Vector3 } from "three";
+import { Box3, MathUtils, QuadraticBezierCurve3, Vector3 } from "three";
 
 import { clamp01, ramp } from "./cinematic-shot-plan";
 
 export const S01_PULLBACK_TRAVEL_DESKTOP = 2;
 export const S01_PULLBACK_TRAVEL_MOBILE = 1.3;
+export const S01_PULLBACK_DELIBERATE_TRAVEL_DESKTOP = 2.7;
+export const S01_PULLBACK_DELIBERATE_TRAVEL_MOBILE = 1.65;
+
+export type S01PullbackPacing = "current" | "deliberate";
 
 export type S01PullbackBeat = "awake-hold" | "upper-body" | "full-body" | "wide-hold";
 
@@ -24,6 +28,11 @@ type Layer = HTMLElement | SVGElement;
 function smootherstep(value: number) {
   const t = clamp01(value);
   return t * t * t * (t * (t * 6 - 15) + 10);
+}
+
+export function getS01PullbackTravel(pacing: S01PullbackPacing, mobile: boolean) {
+  if (pacing === "current") return mobile ? S01_PULLBACK_TRAVEL_MOBILE : S01_PULLBACK_TRAVEL_DESKTOP;
+  return mobile ? S01_PULLBACK_DELIBERATE_TRAVEL_MOBILE : S01_PULLBACK_DELIBERATE_TRAVEL_DESKTOP;
 }
 
 export function getS01PullbackBeat(progress: number): S01PullbackBeat {
@@ -82,6 +91,17 @@ export function createS01PullbackCameraPath({
   );
   const upperDistance = MathUtils.lerp(startDistance, wideDistance, mobile ? .48 : .52);
   const upperPosition = upperTarget.clone().addScaledVector(direction, upperDistance);
+  // One quadratic trajectory is C1 throughout and is solved to pass through
+  // the upper-body keyframe at t=.5. The global smootherstep envelope supplies
+  // the intended gentle start/end without forcing velocity to zero at r=.50.
+  const positionControl = upperPosition.clone().multiplyScalar(2)
+    .addScaledVector(startPosition, -.5)
+    .addScaledVector(widePosition, -.5);
+  const targetControl = upperTarget.clone().multiplyScalar(2)
+    .addScaledVector(startTarget, -.5)
+    .addScaledVector(wideTarget, -.5);
+  const positionCurve = new QuadraticBezierCurve3(startPosition.clone(), positionControl, widePosition.clone());
+  const targetCurve = new QuadraticBezierCurve3(startTarget.clone(), targetControl, wideTarget.clone());
 
   return {
     bounds: stableBounds,
@@ -97,14 +117,10 @@ export function createS01PullbackCameraPath({
       if (r <= .15) {
         position.copy(startPosition);
         target.copy(startTarget);
-      } else if (r < .5) {
-        const mix = smootherstep((r - .15) / .35);
-        position.lerpVectors(startPosition, upperPosition, mix);
-        target.lerpVectors(startTarget, upperTarget, mix);
       } else if (r < .85) {
-        const mix = smootherstep((r - .5) / .35);
-        position.lerpVectors(upperPosition, widePosition, mix);
-        target.lerpVectors(upperTarget, wideTarget, mix);
+        const mix = smootherstep((r - .15) / .7);
+        positionCurve.getPoint(mix, position);
+        targetCurve.getPoint(mix, target);
       } else {
         position.copy(widePosition);
         target.copy(wideTarget);
