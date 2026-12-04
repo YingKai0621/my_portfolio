@@ -117,6 +117,12 @@ registerHooks({
     if (specifier === "./cinematic-shot-plan" && (context.parentURL?.endsWith("/cinematic-animation.ts") || context.parentURL?.endsWith("/cinematic-s01-awakening.ts") || context.parentURL?.endsWith("/cinematic-s01-pullback.ts"))) {
       return nextResolve("./cinematic-shot-plan.ts", context);
     }
+    if (specifier === "./cinematic-animation-study" && context.parentURL?.endsWith("/cinematic-animation.ts")) {
+      return nextResolve("./cinematic-animation-study.ts", context);
+    }
+    if (specifier === "./manifest" && context.parentURL?.endsWith("/cinematic-animation-study.ts")) {
+      return nextResolve("./manifest.ts", context);
+    }
     return nextResolve(specifier, context);
   },
 });

@@ -36,6 +36,16 @@ import {
   type S01PullbackPacing,
 } from "@/lib/glacier/cinematic-s01-pullback";
 import type { CharacterClip } from "@/lib/glacier/manifest";
+import {
+  ANIMATION_STUDY_CANDIDATES,
+  ANIMATION_STUDY_CLIP_DURATIONS,
+  parseAnimationStudyCamera,
+  parseAnimationStudyCandidate,
+  type AnimationStudyCameraView,
+  type AnimationStudyCandidateId,
+  type AnimationStudyMode,
+} from "@/lib/glacier/cinematic-animation-study";
+import type { AnimationStudyState } from "@/lib/glacier/cinematic-scene";
 import { clamp01, ramp } from "@/lib/glacier/cinematic-shot-plan";
 import { ABOUT_PROGRESS, CHAPTER_WINDOWS, CINEMATIC_TRAVEL, REVIEW_SHOTS } from "@/lib/glacier/cinematic-timing";
 
@@ -114,6 +124,15 @@ function parseS01PoseAudit(value: string | null) {
   return { clip: clipValue as CharacterClip, time };
 }
 
+function parseAnimationStudyClip(value: string | null): CharacterClip {
+  return value === "idle" || value === "build" || value === "descent" ? value : "power_on";
+}
+
+function parseFinite(value: string | null, fallback: number) {
+  const parsed = Number(value);
+  return Number.isFinite(parsed) ? parsed : fallback;
+}
+
 export function GlacialCinematicStage({ children, label, skipLabel, scrollLabel, ghostWords, previewIdentity }: Props) {
   const t = useTranslations("GlacialCinematic");
   const stageRef = useRef<HTMLElement>(null);
@@ -164,6 +183,33 @@ export function GlacialCinematicStage({ children, label, skipLabel, scrollLabel,
   const pullbackProjectedRef = useRef<HTMLSpanElement>(null);
   const pullbackHudRef = useRef<HTMLSpanElement>(null);
   const pullbackTypeRef = useRef<HTMLSpanElement>(null);
+  const animationStudyStateRef = useRef<AnimationStudyState>({
+    mode: "candidate",
+    clip: "power_on",
+    clipTime: 2.13,
+    candidate: "A",
+    transitionProgress: 0,
+    camera: "approved",
+    normalizeRoot: false,
+  });
+  const animationStudyFrameRef = useRef(0);
+  const animationStudyProgressRef = useRef<HTMLInputElement>(null);
+  const animationStudyProgressOutputRef = useRef<HTMLOutputElement>(null);
+  const animationStudyClipTimeRef = useRef<HTMLInputElement>(null);
+  const animationStudyClipNormalizedRef = useRef<HTMLInputElement>(null);
+  const animationStudyClipOutputRef = useRef<HTMLOutputElement>(null);
+  const animationStudyActiveRef = useRef<HTMLSpanElement>(null);
+  const animationStudyWeightsRef = useRef<HTMLSpanElement>(null);
+  const animationStudyRootRef = useRef<HTMLSpanElement>(null);
+  const animationStudyHipsRef = useRef<HTMLSpanElement>(null);
+  const animationStudyHeadRef = useRef<HTMLSpanElement>(null);
+  const animationStudyBoundsRef = useRef<HTMLSpanElement>(null);
+  const animationStudyModeRef = useRef<HTMLSelectElement>(null);
+  const animationStudyClipRef = useRef<HTMLSelectElement>(null);
+  const animationStudyCandidateRef = useRef<HTMLSelectElement>(null);
+  const animationStudyCameraRef = useRef<HTMLSelectElement>(null);
+  const animationStudyNormalizeRef = useRef<HTMLInputElement>(null);
+  const animationStudyStampRef = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => {
     if (process.env.NODE_ENV !== "development") return;
@@ -183,6 +229,7 @@ export function GlacialCinematicStage({ children, label, skipLabel, scrollLabel,
     const s01Hud = s01Preview ? parseS01HudVariant(params.get("s01Hud")) : null;
     const s01HudState = parseS01HudState(params.get("s01HudState"));
     const s01Motion = params.get("s01Motion");
+    const s01AnimationStudyRequested = s01Preview && params.has("s01AnimationStudy");
     const s01PullbackRequested = s01Preview && s01Motion === "pullback";
     const s01PullbackPacing = parseS01PullbackPacing(params.get("s01PullbackPacing"));
     const s01AwakeningRequested = s01Preview && (s01Motion === "awakening" || s01PullbackRequested);
@@ -214,6 +261,8 @@ export function GlacialCinematicStage({ children, label, skipLabel, scrollLabel,
     stage.classList.toggle("is-s01-transition", s01TransitionRequested);
     stage.classList.toggle("is-s01-awakening", s01AwakeningRequested);
     stage.classList.toggle("is-s01-pullback", s01PullbackRequested);
+    stage.classList.toggle("is-s01-animation-study", s01AnimationStudyRequested);
+    stage.classList.toggle("is-s01-animation-study-clean", s01AnimationStudyRequested && params.has("s01StudyClean"));
     stage.classList.toggle("is-s01-pullback-debug", s01PullbackRequested && params.has("s01PullbackDebug") && !s01ReducedMotion);
     stage.classList.toggle("is-s01-transition-debug", s01TransitionDebug && !s01ReducedMotion);
     stage.dataset.s01Transition = String(s01TransitionRequested);
@@ -307,7 +356,7 @@ export function GlacialCinematicStage({ children, label, skipLabel, scrollLabel,
       const cleanupPreview = () => {
         fallbackRef.current = null;
         media.revert();
-        stage.classList.remove("is-s01-preview", "is-s01-diagnostic", "has-s01-guides", "has-s01-atmosphere", "is-s01-background-only", "has-s01-identity", "is-s01-identity-precision", "is-s01-identity-signature", "has-s01-wordmark-diagnostic", "has-s01-hud", "is-s01-hud-precision", "is-s01-hud-rich", "is-s01-hud-standby", "is-s01-hud-initialization", "is-s01-hud-only", "has-s01-ambient", "is-s01-motion-reduced", "is-s01-transition", "is-s01-awakening", "is-s01-pullback", "is-s01-pullback-debug", "is-s01-transition-debug", "is-pinned");
+        stage.classList.remove("is-s01-preview", "is-s01-diagnostic", "has-s01-guides", "has-s01-atmosphere", "is-s01-background-only", "has-s01-identity", "is-s01-identity-precision", "is-s01-identity-signature", "has-s01-wordmark-diagnostic", "has-s01-hud", "is-s01-hud-precision", "is-s01-hud-rich", "is-s01-hud-standby", "is-s01-hud-initialization", "is-s01-hud-only", "has-s01-ambient", "is-s01-motion-reduced", "is-s01-transition", "is-s01-awakening", "is-s01-pullback", "is-s01-pullback-debug", "is-s01-transition-debug", "is-s01-animation-study", "is-s01-animation-study-clean", "is-pinned");
         delete stage.dataset.s01Motion;
         delete stage.dataset.s01Transition;
         delete stage.dataset.s01Awakening;
@@ -566,6 +615,17 @@ export function GlacialCinematicStage({ children, label, skipLabel, scrollLabel,
     const s01Hud = s01Value !== null ? parseS01HudVariant(params.get("s01Hud")) : null;
     const s01HudState = parseS01HudState(params.get("s01HudState"));
     const s01Motion = params.get("s01Motion");
+    const animationStudyRequested = s01Value !== null && params.has("s01AnimationStudy");
+    const animationStudyState: AnimationStudyState = {
+      mode: params.get("s01StudyMode") === "clip" ? "clip" : "candidate",
+      clip: parseAnimationStudyClip(params.get("s01StudyClip")),
+      clipTime: Math.max(0, parseFinite(params.get("s01StudyTime"), 2.13)),
+      candidate: parseAnimationStudyCandidate(params.get("s01StudyCandidate")),
+      transitionProgress: clamp01(parseFinite(params.get("s01StudyProgress"), 0)),
+      camera: parseAnimationStudyCamera(params.get("s01StudyView")),
+      normalizeRoot: params.get("s01StudyRoot") === "normalized",
+    };
+    animationStudyStateRef.current = animationStudyState;
     const pullbackRequested = s01Value !== null && s01Motion === "pullback";
     const poseAudit = parseS01PoseAudit(params.get("s01PoseAudit"));
     const awakeningRequested = s01Value !== null && (s01Motion === "awakening" || pullbackRequested);
@@ -573,7 +633,7 @@ export function GlacialCinematicStage({ children, label, skipLabel, scrollLabel,
       ? "assertive"
       : parseS01AwakeningPolishVariant(params.get("s01AwakeningPolish"));
     const transitionRequested = s01Value !== null && (s01Motion === "transition" || awakeningRequested);
-    const ambientRequested = s01Value !== null && (s01Motion === "ambient" || transitionRequested);
+    const ambientRequested = s01Value !== null && !animationStudyRequested && (s01Motion === "ambient" || transitionRequested);
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     const ambientEnabled = ambientRequested && !reduced.matches;
     const s01Pose = ambientRequested ? "dormant" : parseS01PoseVariant(params.get("s01Pose"));
@@ -648,6 +708,10 @@ export function GlacialCinematicStage({ children, label, skipLabel, scrollLabel,
             debug: pullbackRequested && params.has("s01PullbackDebug"),
           },
           poseAudit,
+          animationStudy: {
+            enabled: animationStudyRequested,
+            ...animationStudyState,
+          },
           ambient: {
             enabled: ambientEnabled,
             playing: initialAmbientPlaying,
@@ -664,7 +728,7 @@ export function GlacialCinematicStage({ children, label, skipLabel, scrollLabel,
                     polished: awakeningPolish !== "baseline",
                   }
                 : undefined);
-              if (elapsedSeconds - lastAmbientUiSample >= .1 || elapsedSeconds < lastAmbientUiSample) {
+              if (animationStudyRequested || elapsedSeconds - lastAmbientUiSample >= .1 || elapsedSeconds < lastAmbientUiSample) {
                 if (ambientRangeRef.current) ambientRangeRef.current.value = (elapsedSeconds % 30).toFixed(3);
                 if (ambientOutputRef.current) ambientOutputRef.current.value = `${elapsedSeconds.toFixed(2)}s`;
                 if (transitionAmbientRef.current) transitionAmbientRef.current.textContent = `${elapsedSeconds.toFixed(2)}s`;
@@ -684,6 +748,15 @@ export function GlacialCinematicStage({ children, label, skipLabel, scrollLabel,
                 if (pullbackProjectedRef.current) pullbackProjectedRef.current.textContent = `${canvas.dataset.s01PullbackProjectedBounds ?? "—"} · ${canvas.dataset.s01PullbackBodyHeight ?? "—"}`;
                 if (pullbackHudRef.current) pullbackHudRef.current.textContent = stage.dataset.s01PullbackHudVisibility ?? "—";
                 if (pullbackTypeRef.current) pullbackTypeRef.current.textContent = stage.dataset.s01PullbackTypeVisibility ?? "—";
+                if (animationStudyActiveRef.current) animationStudyActiveRef.current.textContent = `${canvas.dataset.animationStudyClip ?? "—"} @ ${canvas.dataset.animationStudyClipTime ?? "—"}s`;
+                if (animationStudyWeightsRef.current) animationStudyWeightsRef.current.textContent = canvas.dataset.animationStudyWeights ?? "—";
+                if (animationStudyRootRef.current) animationStudyRootRef.current.textContent = `${canvas.dataset.animationStudyOuterRootPosition ?? "—"} · ${canvas.dataset.animationStudyOuterRootQuaternion ?? "—"}`;
+                if (animationStudyHipsRef.current) animationStudyHipsRef.current.textContent = `${canvas.dataset.animationStudyHipsOffset ?? "—"} · ${canvas.dataset.animationStudyHipsLocalPosition ?? "—"}`;
+                if (animationStudyHeadRef.current) animationStudyHeadRef.current.textContent = canvas.dataset.animationStudyHeadJtWorldQuaternion ?? "—";
+                if (animationStudyBoundsRef.current) animationStudyBoundsRef.current.textContent = `${canvas.dataset.animationStudyBoundsSize ?? "—"} · ${canvas.dataset.animationStudyProjectedBounds ?? "—"}`;
+                if (animationStudyStampRef.current) animationStudyStampRef.current.textContent = animationStudyStateRef.current.mode === "clip"
+                  ? `NATIVE · ${canvas.dataset.animationStudyClip ?? "—"} · ${canvas.dataset.animationStudyClipTime ?? "—"}s · ${canvas.dataset.animationStudyCamera ?? "—"} · ${canvas.dataset.animationStudyRootNormalized === "true" ? "ROOT NORMALIZED" : "RAW ROOT"}`
+                  : `CANDIDATE ${canvas.dataset.animationStudyCandidate ?? "—"} · ${(Number(canvas.dataset.animationStudyProgress ?? 0) * 100).toFixed(1)}% · ${canvas.dataset.animationStudyCamera ?? "—"} · ${canvas.dataset.animationStudyRootNormalized === "true" ? "ROOT NORMALIZED" : "RAW ROOT"}`;
                 stage.dataset.s01HudResponse = (hudSample?.response ?? 0).toFixed(4);
                 stage.dataset.s01CorePhase = (hudSample?.corePhaseDegrees ?? -90).toFixed(4);
                 lastAmbientUiSample = elapsedSeconds;
@@ -697,6 +770,7 @@ export function GlacialCinematicStage({ children, label, skipLabel, scrollLabel,
         controller.setS01TransitionProgress(transitionProgressRef.current);
         controller.setS01AwakeningProgress(awakeningProgressRef.current);
         controller.setS01PullbackProgress(pullbackProgressRef.current);
+        if (animationStudyRequested) setAnimationStudyState(animationStudyStateRef.current);
         controller.setVisible(visibleRef.current && !document.hidden);
         canvas.classList.add("is-ready");
         stage.dataset.s01AssetReadyMs = (performance.now() - loadStartedAt).toFixed(2);
@@ -736,6 +810,7 @@ export function GlacialCinematicStage({ children, label, skipLabel, scrollLabel,
       controllerRef.current = null;
       hudAmbient?.dispose();
       longTaskObserver?.disconnect();
+      if (animationStudyFrameRef.current) cancelAnimationFrame(animationStudyFrameRef.current);
       delete stage.dataset.s01AmbientTime;
       delete stage.dataset.s01AssetReadyMs;
       delete stage.dataset.s01LongTasks;
@@ -805,6 +880,71 @@ export function GlacialCinematicStage({ children, label, skipLabel, scrollLabel,
   };
 
   const setAmbientTime = (value: number) => controllerRef.current?.setAmbientTime(value);
+
+  function setAnimationStudyState(value: Partial<AnimationStudyState>) {
+    const current = animationStudyStateRef.current;
+    const next = {
+      ...current,
+      ...value,
+      clipTime: Math.max(0, value.clipTime ?? current.clipTime),
+      transitionProgress: clamp01(value.transitionProgress ?? current.transitionProgress),
+    };
+    animationStudyStateRef.current = next;
+    controllerRef.current?.setAnimationStudyState(next);
+    if (animationStudyProgressRef.current) animationStudyProgressRef.current.value = next.transitionProgress.toFixed(4);
+    if (animationStudyProgressOutputRef.current) animationStudyProgressOutputRef.current.value = next.transitionProgress.toFixed(4);
+    const duration = ANIMATION_STUDY_CLIP_DURATIONS[next.clip];
+    if (animationStudyClipTimeRef.current) {
+      animationStudyClipTimeRef.current.max = duration.toString();
+      animationStudyClipTimeRef.current.value = Math.min(duration, next.clipTime).toFixed(4);
+    }
+    if (animationStudyClipNormalizedRef.current) animationStudyClipNormalizedRef.current.value = clamp01(next.clipTime / duration).toFixed(4);
+    if (animationStudyClipOutputRef.current) animationStudyClipOutputRef.current.value = `${Math.min(duration, next.clipTime).toFixed(3)}s`;
+    if (animationStudyModeRef.current) animationStudyModeRef.current.value = next.mode;
+    if (animationStudyClipRef.current) animationStudyClipRef.current.value = next.clip;
+    if (animationStudyCandidateRef.current) animationStudyCandidateRef.current.value = next.candidate;
+    if (animationStudyCameraRef.current) animationStudyCameraRef.current.value = next.camera;
+    if (animationStudyNormalizeRef.current) animationStudyNormalizeRef.current.checked = next.normalizeRoot;
+  }
+
+  const stopAnimationStudyPlayback = () => {
+    if (animationStudyFrameRef.current) cancelAnimationFrame(animationStudyFrameRef.current);
+    animationStudyFrameRef.current = 0;
+  };
+
+  const playAnimationStudy = () => {
+    stopAnimationStudyPlayback();
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let previous = performance.now();
+    const tick = (timestamp: number) => {
+      const state = animationStudyStateRef.current;
+      const elapsed = visibleRef.current && !document.hidden ? Math.min(.05, (timestamp - previous) / 1000) : 0;
+      previous = timestamp;
+      const duration = state.mode === "candidate" ? 5.5 : Math.max(1, ANIMATION_STUDY_CLIP_DURATIONS[state.clip]);
+      const current = state.mode === "candidate"
+        ? state.transitionProgress
+        : state.clipTime / ANIMATION_STUDY_CLIP_DURATIONS[state.clip];
+      const next = clamp01(current + elapsed / duration);
+      if (state.mode === "candidate") setAnimationStudyState({ transitionProgress: next });
+      else setAnimationStudyState({ clipTime: next * ANIMATION_STUDY_CLIP_DURATIONS[state.clip] });
+      if (next < 1) animationStudyFrameRef.current = requestAnimationFrame(tick);
+      else animationStudyFrameRef.current = 0;
+    };
+    animationStudyFrameRef.current = requestAnimationFrame(tick);
+  };
+
+  const resetAnimationStudy = () => {
+    stopAnimationStudyPlayback();
+    const state = animationStudyStateRef.current;
+    setAnimationStudyState(state.mode === "candidate" ? { transitionProgress: 0 } : { clipTime: 0 });
+  };
+
+  const seekAnimationStudy = (delta: number) => {
+    stopAnimationStudyPlayback();
+    const state = animationStudyStateRef.current;
+    if (state.mode === "candidate") setAnimationStudyState({ transitionProgress: state.transitionProgress + delta });
+    else setAnimationStudyState({ clipTime: state.clipTime + delta * ANIMATION_STUDY_CLIP_DURATIONS[state.clip] });
+  };
 
   return (
     <section className={process.env.NODE_ENV === "development" ? "cinematic-opening is-enhanced" : "cinematic-opening"} id="home" aria-label={label} ref={stageRef}>
@@ -880,6 +1020,92 @@ export function GlacialCinematicStage({ children, label, skipLabel, scrollLabel,
           <span className="s01-pullback-diagnostic-row">{t("pullbackTravel")} <b ref={pullbackTravelRef}>{Math.round(S01_PULLBACK_DELIBERATE_TRAVEL_DESKTOP * 100)}vh</b></span>
         </div>
       )}
+      {process.env.NODE_ENV === "development" && (
+        <aside className="s01-animation-study" aria-label="Authored animation study controls">
+          <header>
+            <strong>H3.1.6-A / AUTHORED MOTION</strong>
+            <span>Development-only · production timeline isolated</span>
+          </header>
+          <div className="s01-animation-study-grid">
+            <label>Study mode
+              <select data-study-control="mode" ref={animationStudyModeRef} defaultValue="candidate" onChange={event => {
+                stopAnimationStudyPlayback();
+                setAnimationStudyState({ mode: event.currentTarget.value as AnimationStudyMode });
+              }}>
+                <option value="candidate">Candidate transition</option>
+                <option value="clip">Native clip audit</option>
+              </select>
+            </label>
+            <label>Candidate
+              <select data-study-control="candidate" ref={animationStudyCandidateRef} defaultValue="A" onChange={event => {
+                stopAnimationStudyPlayback();
+                setAnimationStudyState({ mode: "candidate", candidate: event.currentTarget.value as AnimationStudyCandidateId });
+              }}>
+                {Object.values(ANIMATION_STUDY_CANDIDATES).map(candidate => (
+                  <option key={candidate.id} value={candidate.id}>{candidate.id} · {candidate.label}</option>
+                ))}
+              </select>
+            </label>
+            <label>Native clip
+              <select data-study-control="clip" ref={animationStudyClipRef} defaultValue="power_on" onChange={event => {
+                stopAnimationStudyPlayback();
+                const clip = event.currentTarget.value as CharacterClip;
+                if (animationStudyClipTimeRef.current) animationStudyClipTimeRef.current.max = ANIMATION_STUDY_CLIP_DURATIONS[clip].toString();
+                setAnimationStudyState({ mode: "clip", clip, clipTime: 0 });
+              }}>
+                {(["idle", "power_on", "build", "descent"] as const).map(clip => <option key={clip} value={clip}>{clip}</option>)}
+              </select>
+            </label>
+            <label>Diagnostic camera
+              <select data-study-control="camera" ref={animationStudyCameraRef} defaultValue="approved" onChange={event => setAnimationStudyState({ camera: event.currentTarget.value as AnimationStudyCameraView })}>
+                <option value="approved">Approved H3.1.5-R1 wide</option>
+                <option value="front">Front</option>
+                <option value="side">Side</option>
+                <option value="three-quarter">Three-quarter</option>
+                <option value="rear">Rear</option>
+              </select>
+            </label>
+          </div>
+          <label className="s01-animation-study-range">Transition progress
+            <input data-study-control="progress" ref={animationStudyProgressRef} type="range" min="0" max="1" step=".001" defaultValue="0" onChange={event => {
+              stopAnimationStudyPlayback();
+              setAnimationStudyState({ mode: "candidate", transitionProgress: Number(event.currentTarget.value) });
+            }} />
+            <output ref={animationStudyProgressOutputRef}>0.0000</output>
+          </label>
+          <label className="s01-animation-study-range">Exact clip time
+            <input data-study-control="time" ref={animationStudyClipTimeRef} type="range" min="0" max={ANIMATION_STUDY_CLIP_DURATIONS.power_on} step=".001" defaultValue="2.13" onChange={event => {
+              stopAnimationStudyPlayback();
+              setAnimationStudyState({ mode: "clip", clipTime: Number(event.currentTarget.value) });
+            }} />
+            <output ref={animationStudyClipOutputRef}>2.130s</output>
+          </label>
+          <label className="s01-animation-study-range">Normalized clip progress
+            <input data-study-control="normalized" ref={animationStudyClipNormalizedRef} type="range" min="0" max="1" step=".001" defaultValue=".7988" onChange={event => {
+              stopAnimationStudyPlayback();
+              const state = animationStudyStateRef.current;
+              setAnimationStudyState({ mode: "clip", clipTime: Number(event.currentTarget.value) * ANIMATION_STUDY_CLIP_DURATIONS[state.clip] });
+            }} />
+          </label>
+          <div className="s01-animation-study-actions">
+            <button type="button" onClick={() => seekAnimationStudy(-.05)}>← Reverse seek</button>
+            <button type="button" onClick={playAnimationStudy}>Play</button>
+            <button type="button" onClick={stopAnimationStudyPlayback}>Pause</button>
+            <button type="button" onClick={resetAnimationStudy}>Reset</button>
+            <button type="button" onClick={() => seekAnimationStudy(.05)}>Forward seek →</button>
+            <label><input data-study-control="root" ref={animationStudyNormalizeRef} type="checkbox" onChange={event => setAnimationStudyState({ normalizeRoot: event.currentTarget.checked })} /> Normalize root for diagnosis</label>
+          </div>
+          <dl className="s01-animation-study-values">
+            <div><dt>Active sample</dt><dd ref={animationStudyActiveRef}>—</dd></div>
+            <div><dt>Mixer weights</dt><dd ref={animationStudyWeightsRef}>—</dd></div>
+            <div><dt>Outer root pos · quat</dt><dd ref={animationStudyRootRef}>—</dd></div>
+            <div><dt>Hips offset · local</dt><dd ref={animationStudyHipsRef}>—</dd></div>
+            <div><dt>Head world quaternion</dt><dd ref={animationStudyHeadRef}>—</dd></div>
+            <div><dt>Bounds · projected</dt><dd ref={animationStudyBoundsRef}>—</dd></div>
+          </dl>
+        </aside>
+      )}
+      {process.env.NODE_ENV === "development" && <div ref={animationStudyStampRef} className="s01-animation-study-stamp" aria-hidden="true" />}
       {children}
       {process.env.NODE_ENV === "development" && (
         <div className="s01-preview-identity">

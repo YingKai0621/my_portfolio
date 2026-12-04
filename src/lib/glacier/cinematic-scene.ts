@@ -1,5 +1,5 @@
 import {
-  ACESFilmicToneMapping, Box3, Color, PerspectiveCamera, Scene, SRGBColorSpace, Vector2, Vector3, WebGLRenderer,
+  ACESFilmicToneMapping, Box3, Color, PerspectiveCamera, Quaternion, Scene, SRGBColorSpace, Vector2, Vector3, WebGLRenderer,
 } from "three";
 import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
@@ -7,7 +7,7 @@ import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
 
 import { loadGlacierCharacter } from "./character";
-import { applyS01HeadPitch, applyS01HeadPose, sampleAuthoredClip, sampleCinematicAnimation, sampleRootPosition, sampleS01AmbientAnimation, sampleS01IdlePose, type S01PoseVariant } from "./cinematic-animation";
+import { applyS01HeadPitch, applyS01HeadPose, sampleAuthoredClip, sampleAuthoredTransition, sampleCinematicAnimation, sampleRootPosition, sampleS01AmbientAnimation, sampleS01IdlePose, type S01PoseVariant } from "./cinematic-animation";
 import { createCinematicAura } from "./cinematic-aura";
 import { createCinematicAfterimages } from "./cinematic-afterimages";
 import { CONTACT_PROGRESS } from "./cinematic-timing";
@@ -25,17 +25,29 @@ import { sampleCinematicShot, sampleCinematicCameraArc, HARD_CUT_PROGRESS, clamp
 import { createHeroLighting } from "./hero-lighting";
 import { glacierPixelRatio } from "./quality-policy";
 import type { CharacterClip } from "./manifest";
+import type { AnimationStudyCameraView, AnimationStudyCandidateId, AnimationStudyMode } from "./cinematic-animation-study";
 
 export type CinematicSceneController = {
   setProgress(progress: number): void;
   setS01TransitionProgress(progress: number): void;
   setS01AwakeningProgress(progress: number): void;
   setS01PullbackProgress(progress: number): void;
+  setAnimationStudyState(state: Partial<AnimationStudyState>): void;
   setAmbientPlaying(playing: boolean): void;
   setAmbientTime(elapsedSeconds: number): void;
   setVisible(visible: boolean): void;
   resize(): void;
   dispose(): void;
+};
+
+export type AnimationStudyState = {
+  mode: AnimationStudyMode;
+  clip: CharacterClip;
+  clipTime: number;
+  candidate: AnimationStudyCandidateId;
+  transitionProgress: number;
+  camera: AnimationStudyCameraView;
+  normalizeRoot: boolean;
 };
 
 export type CinematicInspection = "off" | "neutral" | "source" | "s01" | "s01-diagnostic";
@@ -63,6 +75,7 @@ export type S01SceneOptions = {
     clip: CharacterClip;
     time: number;
   };
+  animationStudy?: Partial<AnimationStudyState> & { enabled: boolean };
   ambient?: {
     enabled: boolean;
     playing?: boolean;
@@ -84,8 +97,9 @@ export async function createCinematicScene(canvas: HTMLCanvasElement, words: rea
   const s01PullbackActive = s01Preview && Boolean(s01Options.pullback?.enabled);
   const s01PullbackDebug = s01PullbackActive && Boolean(s01Options.pullback?.debug);
   const s01PoseAudit = s01Preview ? s01Options.poseAudit : undefined;
+  const s01AnimationStudyActive = s01Preview && Boolean(s01Options.animationStudy?.enabled);
   const s01AwakeningVariant = s01Options.awakening?.variant ?? "baseline";
-  const s01AmbientActive = s01Preview && Boolean(s01Options.ambient?.enabled);
+  const s01AmbientActive = s01Preview && !s01AnimationStudyActive && Boolean(s01Options.ambient?.enabled);
   const s01AmbientIntensity = Math.max(0, Math.min(1, s01Options.ambient?.intensity ?? 1));
   const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: "high-performance" });
   renderer.setClearColor(new Color("#0B1013"), 0);
@@ -141,6 +155,11 @@ export async function createCinematicScene(canvas: HTMLCanvasElement, words: rea
   const pullbackProjectedMin = new Vector3();
   const pullbackProjectedMax = new Vector3();
   const pullbackProjectedCorner = new Vector3();
+  const animationStudyBounds = new Box3();
+  const animationStudyCenter = new Vector3();
+  const animationStudyHipsWorld = new Vector3();
+  const animationStudyBoneQuaternion = new Quaternion();
+  const animationStudyZero = new Vector3();
   const palmJoint = character.root.getObjectByName("Right_Middle_1_Jt");
   let progress = 0;
   let s01TransitionProgress = clamp01(s01Options.transition?.initialProgress ?? 0);
@@ -148,6 +167,15 @@ export async function createCinematicScene(canvas: HTMLCanvasElement, words: rea
   let s01PullbackProgress = clamp01(s01Options.pullback?.initialProgress ?? 0);
   let s01PullbackPath: S01PullbackCameraPath | null = null;
   let s01PullbackPathAspect = Number.NaN;
+  let animationStudyState: AnimationStudyState = {
+    mode: s01Options.animationStudy?.mode ?? "candidate",
+    clip: s01Options.animationStudy?.clip ?? "power_on",
+    clipTime: Math.max(0, s01Options.animationStudy?.clipTime ?? 2.13),
+    candidate: s01Options.animationStudy?.candidate ?? "A",
+    transitionProgress: clamp01(s01Options.animationStudy?.transitionProgress ?? 0),
+    camera: s01Options.animationStudy?.camera ?? "approved",
+    normalizeRoot: Boolean(s01Options.animationStudy?.normalizeRoot),
+  };
   let visible = false;
   let disposed = false;
   let frame = 0;
@@ -175,7 +203,28 @@ export async function createCinematicScene(canvas: HTMLCanvasElement, words: rea
     character.root.rotation.y = 0;
     character.root.visible = !s01BackgroundOnly;
     const s01AwakeningSample = sampleS01Awakening(s01AwakeningProgress, s01AwakeningVariant);
+    let animationStudyClip: CharacterClip = animationStudyState.clip;
+    let animationStudyClipTime = animationStudyState.clipTime;
+    let animationStudyWeights = `${animationStudyState.clip}:1.0000`;
+    let animationStudyHeadOffset = 0;
     const sampleCurrentS01Pose = () => {
+      if (s01AnimationStudyActive) {
+        if (animationStudyState.mode === "clip") {
+          sampleAuthoredClip(character, animationStudyState.clip, animationStudyState.clipTime);
+        } else {
+          const transitionSample = sampleAuthoredTransition(character, animationStudyState.candidate, animationStudyState.transitionProgress);
+          animationStudyClip = transitionSample.candidate.clip;
+          animationStudyClipTime = transitionSample.targetTime;
+          animationStudyWeights = Object.entries(transitionSample.actionWeights).map(([name, weight]) => `${name}:${weight.toFixed(4)}`).join("|");
+          // Preserve the approved +3° alert treatment at the exact start, then
+          // release it before the target clip owns the head/neck relationship.
+          const release = clamp01(animationStudyState.transitionProgress / .65);
+          const smoothRelease = release * release * release * (release * (release * 6 - 15) + 10);
+          animationStudyHeadOffset = Math.PI / 60 * (1 - smoothRelease);
+          applyS01HeadPitch(character, animationStudyHeadOffset, 0);
+        }
+        return null;
+      }
       if (s01PoseAudit) {
         sampleAuthoredClip(character, s01PoseAudit.clip, s01PoseAudit.time);
         return null;
@@ -191,11 +240,12 @@ export async function createCinematicScene(canvas: HTMLCanvasElement, words: rea
         : null;
     };
     let s01AmbientSample = sampleCurrentS01Pose();
-    if (!s01AmbientActive && !s01PoseAudit) sampleCinematicAnimation(character, progress, inspection === "source");
-    const hipsOffset = character.getHipsOffset();
-    if (s01PullbackActive && (!s01PullbackPath || Math.abs(s01PullbackPathAspect - camera.aspect) > .0001)) {
+    if (!s01AmbientActive && !s01PoseAudit && !s01AnimationStudyActive) sampleCinematicAnimation(character, progress, inspection === "source");
+    let rawHipsOffset = character.getHipsOffset();
+    if ((s01PullbackActive || s01AnimationStudyActive) && (!s01PullbackPath || Math.abs(s01PullbackPathAspect - camera.aspect) > .0001)) {
       // Camera fitting is always derived from one fixed authored pose, so the
       // path cannot change with ambient time, restored scroll or first-frame q.
+      character.root.position.set(0, 0, 0);
       sampleS01IdlePose(character, .48, "dormant", sampleS01Awakening(1, "assertive").headPitch);
       character.root.updateMatrixWorld(true);
       const preview = getS01PreviewCamera(camera.aspect, inspection === "s01-diagnostic");
@@ -209,9 +259,18 @@ export async function createCinematicScene(canvas: HTMLCanvasElement, words: rea
         bounds: pullbackBounds,
       });
       s01PullbackPathAspect = camera.aspect;
+      character.root.position.set(0, 0, 0);
       s01AmbientSample = sampleCurrentS01Pose();
+      rawHipsOffset = character.getHipsOffset();
     }
-    const s01PoseOffsets = s01AmbientSample?.offsets
+    if (s01AnimationStudyActive && animationStudyState.normalizeRoot) {
+      character.root.position.copy(rawHipsOffset).multiplyScalar(-1);
+      character.root.updateMatrixWorld(true);
+    }
+    const hipsOffset = s01AnimationStudyActive ? rawHipsOffset : character.getHipsOffset();
+    const s01PoseOffsets = s01AnimationStudyActive
+      ? { headPitch: animationStudyHeadOffset, neckPitch: 0 }
+      : s01AmbientSample?.offsets
       ?? (s01Preview && !s01PoseAudit
         ? s01AwakeningActive
           ? applyS01HeadPitch(character, s01AwakeningSample.headPitch, 0)
@@ -238,10 +297,26 @@ export async function createCinematicScene(canvas: HTMLCanvasElement, words: rea
     target.addScaledVector(hipsOffset, tracking);
     if (s01Preview) {
       const preview = getS01PreviewCamera(camera.aspect, inspection === "s01-diagnostic");
-      const previewOffset = s01AmbientActive ? s01BaseHipsOffset : hipsOffset;
+      const previewOffset = s01AnimationStudyActive ? animationStudyZero : s01AmbientActive ? s01BaseHipsOffset : hipsOffset;
       position.copy(preview.position).add(previewOffset);
       target.copy(preview.target).add(previewOffset);
       s01PullbackPath?.sample(s01PullbackProgress, position, target);
+      if (s01AnimationStudyActive && s01PullbackPath) {
+        s01PullbackPath.sample(1, position, target);
+        if (animationStudyState.camera !== "approved") {
+          s01PullbackPath.bounds.getCenter(animationStudyCenter);
+          target.copy(animationStudyCenter);
+          target.y = s01PullbackPath.bounds.min.y + s01PullbackPath.bounds.getSize(pullbackBoundsSize).y * .5;
+          // Diagnostic views use a fixed, slightly wider radius than the
+          // approved artistic camera so elongated authored poses keep every
+          // joint visible instead of hiding clipping through model scaling.
+          const radius = s01PullbackPath.widePosition.distanceTo(s01PullbackPath.wideTarget) * 1.35;
+          if (animationStudyState.camera === "front") position.set(target.x, target.y + .08, target.z + radius);
+          else if (animationStudyState.camera === "side") position.set(target.x + radius, target.y + .08, target.z);
+          else if (animationStudyState.camera === "rear") position.set(target.x, target.y + .08, target.z - radius);
+          else position.set(target.x + radius * .7071, target.y + .08, target.z + radius * .7071);
+        }
+      }
     } else if (camera.aspect < 0.78) {
       if (progress < 0.15) {
         position.set(1.45, 5.05, 6.3).add(hipsOffset);
@@ -257,8 +332,10 @@ export async function createCinematicScene(canvas: HTMLCanvasElement, words: rea
         target.x -= closeUpPan;
       }
     }
-    sampleRootPosition(progress, character.root.position);
-    character.root.position.y += groundCorrection * ramp(progress, .68, CONTACT_PROGRESS);
+    if (!s01AnimationStudyActive) {
+      sampleRootPosition(progress, character.root.position);
+      character.root.position.y += groundCorrection * ramp(progress, .68, CONTACT_PROGRESS);
+    }
     character.root.updateMatrixWorld(true);
     auraOrigin.set(0, 2.9, 0).add(hipsOffset).add(character.root.position);
     if (palmJoint) palmJoint.getWorldPosition(palm); else palm.copy(auraOrigin);
@@ -302,6 +379,49 @@ export async function createCinematicScene(canvas: HTMLCanvasElement, words: rea
       canvas.dataset.s01PullbackProgress = s01PullbackProgress.toFixed(4);
       canvas.dataset.s01PullbackCalibrationPose = "idle@0.480s|assertive-head@3deg";
       if (s01PoseAudit) canvas.dataset.s01PoseAudit = `${s01PoseAudit.clip}@${s01PoseAudit.time.toFixed(3)}s`;
+      if (s01AnimationStudyActive) {
+        const hips = character.root.getObjectByName("Hips_Jt");
+        animationStudyBounds.setFromObject(character.root, true);
+        animationStudyBounds.getSize(pullbackBoundsSize);
+        pullbackProjectedMin.set(Number.POSITIVE_INFINITY, Number.POSITIVE_INFINITY, 0);
+        pullbackProjectedMax.set(Number.NEGATIVE_INFINITY, Number.NEGATIVE_INFINITY, 0);
+        for (const x of [animationStudyBounds.min.x, animationStudyBounds.max.x]) {
+          for (const y of [animationStudyBounds.min.y, animationStudyBounds.max.y]) {
+            for (const z of [animationStudyBounds.min.z, animationStudyBounds.max.z]) {
+              pullbackProjectedCorner.set(x, y, z).project(camera);
+              pullbackProjectedMin.x = Math.min(pullbackProjectedMin.x, pullbackProjectedCorner.x);
+              pullbackProjectedMin.y = Math.min(pullbackProjectedMin.y, pullbackProjectedCorner.y);
+              pullbackProjectedMax.x = Math.max(pullbackProjectedMax.x, pullbackProjectedCorner.x);
+              pullbackProjectedMax.y = Math.max(pullbackProjectedMax.y, pullbackProjectedCorner.y);
+            }
+          }
+        }
+        canvas.dataset.animationStudyMode = animationStudyState.mode;
+        canvas.dataset.animationStudyClip = animationStudyClip;
+        canvas.dataset.animationStudyClipTime = animationStudyClipTime.toFixed(4);
+        canvas.dataset.animationStudyCandidate = animationStudyState.candidate;
+        canvas.dataset.animationStudyProgress = animationStudyState.transitionProgress.toFixed(4);
+        canvas.dataset.animationStudyWeights = animationStudyWeights;
+        canvas.dataset.animationStudyCamera = animationStudyState.camera;
+        canvas.dataset.animationStudyRootNormalized = String(animationStudyState.normalizeRoot);
+        canvas.dataset.animationStudyOuterRootPosition = character.root.position.toArray().map(value => value.toFixed(5)).join(",");
+        canvas.dataset.animationStudyOuterRootQuaternion = character.root.quaternion.toArray().map(value => value.toFixed(6)).join(",");
+        canvas.dataset.animationStudyHipsOffset = rawHipsOffset.toArray().map(value => value.toFixed(5)).join(",");
+        if (hips) {
+          canvas.dataset.animationStudyHipsLocalPosition = hips.position.toArray().map(value => value.toFixed(5)).join(",");
+          canvas.dataset.animationStudyHipsLocalQuaternion = hips.quaternion.toArray().map(value => value.toFixed(6)).join(",");
+          canvas.dataset.animationStudyHipsWorldPosition = hips.getWorldPosition(animationStudyHipsWorld).toArray().map(value => value.toFixed(5)).join(",");
+        }
+        canvas.dataset.animationStudyBounds = [animationStudyBounds.min.x, animationStudyBounds.min.y, animationStudyBounds.min.z, animationStudyBounds.max.x, animationStudyBounds.max.y, animationStudyBounds.max.z]
+          .map(value => value.toFixed(4)).join(",");
+        canvas.dataset.animationStudyBoundsSize = pullbackBoundsSize.toArray().map(value => value.toFixed(4)).join(",");
+        canvas.dataset.animationStudyProjectedBounds = [pullbackProjectedMin.x, pullbackProjectedMin.y, pullbackProjectedMax.x, pullbackProjectedMax.y]
+          .map(value => value.toFixed(4)).join(",");
+        for (const boneName of ["Head_Jt", "Neck_Jt", "Spine_2_Jt", "Right_Shoulder_Jt", "Left_Shoulder_Jt"] as const) {
+          const bone = character.root.getObjectByName(boneName);
+          if (bone) canvas.dataset[`animationStudy${boneName.replaceAll("_", "")}WorldQuaternion`] = bone.getWorldQuaternion(animationStudyBoneQuaternion).toArray().map(value => value.toFixed(6)).join(",");
+        }
+      }
       canvas.dataset.s01AwakeningBeat = s01AwakeningSample.beat;
       canvas.dataset.s01AwakeningPower = s01AwakeningSample.power.toFixed(4);
       canvas.dataset.s01AwakeningEmphasis = s01AwakeningSample.emphasis.toFixed(4);
@@ -401,6 +521,15 @@ export async function createCinematicScene(canvas: HTMLCanvasElement, words: rea
     setS01TransitionProgress(value) { s01TransitionProgress = clamp01(value); schedule(); },
     setS01AwakeningProgress(value) { s01AwakeningProgress = clamp01(value); schedule(); },
     setS01PullbackProgress(value) { s01PullbackProgress = clamp01(value); schedule(); },
+    setAnimationStudyState(value) {
+      animationStudyState = {
+        ...animationStudyState,
+        ...value,
+        clipTime: Math.max(0, value.clipTime ?? animationStudyState.clipTime),
+        transitionProgress: clamp01(value.transitionProgress ?? animationStudyState.transitionProgress),
+      };
+      schedule();
+    },
     setAmbientPlaying(value) {
       ambientPlaying = s01AmbientActive && value;
       ambientPreviousTimestamp = null;
@@ -467,6 +596,9 @@ export async function createCinematicScene(canvas: HTMLCanvasElement, words: rea
       delete canvas.dataset.s01PullbackBoundsSize;
       delete canvas.dataset.s01PullbackProjectedBounds;
       delete canvas.dataset.s01PullbackBodyHeight;
+      for (const key of Object.keys(canvas.dataset)) {
+        if (key.startsWith("animationStudy")) delete canvas.dataset[key];
+      }
       renderer.dispose();
       renderer.forceContextLoss();
     },

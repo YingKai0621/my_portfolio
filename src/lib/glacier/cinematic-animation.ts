@@ -1,6 +1,7 @@
 import { Quaternion, Vector3, type Object3D } from "three";
 import type { loadGlacierCharacter } from "./character";
 import type { CharacterClip } from "./manifest";
+import { ANIMATION_STUDY_CANDIDATES, type AnimationStudyCandidateId } from "./cinematic-animation-study";
 import { ramp } from "./cinematic-shot-plan";
 
 export type CinematicRig = Pick<Awaited<ReturnType<typeof loadGlacierCharacter>>, "root" | "mixer" | "clips">;
@@ -154,6 +155,62 @@ export function sampleAuthoredClip(rig: CinematicRig, clipName: CharacterClip, t
   for (const [bone, base] of pose.baseRotations) base.copy(bone.quaternion);
   rig.root.updateMatrixWorld(true);
   return sampledTime;
+}
+
+function smootherstep(value: number) {
+  const t = Math.max(0, Math.min(1, value));
+  return t * t * t * (t * (t * 6 - 15) + 10);
+}
+
+/**
+ * Development-only deterministic blend from the approved idle@0.48 pose into
+ * one authored candidate interval. Every action time and weight is assigned
+ * absolutely before a zero-delta mixer evaluation, so forward and reverse
+ * seeks reproduce the same skeletal state.
+ */
+export function sampleAuthoredTransition(
+  rig: CinematicRig,
+  candidateId: AnimationStudyCandidateId,
+  progress: number,
+) {
+  const pose = rigPose(rig);
+  for (const [bone, base] of pose.baseRotations) bone.quaternion.copy(base);
+  const candidate = ANIMATION_STUDY_CANDIDATES[candidateId];
+  const normalizedProgress = Math.max(0, Math.min(1, progress));
+  const targetWeight = smootherstep(normalizedProgress);
+  const sourceWeight = 1 - targetWeight;
+  const targetTime = candidate.startTime + (candidate.endTime - candidate.startTime) * normalizedProgress;
+  const actionWeights: Record<CharacterClip, number> = {
+    idle: sourceWeight,
+    power_on: candidate.clip === "power_on" ? targetWeight : 0,
+    build: candidate.clip === "build" ? targetWeight : 0,
+    descent: candidate.clip === "descent" ? targetWeight : 0,
+  };
+  const actionTimes: Record<CharacterClip, number> = {
+    idle: .48,
+    power_on: candidate.clip === "power_on" ? targetTime : 0,
+    build: candidate.clip === "build" ? targetTime : 0,
+    descent: candidate.clip === "descent" ? targetTime : 0,
+  };
+  for (const name of ["idle", "power_on", "build", "descent"] as const) {
+    const { action, clip } = rig.clips[name];
+    action.enabled = true;
+    action.paused = true;
+    action.setEffectiveWeight(actionWeights[name]);
+    action.time = Math.max(0, Math.min(clip.duration - .001, actionTimes[name]));
+  }
+  rig.mixer.update(0);
+  for (const [bone, base] of pose.baseRotations) base.copy(bone.quaternion);
+  rig.root.updateMatrixWorld(true);
+  return {
+    candidate,
+    progress: normalizedProgress,
+    sourceTime: .48,
+    targetTime,
+    sourceWeight,
+    targetWeight,
+    actionWeights,
+  };
 }
 
 /** Fixed authored-idle sampler used by deterministic camera calibration. */

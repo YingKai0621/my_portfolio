@@ -1368,6 +1368,68 @@ html[lang="vi"] .cinematic-behind-title { font-size: clamp(3.4rem, 5.55vw, 6.1re
 .s01-transition-diagnostic output,
 .s01-transition-diagnostic b { color: #b6ff00; font-weight: 650; }
 .s01-transition-diagnostic span { grid-column: 1 / -1; }
+.s01-animation-study { display: none; }
+.cinematic-opening.is-s01-preview.is-s01-animation-study .s01-animation-study {
+  position: absolute;
+  z-index: 20;
+  inset-block-start: clamp(4.5rem, 8dvh, 6rem);
+  inset-inline-end: clamp(.8rem, 2vw, 2rem);
+  display: grid;
+  inline-size: min(31rem, calc(100vw - 2rem));
+  max-block-size: calc(100% - 6.5rem);
+  gap: .65rem;
+  padding: .8rem;
+  overflow: auto;
+  border: 1px solid rgb(182 255 0 / .3);
+  color: rgb(242 245 239 / .82);
+  background: rgb(8 10 8 / .92);
+  font-family: var(--font-jetbrains-mono), monospace;
+  font-size: .65rem;
+  line-height: 1.4;
+}
+.cinematic-opening.is-s01-preview.is-s01-animation-study.is-s01-animation-study-clean .s01-animation-study { display: none; }
+.s01-animation-study-stamp { display: none; }
+.cinematic-opening.is-s01-animation-study .s01-animation-study-stamp {
+  position: absolute;
+  z-index: 18;
+  inset-inline-end: 1rem;
+  inset-block-end: 1rem;
+  display: block;
+  padding: .35rem .5rem;
+  color: #dfffa0;
+  background: rgb(8 10 8 / .78);
+  font-family: var(--font-jetbrains-mono), monospace;
+  font-size: .62rem;
+  letter-spacing: .055em;
+  pointer-events: none;
+}
+.s01-animation-study header { display: grid; gap: .15rem; }
+.s01-animation-study header strong { color: #b6ff00; letter-spacing: .08em; }
+.s01-animation-study header span { color: rgb(242 245 239 / .52); }
+.s01-animation-study-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .55rem; }
+.s01-animation-study label { display: grid; gap: .28rem; }
+.s01-animation-study select,
+.s01-animation-study button {
+  min-block-size: 2rem;
+  border: 1px solid rgb(242 245 239 / .18);
+  color: #f2f5ef;
+  background: #121714;
+  font: inherit;
+}
+.s01-animation-study button { padding-inline: .65rem; cursor: pointer; }
+.s01-animation-study button:hover { border-color: #b6ff00; color: #b6ff00; }
+.s01-animation-study :focus-visible { outline: 2px solid #f2f5ef; outline-offset: 2px; }
+.s01-animation-study-range { grid-template-columns: 8.5rem 1fr auto !important; align-items: center; }
+.s01-animation-study-range input { inline-size: 100%; accent-color: #b6ff00; }
+.s01-animation-study-range output { min-inline-size: 4.5rem; color: #b6ff00; text-align: end; }
+.s01-animation-study-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; }
+.s01-animation-study-actions label { display: flex; align-items: center; gap: .35rem; margin-inline-start: auto; }
+.s01-animation-study-values { display: grid; gap: .25rem; margin: 0; padding-block-start: .55rem; border-block-start: 1px solid rgb(242 245 239 / .12); }
+.s01-animation-study-values div { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); gap: .5rem; }
+.s01-animation-study-values dt { color: rgb(242 245 239 / .52); }
+.s01-animation-study-values dd { margin: 0; overflow-wrap: anywhere; color: #dfffa0; }
+.cinematic-opening.is-s01-animation-study:not(.is-s01-diagnostic) .s01-pullback-story,
+.cinematic-opening.is-s01-animation-study:not(.is-s01-diagnostic) .s01-pullback-graphics { display: block; opacity: 1; visibility: visible; transform: none; }
 .s01-awakening-diagnostic-row { display: none !important; }
 .cinematic-opening.is-s01-awakening .s01-transition-diagnostic .s01-awakening-diagnostic-row { display: block !important; }
 .cinematic-opening.is-s01-awakening .s01-transition-diagnostic label.s01-awakening-diagnostic-row { display: contents !important; }
@@ -1845,6 +1907,16 @@ html.has-s01-background-only .identity-bar { visibility: hidden; }
 .s01-guide-hud-lower-right { inset-inline-end: 2.5%; inset-block-end: 6%; inline-size: 16%; block-size: 9%; }
 
 @media (max-width: 767px) {
+  .cinematic-opening.is-s01-preview.is-s01-animation-study .s01-animation-study {
+    inset-block-start: 3.6rem;
+    inset-inline: .5rem;
+    inline-size: auto;
+    max-block-size: calc(100% - 4.2rem);
+    font-size: .56rem;
+  }
+  .s01-animation-study-grid { grid-template-columns: 1fr; }
+  .s01-animation-study-range { grid-template-columns: 7rem 1fr auto !important; }
+  .s01-animation-study-values div { grid-template-columns: 7rem minmax(0, 1fr); }
   .cinematic-opening.is-s01-preview.is-s01-transition-debug .s01-transition-diagnostic {
     inset-block-start: 3.8rem;
     grid-template-columns: minmax(8rem, 1fr) auto;
