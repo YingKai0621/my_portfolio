@@ -1298,27 +1298,61 @@ html[lang="vi"] .cinematic-behind-title { font-size: clamp(3.4rem, 5.55vw, 6.1re
 .s01-hud dl,
 .s01-hud dt,
 .s01-hud dd { margin: 0; }
-.s01-hud-field {
+.s01-hud-registration,
+.s01-hud-fragments {
   position: absolute;
   inset: 0;
-  inline-size: 100%;
-  block-size: 100%;
+  pointer-events: none;
+}
+.s01-hud-fragments { color: #080a08; }
+.s01-hud-fragment { position: absolute; display: block; background: currentColor; opacity: .78; }
+.s01-hud-fragment-a { inset-block-start: 30%; inset-inline-start: -1.1rem; inline-size: 2.8rem; block-size: 5.5rem; }
+.s01-hud-fragment-b { inset-block-start: 47%; inset-inline-start: 0; inline-size: 1.35rem; block-size: 3.2rem; opacity: .9; }
+.s01-hud-fragment-c { inset-block-start: 61%; inset-inline-start: 1.8rem; inline-size: 3.5rem; block-size: 1.15rem; }
+.s01-hud-fragment-d { inset-block-start: 27%; inset-inline-end: -1rem; inline-size: 3rem; block-size: 6.4rem; opacity: .86; }
+.s01-hud-fragment-e { inset-block-start: 45%; inset-inline-end: 0; inline-size: 1.6rem; block-size: 3.7rem; }
+.s01-hud-fragment-f { inset-block-start: 62%; inset-inline-end: 1.9rem; inline-size: 4.2rem; block-size: 1rem; opacity: .68; }
+.s01-hud-fragment-g { inset-block-start: 38%; inset-inline-start: 4.6%; inline-size: 1.2rem; block-size: .7rem; opacity: .84; }
+.s01-hud-fragment-h { inset-block-start: 36%; inset-inline-end: 4.4%; inline-size: 1.5rem; block-size: .85rem; opacity: .74; }
+.s01-hud-fragment-i { inset-block-end: 8%; inset-inline-start: -.5rem; inline-size: 3rem; block-size: 1rem; opacity: .65; }
+.s01-hud-fragment-j { inset-block-end: 10%; inset-inline-end: -.8rem; inline-size: 3.6rem; block-size: 1.35rem; opacity: .72; }
+.s01-hud-fragment-k { inset-block-start: 21%; inset-inline-start: 2.2%; inline-size: 1.25rem; block-size: 1.25rem; opacity: .58; }
+.s01-hud-fragment-l { inset-block-start: 72%; inset-inline-end: 2.6%; inline-size: 1.8rem; block-size: 2.4rem; opacity: .66; }
+.s01-hud-fragment-c,
+.s01-hud-fragment-f {
+  background-color: #080a08;
+  background-image: radial-gradient(circle, rgb(40 44 43 / .9) 0 1px, transparent 1.2px);
+  background-size: 5px 5px;
+}
+.s01-hud-marker {
+  position: absolute;
+  inline-size: clamp(1.65rem, 2vw, 2.35rem);
+  aspect-ratio: 1;
   overflow: visible;
   fill: none;
-  stroke: rgb(182 255 0 / .58);
-  stroke-width: .11;
+  stroke: #b6ff00;
+  stroke-width: 1;
   vector-effect: non-scaling-stroke;
 }
-.s01-hud-marker rect,
-.s01-hud-pixels path { fill: currentColor; stroke: none; }
-.s01-hud-marker { color: #b6ff00; }
-.s01-hud-marker-b { color: #963cff; stroke: currentColor; }
-.s01-hud-marker-a { transform: translate(0); }
-.s01-hud-bracket { stroke: rgb(242 245 239 / .22); }
-.s01-hud-pixels { color: rgb(182 255 0 / .58); }
-.s01-hud-guide { stroke: rgb(242 245 239 / .18); stroke-dasharray: .5 1.2; }
+.s01-hud-marker-fill { fill: #b6ff00; stroke: none; }
+.s01-hud-marker-a { inset-block-start: 25%; inset-inline-start: 27%; }
+.s01-hud-marker-b { inset-block-start: 19%; inset-inline-end: 29%; stroke: #963cff; opacity: .72; }
+.s01-hud-marker-c { inset-block-start: 59%; inset-inline-start: 31%; inline-size: clamp(1.3rem, 1.55vw, 1.8rem); }
+.s01-hud-marker-d { inset-block-start: 61%; inset-inline-end: 24%; inline-size: clamp(2rem, 2.5vw, 3rem); opacity: .7; }
+.s01-hud-bracket {
+  position: absolute;
+  inset-block-start: 12%;
+  inline-size: 3.2rem;
+  block-size: 4rem;
+  border-block: 1px solid rgb(242 245 239 / .2);
+}
+.s01-hud-bracket-left { inset-inline-start: 2.3%; border-inline-start: 1px solid rgb(242 245 239 / .2); }
+.s01-hud-bracket-right { inset-inline-end: 2.3%; border-inline-end: 1px solid rgb(242 245 239 / .2); }
+.s01-hud-guide { position: absolute; inline-size: 4.5rem; border-block-start: 1px dashed rgb(242 245 239 / .2); }
+.s01-hud-guide-left { inset-block-start: 48%; inset-inline-start: 6%; }
+.s01-hud-guide-right { inset-block-start: 55%; inset-inline-end: 6%; }
 .s01-hud-rich-detail { display: none; }
-.cinematic-opening.is-s01-hud-rich .s01-hud-rich-detail { display: initial; }
+.cinematic-opening.is-s01-hud-rich .s01-hud-rich-detail { display: block; }
 .s01-hud-group {
   position: absolute;
   text-transform: uppercase;
@@ -1377,7 +1411,7 @@ html[lang="vi"] .cinematic-behind-title { font-size: clamp(3.4rem, 5.55vw, 6.1re
 }
 .s01-hud-init dl { display: grid; gap: .25rem; }
 .s01-hud-init dl > div { display: flex; justify-content: space-between; gap: 1.4rem; }
-.s01-hud-init dt { color: rgb(242 245 239 / .52); letter-spacing: .08em; }
+.s01-hud-init dt { color: rgb(242 245 239 / .64); letter-spacing: .08em; }
 .s01-hud-init dd { color: #b6ff00; font-weight: 700; letter-spacing: .06em; }
 .s01-hud-signal {
   inset-block-start: 10.5%;
@@ -1387,30 +1421,28 @@ html[lang="vi"] .cinematic-behind-title { font-size: clamp(3.4rem, 5.55vw, 6.1re
 .s01-hud-signal > svg { display: block; inline-size: 100%; block-size: 2.8rem; margin-block: .3rem .15rem; overflow: visible; }
 .s01-hud-wave-baseline { fill: none; stroke: rgb(242 245 239 / .18); stroke-width: 1; }
 .s01-hud-wave { fill: none; stroke: #b6ff00; stroke-width: 1.4; vector-effect: non-scaling-stroke; }
-.s01-hud-signal-meta,
-.s01-hud-diagnostic-meta { display: flex; justify-content: space-between; color: rgb(242 245 239 / .46); font-size: .56rem; letter-spacing: .08em; }
+.s01-hud-signal-meta { display: flex; justify-content: space-between; color: rgb(242 245 239 / .6); font-size: .56rem; letter-spacing: .08em; }
 .s01-hud-unit {
-  inset-block-start: 31%;
-  inset-inline-end: max(11rem, 15vw);
+  inset-block-start: 31.5%;
+  inset-inline-end: max(20rem, 29vw);
   display: grid;
   justify-items: start;
   gap: .12rem;
 }
 .s01-hud-unit > span,
-.s01-hud-unit > small { color: rgb(242 245 239 / .48); font-size: .56rem; letter-spacing: .12em; }
+.s01-hud-unit > small { color: rgb(242 245 239 / .62); font-size: .56rem; letter-spacing: .12em; }
 .s01-hud-unit strong { color: #b6ff00; font-size: .86rem; letter-spacing: .08em; }
 .s01-hud-system {
-  inset-block-start: 41%;
+  inset-block-start: 43%;
   inset-inline-start: max(3rem, 4vw);
-  inline-size: clamp(10.5rem, 12vw, 14rem);
+  inline-size: clamp(11rem, 13vw, 15rem);
 }
-.s01-hud-system > p { color: rgb(242 245 239 / .56); font-size: .58rem; letter-spacing: .15em; }
-.s01-hud-system > strong { display: block; margin-block: .22rem .55rem; color: #b6ff00; font-size: .82rem; letter-spacing: .09em; }
-.s01-hud-system > div { display: flex; justify-content: space-between; padding-block: .14rem; color: rgb(242 245 239 / .5); }
-.s01-hud-system b { color: #f2f5ef; font-weight: 600; }
+.s01-hud-system > svg { display: block; inline-size: 100%; block-size: 1.85rem; margin-block: .28rem .08rem; overflow: visible; }
+.s01-hud-system-wave { fill: none; stroke: #b6ff00; stroke-width: 1.15; vector-effect: non-scaling-stroke; }
+.s01-hud-system > small { color: rgb(242 245 239 / .58); font-size: .52rem; letter-spacing: .1em; }
 .s01-hud-core {
-  inset-block-start: 39%;
-  inset-inline-end: max(3rem, 4vw);
+  inset-block-start: 41%;
+  inset-inline-end: max(12rem, 18vw);
   display: grid;
   inline-size: 6.75rem;
   aspect-ratio: 1;
@@ -1421,7 +1453,7 @@ html[lang="vi"] .cinematic-behind-title { font-size: clamp(3.4rem, 5.55vw, 6.1re
 .s01-hud-core-value { stroke: #b6ff00; stroke-width: 2; stroke-dasharray: 72 28; transform: rotate(-90deg); transform-origin: center; }
 .s01-hud-core > div { display: grid; position: relative; justify-items: center; line-height: 1; }
 .s01-hud-core span,
-.s01-hud-core small { color: rgb(242 245 239 / .5); font-size: .52rem; letter-spacing: .12em; }
+.s01-hud-core small { color: rgb(242 245 239 / .62); font-size: .52rem; letter-spacing: .12em; }
 .s01-hud-core strong { margin-block: .22rem; color: #f2f5ef; font-size: 1.4rem; font-weight: 560; }
 .s01-hud-activity {
   inset-inline-start: max(3rem, 4vw);
@@ -1431,18 +1463,30 @@ html[lang="vi"] .cinematic-behind-title { font-size: clamp(3.4rem, 5.55vw, 6.1re
 .s01-hud-diagnostic {
   inset-inline-end: max(3rem, 4vw);
   inset-block-end: 12.5%;
-  inline-size: clamp(13rem, 15vw, 18rem);
+  inline-size: clamp(12.5rem, 14vw, 16rem);
 }
-.s01-hud-bars { display: flex; align-items: end; gap: .25rem; block-size: 2.4rem; margin-block: .4rem; }
-.s01-hud-bars span {
+.s01-hud-activity-bars {
+  display: grid;
+  grid-template-columns: repeat(28, minmax(1px, 1fr));
+  align-items: end;
+  gap: 2px;
+  block-size: 2rem;
+  margin-block: .38rem .3rem;
+}
+.s01-hud-activity-bars span {
   inline-size: 100%;
   block-size: var(--hud-level);
-  background: #b6ff00;
-  clip-path: polygon(0 12%, 100% 0, 100% 100%, 0 100%);
+  min-inline-size: 1px;
+  background: rgb(242 245 239 / .7);
 }
-.s01-hud-bars span:nth-child(3n) { background: rgb(242 245 239 / .72); }
-.cinematic-opening.is-s01-hud-rich .s01-hud-activity .s01-hud-bars span:nth-child(3) { background: #963cff; }
-.s01-hud-activity > small { color: rgb(242 245 239 / .42); font-size: .54rem; letter-spacing: .08em; }
+.s01-hud-activity-bars span:nth-child(5n),
+.s01-hud-activity-bars span:nth-child(11) { background: #b6ff00; }
+.s01-hud-activity > small { color: rgb(242 245 239 / .58); font-size: .54rem; letter-spacing: .08em; }
+.s01-hud-diagnostic-tracks { display: grid; gap: .28rem; margin-block-start: .48rem; }
+.s01-hud-diagnostic-track { display: grid; grid-template-columns: 3.5rem 1fr; align-items: center; gap: .7rem; }
+.s01-hud-diagnostic-track > span { color: rgb(242 245 239 / .64); font-size: .53rem; letter-spacing: .09em; }
+.s01-hud-diagnostic-track > i { display: block; block-size: 2px; background: rgb(242 245 239 / .18); overflow: hidden; }
+.s01-hud-diagnostic-track b { display: block; inline-size: var(--hud-level); block-size: 100%; background: #b6ff00; }
 .cinematic-opening.is-s01-hud-standby .s01-hud-expanded,
 .cinematic-opening.is-s01-hud-standby .s01-hud-unit,
 .cinematic-opening.is-s01-hud-standby .s01-hud-system,
@@ -1455,9 +1499,10 @@ html[lang="vi"] .cinematic-behind-title { font-size: clamp(3.4rem, 5.55vw, 6.1re
 .cinematic-opening.is-s01-hud-standby.is-s01-hud-precision .s01-hud-signal > svg,
 .cinematic-opening.is-s01-hud-standby.is-s01-hud-precision .s01-hud-signal-meta { display: none; }
 .cinematic-opening.is-s01-hud-standby.is-s01-hud-precision .s01-hud-signal { inline-size: 10.5rem; }
-.cinematic-opening.is-s01-hud-precision .s01-hud-field { opacity: .72; }
+.cinematic-opening.is-s01-hud-precision .s01-hud-registration { opacity: .72; }
+.cinematic-opening.is-s01-hud-precision .s01-hud-fragments { opacity: .45; }
 .cinematic-opening.is-s01-hud-precision .s01-hud-group { opacity: .88; }
-.cinematic-opening.is-s01-hud-rich .s01-hud-field { opacity: .95; }
+.cinematic-opening.is-s01-hud-rich .s01-hud-registration { opacity: .95; }
 .cinematic-opening.is-s01-hud-rich .s01-hud-group::after { inline-size: 1rem; background: #963cff; }
 .cinematic-opening.is-s01-hud-initialization .s01-preview-identity,
 .cinematic-opening.is-s01-hud-initialization .cinematic-scroll-cue { display: none !important; }
@@ -1615,7 +1660,8 @@ html.has-s01-background-only .identity-bar { visibility: hidden; }
   .cinematic-opening.is-s01-preview.has-s01-hud .s01-hud {
     font-size: .54rem;
   }
-  .s01-hud-field { opacity: .7 !important; }
+  .s01-hud-registration { opacity: .7 !important; }
+  .s01-hud-fragments { opacity: .72; }
   .s01-hud-init {
     inset-block-start: 5.25%;
     inset-inline-start: clamp(.75rem, 4.5vw, 1.1rem);
@@ -1649,12 +1695,18 @@ html.has-s01-background-only .identity-bar { visibility: hidden; }
     inset-block-end: 4.25%;
     inline-size: 8.75rem;
   }
-  .s01-hud-bars { block-size: 1.55rem; margin-block: .25rem; }
-  .s01-hud-diagnostic-meta { font-size: .43rem; }
+  .s01-hud-diagnostic-tracks { gap: .2rem; margin-block-start: .35rem; }
+  .s01-hud-diagnostic-track { grid-template-columns: 2.6rem 1fr; gap: .4rem; }
+  .s01-hud-diagnostic-track > span { font-size: .43rem; }
   .s01-hud-marker-c,
   .s01-hud-marker-d,
   .s01-hud-bracket-right,
   .s01-hud-guide { display: none !important; }
+  .s01-hud-fragment-c,
+  .s01-hud-fragment-f,
+  .s01-hud-fragment-i,
+  .s01-hud-fragment-j,
+  .s01-hud-fragment-l { display: none; }
   .cinematic-opening.is-s01-preview .cinematic-scroll-cue {
     inset-block-end: 1rem;
     inset-inline-start: auto;

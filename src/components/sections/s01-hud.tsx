@@ -1,15 +1,47 @@
 import type { CSSProperties } from "react";
 
-const activityLevels = [74, 42, 88, 56, 96, 68] as const;
-const diagnosticLevels = [81, 63, 92, 48] as const;
+const activityLevels = [34, 58, 46, 76, 52, 88, 63, 42, 71, 96, 56, 82, 48, 68, 91, 61, 39, 74, 53, 86, 66, 44, 79, 57, 92, 64, 49, 72] as const;
+const diagnosticTracks = [
+  ["SYNC", 82],
+  ["CORE", 94],
+  ["RENDER", 71],
+  ["INPUT", 88],
+  ["LINK", 76],
+] as const;
+const fragmentClasses = ["a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l"] as const;
 
-function HudBars({ levels }: { levels: readonly number[] }) {
+function ActivityBars() {
   return (
-    <div className="s01-hud-bars">
-      {levels.map((level, index) => (
+    <div className="s01-hud-activity-bars">
+      {activityLevels.map((level, index) => (
         <span key={`${level}-${index}`} style={{ "--hud-level": `${level}%` } as CSSProperties} />
       ))}
     </div>
+  );
+}
+
+function HudMarker({ className, kind }: { className: string; kind: "crosshair" | "diamond" | "reticle" }) {
+  return (
+    <svg className={`s01-hud-marker ${className}`} viewBox="0 0 32 32">
+      {kind === "diamond" && (
+        <>
+          <path className="s01-hud-marker-fill" d="M16 7 25 16 16 25 7 16Z" />
+          <path d="M16 1v6M16 25v6M1 16h6M25 16h6" />
+        </>
+      )}
+      {kind === "crosshair" && (
+        <>
+          <path d="M16 1v30M1 16h30M7 7l18 18M25 7 7 25" />
+          <circle cx="16" cy="16" r="3" />
+        </>
+      )}
+      {kind === "reticle" && (
+        <>
+          <circle cx="16" cy="16" r="9" />
+          <path d="M16 1v8M16 23v8M1 16h8M23 16h8" />
+        </>
+      )}
+    </svg>
   );
 }
 
@@ -20,32 +52,19 @@ function HudBars({ levels }: { levels: readonly number[] }) {
 export function S01Hud() {
   return (
     <div className="s01-hud" aria-hidden="true">
-      <svg className="s01-hud-field" viewBox="0 0 100 100" preserveAspectRatio="none">
-        <g className="s01-hud-marker s01-hud-marker-a">
-          <path d="M13 27h3m-1.5-1.5v3" />
-          <rect x="13.9" y="26.4" width="1.2" height="1.2" transform="rotate(45 14.5 27)" />
-        </g>
-        <g className="s01-hud-marker s01-hud-marker-b">
-          <path d="M79 22h4m-2-2v4" />
-          <path d="M80 21l2 2m0-2-2 2" />
-        </g>
-        <g className="s01-hud-marker s01-hud-marker-c">
-          <path d="M20 61h3m-1.5-1.5v3" />
-          <rect x="20.9" y="60.4" width="1.2" height="1.2" transform="rotate(45 21.5 61)" />
-        </g>
-        <g className="s01-hud-marker s01-hud-marker-d s01-hud-rich-detail">
-          <path d="M73 64h4m-2-2v4" />
-          <circle cx="75" cy="64" r="1.3" />
-        </g>
-        <path className="s01-hud-bracket s01-hud-bracket-left" d="M2.4 18v-6h5M2.4 82v6h5" />
-        <path className="s01-hud-bracket s01-hud-bracket-right s01-hud-rich-detail" d="M97.6 18v-6h-5M97.6 82v6h-5" />
-        <g className="s01-hud-pixels">
-          <path d="M0 35h.8v1.2H0zm1.4 2.1h.5v.8h-.5zm.9-5h.4v.6h-.4z" />
-          <path d="M99.2 29h.8v1.2h-.8zm-1.1 2.2h.5v.8h-.5zm-.8-4.8h.4v.6h-.4z" />
-          <path className="s01-hud-rich-detail" d="M0 69h1.5v.5H0zm2.1 1.4h.7v.45h-.7zm96.7-6h1.2v.5h-1.2zm-1.4 1.3h.6v.45h-.6z" />
-        </g>
-        <path className="s01-hud-guide s01-hud-rich-detail" d="M6 48h7m74 0h7M50 5v4m0 82v4" />
-      </svg>
+      <div className="s01-hud-fragments">
+        {fragmentClasses.map((fragment) => <span className={`s01-hud-fragment s01-hud-fragment-${fragment}`} key={fragment} />)}
+      </div>
+      <div className="s01-hud-registration">
+        <HudMarker className="s01-hud-marker-a" kind="diamond" />
+        <HudMarker className="s01-hud-marker-b" kind="crosshair" />
+        <HudMarker className="s01-hud-marker-c" kind="diamond" />
+        <HudMarker className="s01-hud-marker-d s01-hud-rich-detail" kind="reticle" />
+        <span className="s01-hud-bracket s01-hud-bracket-left" />
+        <span className="s01-hud-bracket s01-hud-bracket-right s01-hud-rich-detail" />
+        <span className="s01-hud-guide s01-hud-guide-left s01-hud-rich-detail" />
+        <span className="s01-hud-guide s01-hud-guide-right s01-hud-rich-detail" />
+      </div>
 
       <div className="s01-hud-group s01-hud-init" data-hud-group="system-initialization">
         <p className="s01-hud-kicker"><span>01</span> SYSTEM INITIALIZATION</p>
@@ -75,11 +94,12 @@ export function S01Hud() {
       </div>
 
       <div className="s01-hud-group s01-hud-system" data-hud-group="system-status">
-        <p>SYS STATUS</p>
-        <strong>NOMINAL</strong>
-        <div><span>CORE</span><b>ONLINE</b></div>
-        <div><span>LINK</span><b>READY</b></div>
-        <div><span>INPUT</span><b>ACTIVE</b></div>
+        <div className="s01-hud-heading-row"><p>SYS_STATUS</p><strong>NOMINAL</strong></div>
+        <svg viewBox="0 0 180 28" preserveAspectRatio="none">
+          <path className="s01-hud-wave-baseline" d="M0 15H180" />
+          <path className="s01-hud-system-wave" d="M0 15h57l7-1 5 2 6-1 5-7 5 14 6-9 6 2 6-3 6 4 7-1h64" />
+        </svg>
+        <small>SIGNAL / STABLE</small>
       </div>
 
       <div className="s01-hud-group s01-hud-core" data-hud-group="core-indicator">
@@ -93,14 +113,20 @@ export function S01Hud() {
 
       <div className="s01-hud-group s01-hud-activity" data-hud-group="activity-bars">
         <div className="s01-hud-heading-row"><p>SYSTEM ACTIVITY</p><span>NOMINAL</span></div>
-        <HudBars levels={activityLevels} />
+        <ActivityBars />
         <small>STATUS / NOMINAL</small>
       </div>
 
       <div className="s01-hud-group s01-hud-diagnostic" data-hud-group="diagnostics">
         <div className="s01-hud-heading-row"><p>DIAGNOSTICS</p><span>NOMINAL</span></div>
-        <HudBars levels={diagnosticLevels} />
-        <div className="s01-hud-diagnostic-meta"><span>SYNC · CORE</span><span>RENDER · INPUT</span></div>
+        <div className="s01-hud-diagnostic-tracks">
+          {diagnosticTracks.map(([label, level]) => (
+            <div className="s01-hud-diagnostic-track" key={label}>
+              <span>{label}</span>
+              <i><b style={{ "--hud-level": `${level}%` } as CSSProperties} /></i>
+            </div>
+          ))}
+        </div>
       </div>
     </div>
   );
