@@ -17,6 +17,7 @@ import { createCinematicMaterials } from "./cinematic-materials";
 import { applyS01Look, getS01LightingProfile, type S01LookVariant } from "./cinematic-s01-look";
 import { createS01Atmosphere, type S01AtmosphereVariant } from "./cinematic-s01-atmosphere";
 import { getS01PreviewCamera } from "./cinematic-s01-preview";
+import { createS01IndustrialStripes, type S01StripeVariant } from "./cinematic-s01-stripes";
 import { createCinematicType } from "./cinematic-type";
 import { sampleCinematicShot, sampleCinematicCameraArc, HARD_CUT_PROGRESS, clamp01, ramp } from "./cinematic-shot-plan";
 import { createHeroLighting } from "./hero-lighting";
@@ -33,6 +34,7 @@ export type CinematicInspection = "off" | "neutral" | "source" | "s01" | "s01-di
 
 export type S01SceneOptions = {
   atmosphere?: S01AtmosphereVariant;
+  stripe?: S01StripeVariant;
   backgroundOnly?: boolean;
 };
 
@@ -74,6 +76,9 @@ export async function createCinematicScene(canvas: HTMLCanvasElement, words: rea
   const backdrop = neutral ? null : createCinematicBackdrop(scene);
   const s01Atmosphere = s01Preview && s01Options.atmosphere && s01Options.atmosphere !== "off"
     ? createS01Atmosphere(scene, s01Options.atmosphere)
+    : null;
+  const s01Stripes = s01Preview && s01Options.stripe && s01Options.stripe !== "off"
+    ? createS01IndustrialStripes(scene, s01Options.stripe)
     : null;
   const typography = neutral ? null : createCinematicType(camera, words);
   const environment = neutral ? null : createCinematicEnvironment(scene);
@@ -156,6 +161,7 @@ export async function createCinematicScene(canvas: HTMLCanvasElement, words: rea
         .map(value => value.toFixed(4)).join(",");
       canvas.dataset.s01Look = s01Look;
       canvas.dataset.s01Atmosphere = s01Options.atmosphere ?? "off";
+      canvas.dataset.s01Stripe = s01Options.stripe ?? "off";
       canvas.dataset.s01BackgroundOnly = String(s01BackgroundOnly);
     }
     typography?.resize(camera.aspect, camera.fov);
@@ -187,6 +193,7 @@ export async function createCinematicScene(canvas: HTMLCanvasElement, words: rea
     composer?.setSize(width, height);
     backdrop?.resize(width, height, ratio);
     s01Atmosphere?.resize(width, height, ratio);
+    s01Stripes?.resize(width, height, ratio);
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
     typography?.resize(camera.aspect, camera.fov);
@@ -211,6 +218,7 @@ export async function createCinematicScene(canvas: HTMLCanvasElement, words: rea
       environment?.dispose();
       backdrop?.dispose();
       s01Atmosphere?.dispose();
+      s01Stripes?.dispose();
       typography?.dispose();
       lighting.dispose();
       composer?.dispose();
@@ -220,6 +228,7 @@ export async function createCinematicScene(canvas: HTMLCanvasElement, words: rea
       delete canvas.dataset.s01RootRotation;
       delete canvas.dataset.s01Look;
       delete canvas.dataset.s01Atmosphere;
+      delete canvas.dataset.s01Stripe;
       delete canvas.dataset.s01BackgroundOnly;
       renderer.dispose();
       renderer.forceContextLoss();

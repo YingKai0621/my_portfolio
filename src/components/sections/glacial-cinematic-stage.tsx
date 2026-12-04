@@ -8,6 +8,7 @@ import { useTranslations } from "next-intl";
 import type { CinematicInspection, CinematicSceneController } from "@/lib/glacier/cinematic-scene";
 import type { S01AtmosphereVariant } from "@/lib/glacier/cinematic-s01-atmosphere";
 import type { S01LookVariant } from "@/lib/glacier/cinematic-s01-look";
+import type { S01StripeVariant } from "@/lib/glacier/cinematic-s01-stripes";
 import { clamp01, ramp } from "@/lib/glacier/cinematic-shot-plan";
 import { ABOUT_PROGRESS, CHAPTER_WINDOWS, CINEMATIC_TRAVEL, REVIEW_SHOTS } from "@/lib/glacier/cinematic-timing";
 
@@ -24,6 +25,10 @@ function parseS01AtmosphereVariant(value: string | null): S01AtmosphereVariant {
   return value === "restrained" || value === "rich" || value === "corrected" || value === "dense"
     ? value
     : "off";
+}
+
+function parseS01StripeVariant(value: string | null): S01StripeVariant {
+  return value === "precision" || value === "bold" ? value : "off";
 }
 
 export function GlacialCinematicStage({ children, label, skipLabel, scrollLabel, ghostWords, previewIdentity }: Props) {
@@ -47,7 +52,9 @@ export function GlacialCinematicStage({ children, label, skipLabel, scrollLabel,
     const params = new URLSearchParams(window.location.search);
     const s01Preview = params.has("cinematicS01");
     const s01Diagnostic = params.get("cinematicS01") === "diagnostic";
-    const s01Atmosphere = parseS01AtmosphereVariant(params.get("s01Background"));
+    const s01Stripe = s01Preview ? parseS01StripeVariant(params.get("s01Stripe")) : "off";
+    const requestedAtmosphere = parseS01AtmosphereVariant(params.get("s01Background"));
+    const s01Atmosphere = s01Stripe === "off" ? requestedAtmosphere : "dense";
     const hasS01Atmosphere = s01Atmosphere !== "off";
     const backgroundOnly = s01Preview && hasS01Atmosphere && params.has("s01BackgroundOnly");
     stage.classList.toggle("is-s01-preview", s01Preview);
@@ -198,7 +205,9 @@ export function GlacialCinematicStage({ children, label, skipLabel, scrollLabel,
     const params = new URLSearchParams(window.location.search);
     const s01Value = params.get("cinematicS01");
     const requestedLook = params.get("s01Material");
-    const s01Atmosphere = parseS01AtmosphereVariant(params.get("s01Background"));
+    const s01Stripe = s01Value !== null ? parseS01StripeVariant(params.get("s01Stripe")) : "off";
+    const requestedAtmosphere = parseS01AtmosphereVariant(params.get("s01Background"));
+    const s01Atmosphere = s01Stripe === "off" ? requestedAtmosphere : "dense";
     const requestedS01Look: S01LookVariant = requestedLook === "cyan" || requestedLook === "balanced" || requestedLook === "contrast" || requestedLook === "spectral" || requestedLook === "acid" || requestedLook === "emerald" || requestedLook === "toxic"
       ? requestedLook
       : "neutral";
@@ -223,6 +232,7 @@ export function GlacialCinematicStage({ children, label, skipLabel, scrollLabel,
         if (disposed) return;
         const controller = await createCinematicScene(canvas, ghostWords, inspection, s01Look, {
           atmosphere: s01Atmosphere,
+          stripe: s01Stripe,
           backgroundOnly: s01BackgroundOnly,
         });
         if (disposed) { controller.dispose(); return; }
