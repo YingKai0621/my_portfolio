@@ -62,8 +62,10 @@ export function createS01HudAmbientController(stage: HTMLElement): HudAmbientCon
       markers.forEach((marker, index) => {
         const x = Math.sin(elapsedSeconds * .34 + index * 1.7) * 1.35 * amount;
         const y = Math.cos(elapsedSeconds * .29 + index * 1.1) * .9 * amount;
+        const requestedReveal = Number.parseFloat(marker.dataset.s01Reveal ?? "1");
+        const reveal = Number.isFinite(requestedReveal) ? Math.max(0, Math.min(1, requestedReveal)) : 1;
         marker.style.transform = `translate3d(${x.toFixed(3)}px, ${y.toFixed(3)}px, 0)`;
-        marker.style.opacity = (markerBaseOpacity[index] + Math.sin(elapsedSeconds * .38 + index) * .06 * amount).toFixed(3);
+        marker.style.opacity = ((markerBaseOpacity[index] + Math.sin(elapsedSeconds * .38 + index) * .06 * amount) * reveal).toFixed(3);
       });
       fragments.forEach((fragment, index) => {
         fragment.style.opacity = (fragmentBaseOpacity[index] + Math.sin(elapsedSeconds * .31 + index * .73) * .07 * amount).toFixed(3);

@@ -1,4 +1,5 @@
 import { Color, Mesh, PlaneGeometry, Scene, ShaderMaterial, Vector2 } from "three";
+import { clamp01, ramp } from "./cinematic-shot-plan";
 
 export type S01StripeVariant = "off" | "precision" | "bold";
 
@@ -102,6 +103,13 @@ export function createS01IndustrialStripes(scene: Scene, variant: Exclude<S01Str
     setTime(elapsedSeconds: number, intensity: number) {
       const amount = Math.max(0, Math.min(1, intensity));
       uniforms.uOffset.value = elapsedSeconds * 9 * amount / cssHeight;
+    },
+    setTransitionProgress(progress: number) {
+      const p = clamp01(progress);
+      const geometricExit = ramp(p, .24, .45);
+      uniforms.uReveal.value = 1 - geometricExit;
+      uniforms.uMaskProgress.value = 1 - geometricExit * .22;
+      uniforms.uOpacity.value = 1 - ramp(p, .34, .45);
     },
     setControls(controls: StripeControls) {
       if (controls.visible !== undefined) uniforms.uVisible.value = controls.visible ? 1 : 0;

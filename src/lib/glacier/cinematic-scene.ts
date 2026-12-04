@@ -25,6 +25,7 @@ import { glacierPixelRatio } from "./quality-policy";
 
 export type CinematicSceneController = {
   setProgress(progress: number): void;
+  setS01TransitionProgress(progress: number): void;
   setAmbientPlaying(playing: boolean): void;
   setAmbientTime(elapsedSeconds: number): void;
   setVisible(visible: boolean): void;
@@ -39,6 +40,10 @@ export type S01SceneOptions = {
   stripe?: S01StripeVariant;
   backgroundOnly?: boolean;
   pose?: S01PoseVariant;
+  transition?: {
+    enabled: boolean;
+    initialProgress?: number;
+  };
   ambient?: {
     enabled: boolean;
     playing?: boolean;
@@ -55,6 +60,7 @@ export async function createCinematicScene(canvas: HTMLCanvasElement, words: rea
   const neutral = inspection !== "off";
   const s01Preview = inspection === "s01" || inspection === "s01-diagnostic";
   const s01BackgroundOnly = s01Preview && Boolean(s01Options.backgroundOnly);
+  const s01TransitionActive = s01Preview && Boolean(s01Options.transition?.enabled);
   const s01AmbientActive = s01Preview && Boolean(s01Options.ambient?.enabled);
   const s01AmbientIntensity = Math.max(0, Math.min(1, s01Options.ambient?.intensity ?? 1));
   const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: "high-performance" });
@@ -109,6 +115,7 @@ export async function createCinematicScene(canvas: HTMLCanvasElement, words: rea
   const palm = new Vector3();
   const palmJoint = character.root.getObjectByName("Right_Middle_1_Jt");
   let progress = 0;
+  let s01TransitionProgress = clamp01(s01Options.transition?.initialProgress ?? 0);
   let visible = false;
   let disposed = false;
   let frame = 0;
@@ -144,6 +151,7 @@ export async function createCinematicScene(canvas: HTMLCanvasElement, words: rea
     s01MaterialAmbient?.setTime(ambientTime, s01AmbientIntensity);
     s01Atmosphere?.setTime(ambientTime, s01AmbientActive ? s01AmbientIntensity : 0);
     s01Stripes?.setTime(ambientTime, s01AmbientActive ? s01AmbientIntensity : 0);
+    s01Stripes?.setTransitionProgress(s01TransitionActive ? s01TransitionProgress : 0);
     materials?.setProgress(progress);
     backdrop?.setProgress(progress);
     typography?.setProgress(progress);
@@ -209,7 +217,10 @@ export async function createCinematicScene(canvas: HTMLCanvasElement, words: rea
         ? `${s01PoseOffsets.headPitch.toFixed(4)},${s01PoseOffsets.neckPitch.toFixed(4)}`
         : "0.0000,0.0000";
       canvas.dataset.s01PoseSample = `idle@${(s01AmbientSample?.idleTime ?? .48).toFixed(4)}`;
-      canvas.dataset.s01Motion = s01AmbientActive ? (ambientPlaying ? "ambient-playing" : "ambient-paused") : "static";
+      canvas.dataset.s01Motion = s01TransitionActive
+        ? "transition"
+        : s01AmbientActive ? (ambientPlaying ? "ambient-playing" : "ambient-paused") : "static";
+      canvas.dataset.s01TransitionProgress = s01TransitionProgress.toFixed(4);
       canvas.dataset.s01AmbientTime = ambientTime.toFixed(3);
       canvas.dataset.s01FrameCount = String(ambientFrameCount);
       canvas.dataset.s01AverageFrameMs = ambientFrameCount > 0
@@ -261,6 +272,7 @@ export async function createCinematicScene(canvas: HTMLCanvasElement, words: rea
 
   return {
     setProgress(value) { progress = clamp01(value); schedule(); },
+    setS01TransitionProgress(value) { s01TransitionProgress = clamp01(value); schedule(); },
     setAmbientPlaying(value) {
       ambientPlaying = s01AmbientActive && value;
       ambientPreviousTimestamp = null;
@@ -304,6 +316,7 @@ export async function createCinematicScene(canvas: HTMLCanvasElement, words: rea
       delete canvas.dataset.s01PoseOffset;
       delete canvas.dataset.s01PoseSample;
       delete canvas.dataset.s01Motion;
+      delete canvas.dataset.s01TransitionProgress;
       delete canvas.dataset.s01AmbientTime;
       delete canvas.dataset.s01FrameCount;
       delete canvas.dataset.s01AverageFrameMs;
