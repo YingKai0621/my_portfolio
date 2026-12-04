@@ -27,6 +27,13 @@ import {
   S01_TRANSITION_TRAVEL_MOBILE,
   type S01TransitionBeat,
 } from "@/lib/glacier/cinematic-s01-transition";
+import {
+  createS01PullbackDomController,
+  getS01PullbackBeat,
+  S01_PULLBACK_TRAVEL_DESKTOP,
+  S01_PULLBACK_TRAVEL_MOBILE,
+  type S01PullbackBeat,
+} from "@/lib/glacier/cinematic-s01-pullback";
 import { clamp01, ramp } from "@/lib/glacier/cinematic-shot-plan";
 import { ABOUT_PROGRESS, CHAPTER_WINDOWS, CINEMATIC_TRAVEL, REVIEW_SHOTS } from "@/lib/glacier/cinematic-timing";
 
@@ -84,6 +91,14 @@ function parseS01AwakeningTravel(value: string | null, mobile: boolean) {
   return Math.max(mobile ? .8 : 1.2, Math.min(mobile ? 1.8 : 3, parsed));
 }
 
+function parseS01PullbackTravel(value: string | null, mobile: boolean) {
+  const fallback = mobile ? S01_PULLBACK_TRAVEL_MOBILE : S01_PULLBACK_TRAVEL_DESKTOP;
+  if (value === null || value.trim() === "") return fallback;
+  const parsed = Number(value);
+  if (!Number.isFinite(parsed)) return fallback;
+  return Math.max(mobile ? .9 : 1.4, Math.min(mobile ? 2 : 3.2, parsed));
+}
+
 export function GlacialCinematicStage({ children, label, skipLabel, scrollLabel, ghostWords, previewIdentity }: Props) {
   const t = useTranslations("GlacialCinematic");
   const stageRef = useRef<HTMLElement>(null);
@@ -92,7 +107,10 @@ export function GlacialCinematicStage({ children, label, skipLabel, scrollLabel,
   const progressRef = useRef(0);
   const transitionProgressRef = useRef(0);
   const awakeningProgressRef = useRef(0);
+  const pullbackProgressRef = useRef(0);
   const transitionTravelRatioRef = useRef(1);
+  const awakeningTravelRatioRef = useRef(0);
+  const pullbackTravelRatioRef = useRef(0);
   const visibleRef = useRef(true);
   const triggerRef = useRef<ScrollTrigger | null>(null);
   const inspectorRef = useRef<HTMLDetailsElement>(null);
@@ -119,6 +137,18 @@ export function GlacialCinematicStage({ children, label, skipLabel, scrollLabel,
   const awakeningVisorRef = useRef<HTMLSpanElement>(null);
   const awakeningHudRef = useRef<HTMLSpanElement>(null);
   const awakeningCoreRef = useRef<HTMLSpanElement>(null);
+  const pullbackRangeRef = useRef<HTMLInputElement>(null);
+  const pullbackOutputRef = useRef<HTMLOutputElement>(null);
+  const pullbackBeatRef = useRef<HTMLSpanElement>(null);
+  const pullbackTravelRef = useRef<HTMLSpanElement>(null);
+  const pullbackGlobalRef = useRef<HTMLSpanElement>(null);
+  const pullbackCameraRef = useRef<HTMLSpanElement>(null);
+  const pullbackTargetRef = useRef<HTMLSpanElement>(null);
+  const pullbackFovRef = useRef<HTMLSpanElement>(null);
+  const pullbackBoundsRef = useRef<HTMLSpanElement>(null);
+  const pullbackProjectedRef = useRef<HTMLSpanElement>(null);
+  const pullbackHudRef = useRef<HTMLSpanElement>(null);
+  const pullbackTypeRef = useRef<HTMLSpanElement>(null);
 
   useLayoutEffect(() => {
     if (process.env.NODE_ENV !== "development") return;
@@ -138,10 +168,13 @@ export function GlacialCinematicStage({ children, label, skipLabel, scrollLabel,
     const s01Hud = s01Preview ? parseS01HudVariant(params.get("s01Hud")) : null;
     const s01HudState = parseS01HudState(params.get("s01HudState"));
     const s01Motion = params.get("s01Motion");
-    const s01AwakeningRequested = s01Preview && s01Motion === "awakening";
-    const s01AwakeningPolish = parseS01AwakeningPolishVariant(params.get("s01AwakeningPolish"));
+    const s01PullbackRequested = s01Preview && s01Motion === "pullback";
+    const s01AwakeningRequested = s01Preview && (s01Motion === "awakening" || s01PullbackRequested);
+    const s01AwakeningPolish = s01PullbackRequested
+      ? "assertive"
+      : parseS01AwakeningPolishVariant(params.get("s01AwakeningPolish"));
     const s01TransitionRequested = s01Preview && (s01Motion === "transition" || s01AwakeningRequested);
-    const s01TransitionDebug = s01TransitionRequested && (params.has("s01TransitionDebug") || params.has("s01AwakeningDebug"));
+    const s01TransitionDebug = s01TransitionRequested && (params.has("s01TransitionDebug") || params.has("s01AwakeningDebug") || params.has("s01PullbackDebug"));
     const s01AmbientRequested = s01Preview && (s01Motion === "ambient" || s01TransitionRequested);
     const s01ReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const hudOnly = s01Hud !== null && params.has("s01HudOnly");
@@ -164,11 +197,16 @@ export function GlacialCinematicStage({ children, label, skipLabel, scrollLabel,
     stage.classList.toggle("is-s01-motion-reduced", s01AmbientRequested && s01ReducedMotion);
     stage.classList.toggle("is-s01-transition", s01TransitionRequested);
     stage.classList.toggle("is-s01-awakening", s01AwakeningRequested);
+    stage.classList.toggle("is-s01-pullback", s01PullbackRequested);
+    stage.classList.toggle("is-s01-pullback-debug", s01PullbackRequested && params.has("s01PullbackDebug") && !s01ReducedMotion);
     stage.classList.toggle("is-s01-transition-debug", s01TransitionDebug && !s01ReducedMotion);
     stage.dataset.s01Transition = String(s01TransitionRequested);
     stage.dataset.s01Awakening = String(s01AwakeningRequested);
+    stage.dataset.s01Pullback = String(s01PullbackRequested);
     stage.dataset.s01AwakeningPolish = s01AwakeningPolish;
-    stage.dataset.s01Motion = s01AwakeningRequested
+    stage.dataset.s01Motion = s01PullbackRequested
+      ? s01ReducedMotion ? "pullback-static-reduced" : "pullback"
+      : s01AwakeningRequested
       ? s01ReducedMotion ? "awakening-static-reduced" : "awakening"
       : s01TransitionRequested
       ? s01ReducedMotion ? "transition-static-reduced" : "transition"
@@ -252,10 +290,11 @@ export function GlacialCinematicStage({ children, label, skipLabel, scrollLabel,
       const cleanupPreview = () => {
         fallbackRef.current = null;
         media.revert();
-        stage.classList.remove("is-s01-preview", "is-s01-diagnostic", "has-s01-guides", "has-s01-atmosphere", "is-s01-background-only", "has-s01-identity", "is-s01-identity-precision", "is-s01-identity-signature", "has-s01-wordmark-diagnostic", "has-s01-hud", "is-s01-hud-precision", "is-s01-hud-rich", "is-s01-hud-standby", "is-s01-hud-initialization", "is-s01-hud-only", "has-s01-ambient", "is-s01-motion-reduced", "is-s01-transition", "is-s01-awakening", "is-s01-transition-debug", "is-pinned");
+        stage.classList.remove("is-s01-preview", "is-s01-diagnostic", "has-s01-guides", "has-s01-atmosphere", "is-s01-background-only", "has-s01-identity", "is-s01-identity-precision", "is-s01-identity-signature", "has-s01-wordmark-diagnostic", "has-s01-hud", "is-s01-hud-precision", "is-s01-hud-rich", "is-s01-hud-standby", "is-s01-hud-initialization", "is-s01-hud-only", "has-s01-ambient", "is-s01-motion-reduced", "is-s01-transition", "is-s01-awakening", "is-s01-pullback", "is-s01-pullback-debug", "is-s01-transition-debug", "is-pinned");
         delete stage.dataset.s01Motion;
         delete stage.dataset.s01Transition;
         delete stage.dataset.s01Awakening;
+        delete stage.dataset.s01Pullback;
         delete stage.dataset.s01AwakeningPolish;
         delete stage.dataset.s01TransitionTravel;
         delete stage.dataset.s01TransitionStart;
@@ -266,6 +305,12 @@ export function GlacialCinematicStage({ children, label, skipLabel, scrollLabel,
         delete stage.dataset.s01AwakeningPitch;
         delete stage.dataset.s01AwakeningPower;
         delete stage.dataset.s01AwakeningEmphasis;
+        delete stage.dataset.s01PullbackTravel;
+        delete stage.dataset.s01PullbackProgress;
+        delete stage.dataset.s01PullbackBeat;
+        delete stage.dataset.s01PullbackGlobal;
+        delete stage.dataset.s01PullbackHudVisibility;
+        delete stage.dataset.s01PullbackTypeVisibility;
         document.documentElement.classList.remove("has-s01-background-only", "has-s01-transition-preview");
         panels.forEach((panel) => {
           panel.inert = false;
@@ -278,6 +323,7 @@ export function GlacialCinematicStage({ children, label, skipLabel, scrollLabel,
 
       if (s01TransitionRequested) {
         const transitionController = createS01TransitionController(stage);
+        const pullbackController = s01PullbackRequested ? createS01PullbackDomController(stage) : null;
         let lastTransitionProgress = Number.NaN;
         const beatLabel = (beat: S01TransitionBeat) => beat === "opening"
           ? t("transitionBeatOpening")
@@ -289,6 +335,9 @@ export function GlacialCinematicStage({ children, label, skipLabel, scrollLabel,
         const currentTravel = () => parseS01TransitionTravel(params.get("s01Travel"), window.innerWidth < 768);
         const currentAwakeningTravel = () => s01AwakeningRequested
           ? parseS01AwakeningTravel(params.get("s01AwakeningTravel"), window.innerWidth < 768)
+          : 0;
+        const currentPullbackTravel = () => s01PullbackRequested
+          ? parseS01PullbackTravel(params.get("s01PullbackTravel"), window.innerWidth < 768)
           : 0;
         const updateTransition = (value: number) => {
           const progress = clamp01(value);
@@ -331,29 +380,62 @@ export function GlacialCinematicStage({ children, label, skipLabel, scrollLabel,
           if (awakeningEmphasisRef.current) awakeningEmphasisRef.current.textContent = sample.emphasis.toFixed(3);
         };
 
+        let lastPullbackProgress = Number.NaN;
+        const pullbackBeatLabel = (beat: S01PullbackBeat) => beat === "awake-hold"
+          ? t("pullbackBeatAwakeHold")
+          : beat === "upper-body"
+            ? t("pullbackBeatUpperBody")
+            : beat === "full-body"
+              ? t("pullbackBeatFullBody")
+              : t("pullbackBeatWideHold");
+        const updatePullback = (value: number) => {
+          const progress = clamp01(value);
+          if (Math.abs(progress - lastPullbackProgress) < .00005) return;
+          lastPullbackProgress = progress;
+          pullbackProgressRef.current = progress;
+          pullbackController?.setProgress(progress);
+          controllerRef.current?.setS01PullbackProgress(progress);
+          stage.dataset.s01PullbackProgress = progress.toFixed(4);
+          stage.dataset.s01PullbackBeat = getS01PullbackBeat(progress);
+          if (pullbackRangeRef.current) pullbackRangeRef.current.value = progress.toFixed(4);
+          if (pullbackOutputRef.current) pullbackOutputRef.current.value = progress.toFixed(4);
+          if (pullbackBeatRef.current) pullbackBeatRef.current.textContent = pullbackBeatLabel(getS01PullbackBeat(progress));
+        };
+
         const updateSequence = (value: number) => {
           const global = clamp01(value);
           const transitionTravel = currentTravel();
           const awakeningTravel = currentAwakeningTravel();
-          const totalTravel = transitionTravel + awakeningTravel;
+          const pullbackTravel = currentPullbackTravel();
+          const totalTravel = transitionTravel + awakeningTravel + pullbackTravel;
           const distance = global * totalTravel;
           const transitionRatio = transitionTravel / totalTravel;
           transitionTravelRatioRef.current = transitionRatio;
+          awakeningTravelRatioRef.current = awakeningTravel / totalTravel;
+          pullbackTravelRatioRef.current = pullbackTravel / totalTravel;
           updateTransition(distance / transitionTravel);
           updateAwakening(awakeningTravel > 0 ? (distance - transitionTravel) / awakeningTravel : 0);
+          updatePullback(pullbackTravel > 0 ? (distance - transitionTravel - awakeningTravel) / pullbackTravel : 0);
+          stage.dataset.s01PullbackGlobal = global.toFixed(4);
+          if (pullbackGlobalRef.current) pullbackGlobalRef.current.textContent = global.toFixed(4);
         };
 
         const travel = currentTravel();
         stage.dataset.s01TransitionTravel = `${Math.round(travel * 100)}vh`;
         const awakeningTravel = currentAwakeningTravel();
         stage.dataset.s01AwakeningTravel = `${Math.round(awakeningTravel * 100)}vh`;
+        const pullbackTravel = currentPullbackTravel();
+        stage.dataset.s01PullbackTravel = `${Math.round(pullbackTravel * 100)}vh`;
         if (transitionTravelRef.current) transitionTravelRef.current.textContent = `${Math.round(travel * 100)}vh`;
         if (awakeningTravelRef.current) awakeningTravelRef.current.textContent = `${Math.round(awakeningTravel * 100)}vh`;
+        if (pullbackTravelRef.current) pullbackTravelRef.current.textContent = `${Math.round(pullbackTravel * 100)}vh`;
 
         if (s01ReducedMotion) {
           updateTransition(1);
           updateAwakening(s01AwakeningRequested ? 1 : 0);
+          updatePullback(s01PullbackRequested ? 1 : 0);
           return () => {
+            pullbackController?.dispose();
             transitionController.dispose();
             cleanupPreview();
           };
@@ -365,7 +447,7 @@ export function GlacialCinematicStage({ children, label, skipLabel, scrollLabel,
         const trigger = ScrollTrigger.create({
           trigger: stage,
           start: () => `top ${pinOffset()}px`,
-          end: () => `+=${Math.round(window.innerHeight * (currentTravel() + currentAwakeningTravel()))}`,
+          end: () => `+=${Math.round(window.innerHeight * (currentTravel() + currentAwakeningTravel() + currentPullbackTravel()))}`,
           pin: true,
           pinSpacing: true,
           scrub: true,
@@ -377,12 +459,15 @@ export function GlacialCinematicStage({ children, label, skipLabel, scrollLabel,
           onRefresh: self => {
             const refreshedTravel = currentTravel();
             const refreshedAwakeningTravel = currentAwakeningTravel();
+            const refreshedPullbackTravel = currentPullbackTravel();
             stage.dataset.s01TransitionTravel = `${Math.round(refreshedTravel * 100)}vh`;
             stage.dataset.s01TransitionStart = self.start.toFixed(2);
             stage.dataset.s01TransitionEnd = self.end.toFixed(2);
             stage.dataset.s01AwakeningTravel = `${Math.round(refreshedAwakeningTravel * 100)}vh`;
+            stage.dataset.s01PullbackTravel = `${Math.round(refreshedPullbackTravel * 100)}vh`;
             if (transitionTravelRef.current) transitionTravelRef.current.textContent = `${Math.round(refreshedTravel * 100)}vh`;
             if (awakeningTravelRef.current) awakeningTravelRef.current.textContent = `${Math.round(refreshedAwakeningTravel * 100)}vh`;
+            if (pullbackTravelRef.current) pullbackTravelRef.current.textContent = `${Math.round(refreshedPullbackTravel * 100)}vh`;
             updateSequence(self.progress);
           },
         });
@@ -393,6 +478,7 @@ export function GlacialCinematicStage({ children, label, skipLabel, scrollLabel,
         return () => {
           triggerRef.current = null;
           trigger.kill();
+          pullbackController?.dispose();
           transitionController.dispose();
           cleanupPreview();
         };
@@ -462,8 +548,11 @@ export function GlacialCinematicStage({ children, label, skipLabel, scrollLabel,
     const s01Hud = s01Value !== null ? parseS01HudVariant(params.get("s01Hud")) : null;
     const s01HudState = parseS01HudState(params.get("s01HudState"));
     const s01Motion = params.get("s01Motion");
-    const awakeningRequested = s01Value !== null && s01Motion === "awakening";
-    const awakeningPolish: S01AwakeningPolishVariant = parseS01AwakeningPolishVariant(params.get("s01AwakeningPolish"));
+    const pullbackRequested = s01Value !== null && s01Motion === "pullback";
+    const awakeningRequested = s01Value !== null && (s01Motion === "awakening" || pullbackRequested);
+    const awakeningPolish: S01AwakeningPolishVariant = pullbackRequested
+      ? "assertive"
+      : parseS01AwakeningPolishVariant(params.get("s01AwakeningPolish"));
     const transitionRequested = s01Value !== null && (s01Motion === "transition" || awakeningRequested);
     const ambientRequested = s01Value !== null && (s01Motion === "ambient" || transitionRequested);
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -534,6 +623,11 @@ export function GlacialCinematicStage({ children, label, skipLabel, scrollLabel,
             initialProgress: awakeningProgressRef.current,
             variant: awakeningPolish,
           },
+          pullback: {
+            enabled: pullbackRequested,
+            initialProgress: pullbackProgressRef.current,
+            debug: pullbackRequested && params.has("s01PullbackDebug"),
+          },
           ambient: {
             enabled: ambientEnabled,
             playing: initialAmbientPlaying,
@@ -563,6 +657,13 @@ export function GlacialCinematicStage({ children, label, skipLabel, scrollLabel,
                 if (awakeningVisorRef.current) awakeningVisorRef.current.textContent = canvas.dataset.s01VisorIntensity ?? "0.0000";
                 if (awakeningHudRef.current) awakeningHudRef.current.textContent = (hudSample?.response ?? 0).toFixed(3);
                 if (awakeningCoreRef.current) awakeningCoreRef.current.textContent = `${(hudSample?.corePhaseDegrees ?? -90).toFixed(2)}°`;
+                if (pullbackCameraRef.current) pullbackCameraRef.current.textContent = canvas.dataset.s01Camera ?? "—";
+                if (pullbackTargetRef.current) pullbackTargetRef.current.textContent = canvas.dataset.s01Target ?? "—";
+                if (pullbackFovRef.current) pullbackFovRef.current.textContent = canvas.dataset.s01Fov ?? "—";
+                if (pullbackBoundsRef.current) pullbackBoundsRef.current.textContent = canvas.dataset.s01PullbackBoundsSize ?? "—";
+                if (pullbackProjectedRef.current) pullbackProjectedRef.current.textContent = `${canvas.dataset.s01PullbackProjectedBounds ?? "—"} · ${canvas.dataset.s01PullbackBodyHeight ?? "—"}`;
+                if (pullbackHudRef.current) pullbackHudRef.current.textContent = stage.dataset.s01PullbackHudVisibility ?? "—";
+                if (pullbackTypeRef.current) pullbackTypeRef.current.textContent = stage.dataset.s01PullbackTypeVisibility ?? "—";
                 stage.dataset.s01HudResponse = (hudSample?.response ?? 0).toFixed(4);
                 stage.dataset.s01CorePhase = (hudSample?.corePhaseDegrees ?? -90).toFixed(4);
                 lastAmbientUiSample = elapsedSeconds;
@@ -575,6 +676,7 @@ export function GlacialCinematicStage({ children, label, skipLabel, scrollLabel,
         controller.setProgress(progressRef.current);
         controller.setS01TransitionProgress(transitionProgressRef.current);
         controller.setS01AwakeningProgress(awakeningProgressRef.current);
+        controller.setS01PullbackProgress(pullbackProgressRef.current);
         controller.setVisible(visibleRef.current && !document.hidden);
         canvas.classList.add("is-ready");
         stage.dataset.s01AssetReadyMs = (performance.now() - loadStartedAt).toFixed(2);
@@ -663,7 +765,16 @@ export function GlacialCinematicStage({ children, label, skipLabel, scrollLabel,
     const trigger = triggerRef.current;
     if (!trigger) return;
     const ratio = transitionTravelRatioRef.current;
-    const global = ratio + (1 - ratio) * clamp01(value);
+    const global = ratio + awakeningTravelRatioRef.current * clamp01(value);
+    window.scrollTo({ top: trigger.start + (trigger.end - trigger.start) * global, behavior: "instant" });
+  };
+
+  const seekPullback = (value: number) => {
+    const trigger = triggerRef.current;
+    if (!trigger) return;
+    const global = transitionTravelRatioRef.current
+      + awakeningTravelRatioRef.current
+      + pullbackTravelRatioRef.current * clamp01(value);
     window.scrollTo({ top: trigger.start + (trigger.end - trigger.start) * global, behavior: "instant" });
   };
 
@@ -688,6 +799,18 @@ export function GlacialCinematicStage({ children, label, skipLabel, scrollLabel,
       {process.env.NODE_ENV === "development" && <div className="s01-stripe-guide" aria-hidden="true"><span>INDUSTRIAL STRIPE BAND · BEHIND CHARACTER</span></div>}
       <div className="awakening-render cinematic-render" aria-hidden="true"><canvas ref={canvasRef} /></div>
       {process.env.NODE_ENV === "development" && <S01Hud />}
+      {process.env.NODE_ENV === "development" && (
+        <>
+          <div className="s01-pullback-story" aria-hidden="true">
+            <p>{t("pullbackTitle")}</p>
+            <span>{t("pullbackDescription")}</span>
+          </div>
+          <div className="s01-pullback-graphics" aria-hidden="true">
+            <span className="s01-pullback-axis">{t("pullbackWideLabel")}</span>
+            <span className="s01-pullback-cross" />
+          </div>
+        </>
+      )}
       {process.env.NODE_ENV === "development" && (
         <div className="s01-motion-controls" role="group" aria-label={t("ambientControls")}>
           <button ref={ambientPlayRef} type="button" onClick={() => setAmbientPlaying(true)}>{t("ambientPlay")}</button>
@@ -715,6 +838,18 @@ export function GlacialCinematicStage({ children, label, skipLabel, scrollLabel,
           <span className="s01-awakening-diagnostic-row">{t("awakeningHud")} <b ref={awakeningHudRef}>0.000</b></span>
           <span className="s01-awakening-diagnostic-row">{t("awakeningCore")} <b ref={awakeningCoreRef}>-90.00°</b></span>
           <span className="s01-awakening-diagnostic-row">{t("awakeningTravel")} <b ref={awakeningTravelRef}>{Math.round(S01_AWAKENING_TRAVEL_DESKTOP * 100)}vh</b></span>
+          <label className="s01-pullback-diagnostic-row">{t("pullbackProgress")}<input ref={pullbackRangeRef} type="range" min="0" max="1" step=".001" defaultValue="0" onChange={event => seekPullback(Number(event.currentTarget.value))} /></label>
+          <output className="s01-pullback-diagnostic-row" ref={pullbackOutputRef}>0.0000</output>
+          <span className="s01-pullback-diagnostic-row">{t("pullbackBeat")} <b ref={pullbackBeatRef}>{t("pullbackBeatAwakeHold")}</b></span>
+          <span className="s01-pullback-diagnostic-row">{t("pullbackGlobal")} <b ref={pullbackGlobalRef}>0.0000</b></span>
+          <span className="s01-pullback-diagnostic-row">{t("pullbackCamera")} <b ref={pullbackCameraRef}>—</b></span>
+          <span className="s01-pullback-diagnostic-row">{t("pullbackTarget")} <b ref={pullbackTargetRef}>—</b></span>
+          <span className="s01-pullback-diagnostic-row">{t("pullbackFov")} <b ref={pullbackFovRef}>—</b></span>
+          <span className="s01-pullback-diagnostic-row">{t("pullbackBounds")} <b ref={pullbackBoundsRef}>—</b></span>
+          <span className="s01-pullback-diagnostic-row">{t("pullbackProjected")} <b ref={pullbackProjectedRef}>—</b></span>
+          <span className="s01-pullback-diagnostic-row">{t("pullbackHud")} <b ref={pullbackHudRef}>—</b></span>
+          <span className="s01-pullback-diagnostic-row">{t("pullbackType")} <b ref={pullbackTypeRef}>—</b></span>
+          <span className="s01-pullback-diagnostic-row">{t("pullbackTravel")} <b ref={pullbackTravelRef}>{Math.round(S01_PULLBACK_TRAVEL_DESKTOP * 100)}vh</b></span>
         </div>
       )}
       {children}

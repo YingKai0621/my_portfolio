@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { registerHooks } from "node:module";
-import { AnimationClip, AnimationMixer, Bone, Group, Quaternion, QuaternionKeyframeTrack, Vector3, VectorKeyframeTrack } from "three";
+import { AnimationClip, AnimationMixer, Bone, Box3, Group, Quaternion, QuaternionKeyframeTrack, Vector3, VectorKeyframeTrack } from "three";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 
 const buffer = readFileSync(new URL("../public/assets/provisional/mecha-full.glb", import.meta.url));
@@ -114,7 +114,7 @@ for (const [name, clip] of Object.entries(clips)) {
 
 registerHooks({
   resolve(specifier, context, nextResolve) {
-    if (specifier === "./cinematic-shot-plan" && (context.parentURL?.endsWith("/cinematic-animation.ts") || context.parentURL?.endsWith("/cinematic-s01-awakening.ts"))) {
+    if (specifier === "./cinematic-shot-plan" && (context.parentURL?.endsWith("/cinematic-animation.ts") || context.parentURL?.endsWith("/cinematic-s01-awakening.ts") || context.parentURL?.endsWith("/cinematic-s01-pullback.ts"))) {
       return nextResolve("./cinematic-shot-plan.ts", context);
     }
     return nextResolve(specifier, context);
@@ -122,6 +122,7 @@ registerHooks({
 });
 const { applyS01HeadPose, sampleCinematicAnimation, sampleS01AmbientAnimation } = await import("../src/lib/glacier/cinematic-animation.ts");
 const { sampleS01Awakening } = await import("../src/lib/glacier/cinematic-s01-awakening.ts");
+const { createS01PullbackCameraPath } = await import("../src/lib/glacier/cinematic-s01-pullback.ts");
 const actions = Object.fromEntries(Object.entries(clips).map(([name, clip]) => {
   const action = mixer.clipAction(clip).play();
   action.setEffectiveWeight(0);
@@ -223,4 +224,28 @@ for (const variant of ["baseline", "assertive", "cinematic"]) {
     }));
     if (repeated > .01 || reversed > .01 || neckDelta > .01 || rootDelta > .01) process.exitCode = 1;
   }
+}
+
+const pullbackStartPosition = new Vector3(1.929, 2.6608, 2.0673);
+const pullbackStartTarget = new Vector3(-.241, 2.8808, -.6627);
+const pullbackBounds = new Box3(new Vector3(-1.5072, -.031, -1.9871), new Vector3(1.1268, 3.6286, .8116));
+const pullbackPath = createS01PullbackCameraPath({
+  startPosition: pullbackStartPosition,
+  startTarget: pullbackStartTarget,
+  fov: 31,
+  aspect: 16 / 9,
+  bounds: pullbackBounds,
+});
+const sampledPosition = new Vector3();
+const sampledTarget = new Vector3();
+for (const pullbackProgress of [0, .15, .25, .4, .5, .65, .85, 1, .65, .15, 0]) {
+  const beat = pullbackPath.sample(pullbackProgress, sampledPosition, sampledTarget);
+  const firstPosition = sampledPosition.clone();
+  const firstTarget = sampledTarget.clone();
+  pullbackPath.sample(pullbackProgress, sampledPosition, sampledTarget);
+  const repeatError = Math.max(firstPosition.distanceTo(sampledPosition), firstTarget.distanceTo(sampledTarget));
+  const exactStart = pullbackProgress > .15
+    || (sampledPosition.distanceTo(pullbackStartPosition) < 1e-8 && sampledTarget.distanceTo(pullbackStartTarget) < 1e-8);
+  console.log(JSON.stringify({ pullbackProgress, beat, repeatError: +repeatError.toFixed(10), exactStart }));
+  if (repeatError > 1e-8 || !exactStart) process.exitCode = 1;
 }

@@ -1372,6 +1372,82 @@ html[lang="vi"] .cinematic-behind-title { font-size: clamp(3.4rem, 5.55vw, 6.1re
 .cinematic-opening.is-s01-awakening .s01-transition-diagnostic .s01-awakening-diagnostic-row { display: block !important; }
 .cinematic-opening.is-s01-awakening .s01-transition-diagnostic label.s01-awakening-diagnostic-row { display: contents !important; }
 .cinematic-opening.is-s01-awakening .s01-transition-diagnostic span.s01-awakening-diagnostic-row { grid-column: 1 / -1; }
+.s01-pullback-diagnostic-row { display: none !important; }
+.cinematic-opening.is-s01-pullback .s01-transition-diagnostic .s01-pullback-diagnostic-row { display: block !important; }
+.cinematic-opening.is-s01-pullback .s01-transition-diagnostic label.s01-pullback-diagnostic-row { display: contents !important; }
+.cinematic-opening.is-s01-pullback .s01-transition-diagnostic span.s01-pullback-diagnostic-row { grid-column: 1 / -1; }
+.cinematic-opening.is-s01-pullback-debug .s01-transition-diagnostic {
+  max-block-size: calc(100% - 7rem);
+  overflow: auto;
+}
+.s01-pullback-story,
+.s01-pullback-graphics { display: none; }
+.cinematic-opening.is-s01-pullback .s01-pullback-story {
+  position: absolute;
+  z-index: 6;
+  inset-block-start: 55%;
+  inset-inline-start: max(3rem, 5vw);
+  display: grid;
+  inline-size: min(38rem, 38vw);
+  gap: .65rem;
+  color: #f2f5ef;
+  text-align: start;
+  text-shadow: 0 .2rem 1.8rem rgb(8 10 8 / .94);
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+.s01-pullback-story p,
+.s01-pullback-story span { margin: 0; }
+.s01-pullback-story p {
+  font-family: var(--font-be-vietnam-pro), sans-serif;
+  font-size: clamp(3.8rem, 5.6vw, 6.8rem);
+  font-weight: 900;
+  letter-spacing: -.065em;
+  line-height: .86;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.s01-pullback-story span {
+  max-inline-size: 32ch;
+  color: rgb(242 245 239 / .78);
+  font-family: var(--font-space-grotesk), var(--font-be-vietnam-pro), sans-serif;
+  font-size: clamp(1rem, .8rem + .45vw, 1.35rem);
+  font-weight: 560;
+  line-height: 1.35;
+}
+.cinematic-opening.is-s01-pullback .s01-pullback-graphics {
+  position: absolute;
+  z-index: 5;
+  inset: 0;
+  display: block;
+  color: #b6ff00;
+  font-family: var(--font-jetbrains-mono), monospace;
+  font-size: .6rem;
+  letter-spacing: .16em;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+.s01-pullback-axis {
+  position: absolute;
+  inset-block-start: 48%;
+  inset-inline-start: max(3rem, 5vw);
+  display: flex;
+  align-items: center;
+  gap: .8rem;
+}
+.s01-pullback-axis::after { display: block; inline-size: 5rem; block-size: 1px; background: currentColor; content: ""; opacity: .55; }
+.s01-pullback-cross {
+  position: absolute;
+  inset-inline-end: 5vw;
+  inset-block-end: 8%;
+  inline-size: 1.3rem;
+  aspect-ratio: 1;
+  background: linear-gradient(currentColor, currentColor) 50% 0 / 1px 100% no-repeat, linear-gradient(90deg, currentColor, currentColor) 0 50% / 100% 1px no-repeat;
+  opacity: .62;
+}
+.cinematic-opening.is-s01-pullback .s01-hud-group,
+.cinematic-opening.is-s01-pullback .s01-hud-registration,
+.cinematic-opening.is-s01-pullback .s01-hud-fragments { will-change: transform, opacity; }
 .cinematic-opening.has-s01-ambient .s01-hud-activity-bars span,
 .cinematic-opening.has-s01-ambient .s01-hud-diagnostic-track b {
   transform-origin: center bottom;
@@ -1706,6 +1782,22 @@ html.has-s01-background-only .identity-bar { visibility: hidden; }
     padding: .45rem .5rem;
     font-size: .52rem;
   }
+  .cinematic-opening.is-s01-pullback .s01-pullback-story {
+    inset-block-start: auto;
+    inset-block-end: 9.5%;
+    inset-inline: 1rem;
+    inline-size: auto;
+    gap: .45rem;
+  }
+  .s01-pullback-story p {
+    font-size: clamp(2.05rem, 10.5vw, 2.85rem);
+    letter-spacing: -.055em;
+    text-wrap: balance;
+    white-space: normal;
+  }
+  .s01-pullback-story span { max-inline-size: 26ch; font-size: .86rem; }
+  .s01-pullback-axis { inset-block-start: 54%; inset-inline-start: 1rem; }
+  .s01-pullback-cross { inset-inline-end: 1rem; inset-block-end: 5%; }
   .cinematic-opening.is-s01-preview.has-s01-ambient .s01-motion-controls {
     inset-block-start: auto;
     inset-block-end: .8rem;
