@@ -120,7 +120,7 @@ registerHooks({
     return nextResolve(specifier, context);
   },
 });
-const { applyS01HeadPose, sampleCinematicAnimation } = await import("../src/lib/glacier/cinematic-animation.ts");
+const { applyS01HeadPose, sampleCinematicAnimation, sampleS01AmbientAnimation } = await import("../src/lib/glacier/cinematic-animation.ts");
 const actions = Object.fromEntries(Object.entries(clips).map(([name, clip]) => {
   const action = mixer.clipAction(clip).play();
   action.setEffectiveWeight(0);
@@ -163,3 +163,30 @@ for (const variant of ["neutral", "subtle-bow", "dormant"]) {
   console.log(JSON.stringify({ variant, offsets, joints: poseControlled.length, repeatedMaxDegrees: +repeated.toFixed(6), reverseSeekMaxDegrees: +reversed.toFixed(6) }));
   if (repeated > .01 || reversed > .01) process.exitCode = 1;
 }
+
+const rootPosition = rigRoot.position.clone();
+const rootRotation = rigRoot.quaternion.clone();
+for (const ambientTime of [0, 2, 5, 10, 15, 120]) {
+  const firstSample = sampleS01AmbientAnimation(rig, ambientTime, "dormant");
+  const first = poseSnapshot();
+  const rootPositionBefore = rigRoot.position.clone();
+  const rootRotationBefore = rigRoot.quaternion.clone();
+  for (let repeat = 0; repeat < 8; repeat++) sampleS01AmbientAnimation(rig, ambientTime, "dormant");
+  const repeated = poseMaxChange(first);
+  sampleS01AmbientAnimation(rig, ambientTime + 240, "dormant");
+  const repeatedAfterLongRun = sampleS01AmbientAnimation(rig, ambientTime, "dormant");
+  const longRunReturn = poseMaxChange(first);
+  const rootPositionDelta = rootPositionBefore.distanceTo(rigRoot.position);
+  const rootRotationDelta = angle(rootRotationBefore, rigRoot.quaternion);
+  console.log(JSON.stringify({
+    ambientTime,
+    idleTime: +firstSample.idleTime.toFixed(6),
+    repeatedIdleTime: +repeatedAfterLongRun.idleTime.toFixed(6),
+    repeatedMaxDegrees: +repeated.toFixed(6),
+    longRunReturnMaxDegrees: +longRunReturn.toFixed(6),
+    rootPositionDelta: +rootPositionDelta.toFixed(8),
+    rootRotationDeltaDegrees: +rootRotationDelta.toFixed(8),
+  }));
+  if (repeated > .01 || longRunReturn > .01 || rootPositionDelta > 1e-8 || rootRotationDelta > .0001) process.exitCode = 1;
+}
+if (rootPosition.distanceTo(rigRoot.position) > 1e-8 || angle(rootRotation, rigRoot.quaternion) > .0001) process.exitCode = 1;

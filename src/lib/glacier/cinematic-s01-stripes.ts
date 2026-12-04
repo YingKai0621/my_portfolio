@@ -92,10 +92,16 @@ export function createS01IndustrialStripes(scene: Scene, variant: Exclude<S01Str
   plane.frustumCulled = false;
   plane.renderOrder = -110;
   scene.add(plane);
+  let cssHeight = 1;
 
   return {
     resize(width: number, height: number, pixelRatio: number) {
       uniforms.uResolution.value.set(width * pixelRatio, height * pixelRatio);
+      cssHeight = Math.max(1, height);
+    },
+    setTime(elapsedSeconds: number, intensity: number) {
+      const amount = Math.max(0, Math.min(1, intensity));
+      uniforms.uOffset.value = elapsedSeconds * 9 * amount / cssHeight;
     },
     setControls(controls: StripeControls) {
       if (controls.visible !== undefined) uniforms.uVisible.value = controls.visible ? 1 : 0;

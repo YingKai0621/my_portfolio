@@ -10,6 +10,7 @@ import type { S01PoseVariant } from "@/lib/glacier/cinematic-animation";
 import type { S01AtmosphereVariant } from "@/lib/glacier/cinematic-s01-atmosphere";
 import type { S01LookVariant } from "@/lib/glacier/cinematic-s01-look";
 import type { S01StripeVariant } from "@/lib/glacier/cinematic-s01-stripes";
+import { createS01HudAmbientController } from "@/lib/glacier/cinematic-s01-hud-motion";
 import { clamp01, ramp } from "@/lib/glacier/cinematic-shot-plan";
 import { ABOUT_PROGRESS, CHAPTER_WINDOWS, CINEMATIC_TRAVEL, REVIEW_SHOTS } from "@/lib/glacier/cinematic-timing";
 
@@ -63,6 +64,10 @@ export function GlacialCinematicStage({ children, label, skipLabel, scrollLabel,
   const rangeRef = useRef<HTMLInputElement>(null);
   const outputRef = useRef<HTMLOutputElement>(null);
   const fallbackRef = useRef<(() => void) | null>(null);
+  const ambientPlayRef = useRef<HTMLButtonElement>(null);
+  const ambientPauseRef = useRef<HTMLButtonElement>(null);
+  const ambientRangeRef = useRef<HTMLInputElement>(null);
+  const ambientOutputRef = useRef<HTMLOutputElement>(null);
 
   useLayoutEffect(() => {
     if (process.env.NODE_ENV !== "development") return;
@@ -81,6 +86,9 @@ export function GlacialCinematicStage({ children, label, skipLabel, scrollLabel,
     const identityDiagnostic = s01Identity !== null && params.get("s01Wordmark") === "diagnostic";
     const s01Hud = s01Preview ? parseS01HudVariant(params.get("s01Hud")) : null;
     const s01HudState = parseS01HudState(params.get("s01HudState"));
+    const s01Motion = params.get("s01Motion");
+    const s01AmbientRequested = s01Preview && s01Motion === "ambient";
+    const s01ReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const hudOnly = s01Hud !== null && params.has("s01HudOnly");
     stage.classList.toggle("is-s01-preview", s01Preview);
     stage.classList.toggle("is-s01-diagnostic", s01Diagnostic);
@@ -97,6 +105,11 @@ export function GlacialCinematicStage({ children, label, skipLabel, scrollLabel,
     stage.classList.toggle("is-s01-hud-standby", s01Hud !== null && s01HudState === "standby");
     stage.classList.toggle("is-s01-hud-initialization", s01Hud !== null && s01HudState === "initialization");
     stage.classList.toggle("is-s01-hud-only", hudOnly);
+    stage.classList.toggle("has-s01-ambient", s01AmbientRequested && !s01ReducedMotion);
+    stage.classList.toggle("is-s01-motion-reduced", s01AmbientRequested && s01ReducedMotion);
+    stage.dataset.s01Motion = s01AmbientRequested
+      ? s01ReducedMotion ? "static-reduced" : "ambient"
+      : "static";
     document.documentElement.classList.toggle("has-s01-background-only", backgroundOnly);
     gsap.registerPlugin(ScrollTrigger);
     const media = gsap.matchMedia();
@@ -174,7 +187,8 @@ export function GlacialCinematicStage({ children, label, skipLabel, scrollLabel,
       return () => {
         fallbackRef.current = null;
         media.revert();
-        stage.classList.remove("is-s01-preview", "is-s01-diagnostic", "has-s01-guides", "has-s01-atmosphere", "is-s01-background-only", "has-s01-identity", "is-s01-identity-precision", "is-s01-identity-signature", "has-s01-wordmark-diagnostic", "has-s01-hud", "is-s01-hud-precision", "is-s01-hud-rich", "is-s01-hud-standby", "is-s01-hud-initialization", "is-s01-hud-only");
+        stage.classList.remove("is-s01-preview", "is-s01-diagnostic", "has-s01-guides", "has-s01-atmosphere", "is-s01-background-only", "has-s01-identity", "is-s01-identity-precision", "is-s01-identity-signature", "has-s01-wordmark-diagnostic", "has-s01-hud", "is-s01-hud-precision", "is-s01-hud-rich", "is-s01-hud-standby", "is-s01-hud-initialization", "is-s01-hud-only", "has-s01-ambient", "is-s01-motion-reduced");
+        delete stage.dataset.s01Motion;
         document.documentElement.classList.remove("has-s01-background-only");
         panels.forEach((panel) => {
           panel.inert = false;
@@ -243,7 +257,14 @@ export function GlacialCinematicStage({ children, label, skipLabel, scrollLabel,
     const requestedS01Stripe = s01Value !== null ? parseS01StripeVariant(params.get("s01Stripe")) : "off";
     const s01Hud = s01Value !== null ? parseS01HudVariant(params.get("s01Hud")) : null;
     const s01HudState = parseS01HudState(params.get("s01HudState"));
-    const s01Pose = parseS01PoseVariant(params.get("s01Pose"));
+    const ambientRequested = s01Value !== null && params.get("s01Motion") === "ambient";
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const ambientEnabled = ambientRequested && !reduced.matches;
+    const s01Pose = ambientRequested ? "dormant" : parseS01PoseVariant(params.get("s01Pose"));
+    const requestedAmbientTime = Number(params.get("s01Time") ?? 0);
+    const initialAmbientTime = Number.isFinite(requestedAmbientTime) ? Math.max(0, Math.min(30, requestedAmbientTime)) : 0;
+    const initialAmbientPlaying = params.get("s01MotionState") !== "paused";
+    const ambientIntensity = window.innerWidth < 768 ? .55 : navigator.hardwareConcurrency < 6 ? .68 : 1;
     const s01Stripe = s01Hud !== null && s01HudState === "initialization" ? "off" : requestedS01Stripe;
     const requestedAtmosphere = parseS01AtmosphereVariant(params.get("s01Background"));
     const s01Atmosphere = requestedS01Stripe === "off" ? requestedAtmosphere : "dense";
@@ -259,12 +280,13 @@ export function GlacialCinematicStage({ children, label, skipLabel, scrollLabel,
       : params.has("cinematicNeutral") ? "neutral"
       : "off";
     stage.classList.toggle("is-neutral-inspection", inspection === "neutral" || inspection === "source");
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     if (inspectorRef.current) inspectorRef.current.hidden = !new URLSearchParams(window.location.search).has("cinematicDebug") || reduced.matches || window.innerWidth < 768;
     if (reduced.matches && s01Value === null) return;
     let disposed = false;
     let idleId = 0;
     let timerId: ReturnType<typeof setTimeout> | undefined;
+    const hudAmbient = ambientEnabled ? createS01HudAmbientController(stage) : null;
+    let lastAmbientUiSample = Number.NEGATIVE_INFINITY;
     const load = async () => {
       try {
         const { createCinematicScene } = await import("@/lib/glacier/cinematic-scene");
@@ -274,6 +296,23 @@ export function GlacialCinematicStage({ children, label, skipLabel, scrollLabel,
           stripe: s01Stripe,
           backgroundOnly: s01BackgroundOnly,
           pose: s01Pose,
+          ambient: {
+            enabled: ambientEnabled,
+            playing: initialAmbientPlaying,
+            initialTime: initialAmbientTime,
+            intensity: ambientIntensity,
+            onFrame: (elapsedSeconds, playing) => {
+              hudAmbient?.setTime(elapsedSeconds, ambientIntensity);
+              if (elapsedSeconds - lastAmbientUiSample >= .1 || elapsedSeconds < lastAmbientUiSample) {
+                if (ambientRangeRef.current) ambientRangeRef.current.value = (elapsedSeconds % 30).toFixed(3);
+                if (ambientOutputRef.current) ambientOutputRef.current.value = `${elapsedSeconds.toFixed(2)}s`;
+                if (ambientPlayRef.current) ambientPlayRef.current.disabled = playing;
+                if (ambientPauseRef.current) ambientPauseRef.current.disabled = !playing;
+                stage.dataset.s01AmbientTime = elapsedSeconds.toFixed(3);
+                lastAmbientUiSample = elapsedSeconds;
+              }
+            },
+          },
         });
         if (disposed) { controller.dispose(); return; }
         controllerRef.current = controller;
@@ -314,6 +353,8 @@ export function GlacialCinematicStage({ children, label, skipLabel, scrollLabel,
       canvas.removeEventListener("webglcontextlost", onContextLost);
       controllerRef.current?.dispose();
       controllerRef.current = null;
+      hudAmbient?.dispose();
+      delete stage.dataset.s01AmbientTime;
       stage.classList.remove("is-neutral-inspection");
     };
   }, [ghostWords]);
@@ -337,6 +378,14 @@ export function GlacialCinematicStage({ children, label, skipLabel, scrollLabel,
     if (trigger) window.scrollTo({ top: trigger.start + (trigger.end - trigger.start) * clamp01(value), behavior: "instant" });
   };
 
+  const setAmbientPlaying = (playing: boolean) => {
+    controllerRef.current?.setAmbientPlaying(playing);
+    if (ambientPlayRef.current) ambientPlayRef.current.disabled = playing;
+    if (ambientPauseRef.current) ambientPauseRef.current.disabled = !playing;
+  };
+
+  const setAmbientTime = (value: number) => controllerRef.current?.setAmbientTime(value);
+
   return (
     <section className={process.env.NODE_ENV === "development" ? "cinematic-opening is-enhanced" : "cinematic-opening"} id="home" aria-label={label} ref={stageRef}>
       <div className="awakening-atmosphere cinematic-atmosphere" aria-hidden="true" />
@@ -350,6 +399,15 @@ export function GlacialCinematicStage({ children, label, skipLabel, scrollLabel,
       {process.env.NODE_ENV === "development" && <div className="s01-stripe-guide" aria-hidden="true"><span>INDUSTRIAL STRIPE BAND · BEHIND CHARACTER</span></div>}
       <div className="awakening-render cinematic-render" aria-hidden="true"><canvas ref={canvasRef} /></div>
       {process.env.NODE_ENV === "development" && <S01Hud />}
+      {process.env.NODE_ENV === "development" && (
+        <div className="s01-motion-controls" aria-label={t("ambientControls")}>
+          <button ref={ambientPlayRef} type="button" onClick={() => setAmbientPlaying(true)}>{t("ambientPlay")}</button>
+          <button ref={ambientPauseRef} type="button" onClick={() => setAmbientPlaying(false)}>{t("ambientPause")}</button>
+          <button type="button" onClick={() => setAmbientTime(0)}>{t("ambientReset")}</button>
+          <label>{t("ambientTime")}<input ref={ambientRangeRef} type="range" min="0" max="30" step=".01" defaultValue="0" onChange={event => setAmbientTime(Number(event.currentTarget.value))} /></label>
+          <output ref={ambientOutputRef}>0.00s</output>
+        </div>
+      )}
       {children}
       {process.env.NODE_ENV === "development" && (
         <div className="s01-preview-identity">

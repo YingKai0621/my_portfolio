@@ -130,6 +130,39 @@ export function applyS01HeadPose(rig: CinematicRig, variant: S01PoseVariant) {
   return offsets;
 }
 
+/**
+ * Deterministic S01-only idle sampling. Ambient time never advances cinematic
+ * progress: it only moves through a verified, narrow window around idle@0.48s.
+ * The regular mixer remains authoritative and the R8 head offset is reapplied
+ * from the latest animation-only quaternion on every sample.
+ */
+export function sampleS01AmbientAnimation(
+  rig: CinematicRig,
+  elapsedSeconds: number,
+  variant: S01PoseVariant = "dormant",
+  intensity = 1,
+) {
+  const pose = rigPose(rig);
+  for (const [bone, base] of pose.baseRotations) bone.quaternion.copy(base);
+  const boundedIntensity = Math.max(0, Math.min(1, intensity));
+  const idleOffset = (
+    Math.sin(elapsedSeconds * Math.PI * 2 / 8.4) * .011
+    + Math.sin(elapsedSeconds * Math.PI * 2 / 13.2) * .0035
+  ) * boundedIntensity;
+  const idleTime = Math.max(.462, Math.min(.498, .48 + idleOffset));
+  for (const name of ["idle", "power_on", "build", "descent"] as const) {
+    const { action, clip } = rig.clips[name];
+    action.enabled = true;
+    action.paused = true;
+    action.setEffectiveWeight(name === "idle" ? 1 : 0);
+    action.time = name === "idle" ? Math.min(clip.duration - .001, idleTime) : 0;
+  }
+  rig.mixer.update(0);
+  for (const [bone, base] of pose.baseRotations) base.copy(bone.quaternion);
+  const offsets = applyS01HeadPose(rig, variant);
+  return { idleTime, offsets };
+}
+
 export function sampleRootPosition(p: number, target: Vector3) {
   // Actual descent supplies the fall: no artificial second upward arc.
   return target.set(ramp(p, .63, .715) * 2.7, -.1 * ramp(p, .61, .64) * (1 - ramp(p, .66, .685)), 0);

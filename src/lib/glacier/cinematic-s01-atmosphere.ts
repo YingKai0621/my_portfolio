@@ -9,6 +9,8 @@ export function createS01Atmosphere(scene: Scene, variant: Exclude<S01Atmosphere
   const uniforms = {
     uResolution: { value: new Vector2(1, 1) },
     uPixelRatio: { value: 1 },
+    uTime: { value: 0 },
+    uMotion: { value: 0 },
     uProfile: {
       value: variant === "restrained" ? 0
         : variant === "rich" ? 1
@@ -35,6 +37,8 @@ export function createS01Atmosphere(scene: Scene, variant: Exclude<S01Atmosphere
     fragmentShader: `
       uniform vec2 uResolution;
       uniform float uPixelRatio;
+      uniform float uTime;
+      uniform float uMotion;
       uniform float uProfile;
       uniform vec3 uBlack;
       uniform vec3 uOlive;
@@ -77,17 +81,23 @@ export function createS01Atmosphere(scene: Scene, variant: Exclude<S01Atmosphere
         vec2 p = uv - 0.5;
         p.x *= resolution.x / resolution.y;
 
+        float atmospherePhase = uTime * 6.28318530718 / 24.0;
+        vec2 atmosphereDrift = vec2(
+          sin(atmospherePhase),
+          sin(uTime * 6.28318530718 / 30.0)
+        ) * 0.055 * uMotion;
+        vec2 fieldPosition = p + atmosphereDrift;
         vec2 warp = vec2(
-          fbm(p * 1.18 + vec2(-1.9, 2.7)),
-          fbm(p * 1.31 + vec2(4.2, -3.4))
+          fbm(fieldPosition * 1.18 + vec2(-1.9, 2.7)),
+          fbm(fieldPosition * 1.31 + vec2(4.2, -3.4))
         ) - 0.5;
-        float broad = fbm(p * 1.52 + warp * 1.18 + vec2(1.7, -0.8));
-        float secondary = fbm(p * 3.18 - warp * 0.64 + vec2(-4.6, 5.3));
-        float fine = fbm(p * 7.4 + vec2(9.1, -2.8));
+        float broad = fbm(fieldPosition * 1.52 + warp * 1.18 + vec2(1.7, -0.8));
+        float secondary = fbm(fieldPosition * 3.18 - warp * 0.64 + vec2(-4.6, 5.3));
+        float fine = fbm(fieldPosition * 7.4 + vec2(9.1, -2.8));
         float field = broad * 0.64 + secondary * 0.29 + fine * 0.07;
-        float alternate = fbm(p * 1.28 - warp * 0.96 + vec2(-7.4, -2.1));
-        float tertiary = fbm(p * 1.08 + warp.yx * 0.82 + vec2(5.6, 1.3));
-        float crossing = fbm(p * 2.04 - warp.yx * 0.48 + vec2(-1.4, -6.7));
+        float alternate = fbm(fieldPosition * 1.28 - warp * 0.96 + vec2(-7.4, -2.1));
+        float tertiary = fbm(fieldPosition * 1.08 + warp.yx * 0.82 + vec2(5.6, 1.3));
+        float crossing = fbm(fieldPosition * 2.04 - warp.yx * 0.48 + vec2(-1.4, -6.7));
         float legacyRich = step(0.5, uProfile) * (1.0 - step(1.5, uProfile));
         float revised = step(1.5, uProfile);
         float denseProfile = step(2.5, uProfile);
@@ -158,8 +168,9 @@ export function createS01Atmosphere(scene: Scene, variant: Exclude<S01Atmosphere
         // Sparse deterministic square micro-specks share this shader and this
         // draw call; no DOM nodes or continuously animated particle system.
         float speckCell = mix(mix(15.0, 12.0, legacyVariant), mix(15.0, 13.5, denseProfile), revised);
-        vec2 speckId = floor(cssPixel / speckCell);
-        vec2 speckUv = fract(cssPixel / speckCell);
+        vec2 speckCoordinate = cssPixel + vec2(uTime * 0.55, -uTime * 0.28) * uMotion;
+        vec2 speckId = floor(speckCoordinate / speckCell);
+        vec2 speckUv = fract(speckCoordinate / speckCell);
         float speckNoise = hash21(speckId + vec2(91.7, 13.2));
         float speckGate = step(mix(mix(0.986, 0.974, legacyVariant), mix(0.994, 0.991, denseProfile), revised), speckNoise);
         float speckSize = mix(mix(0.09, 0.13, legacyVariant), mix(0.08, 0.095, denseProfile), revised);
@@ -183,6 +194,10 @@ export function createS01Atmosphere(scene: Scene, variant: Exclude<S01Atmosphere
     resize(width: number, height: number, pixelRatio: number) {
       uniforms.uResolution.value.set(width * pixelRatio, height * pixelRatio);
       uniforms.uPixelRatio.value = pixelRatio;
+    },
+    setTime(elapsedSeconds: number, intensity: number) {
+      uniforms.uTime.value = elapsedSeconds;
+      uniforms.uMotion.value = Math.max(0, Math.min(1, intensity));
     },
     dispose() {
       scene.remove(plane);

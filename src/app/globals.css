@@ -1176,6 +1176,7 @@ html[lang="vi"] .cinematic-behind-title { font-size: clamp(3.4rem, 5.55vw, 6.1re
 .cinematic-opening.is-s01-preview .cinematic-render {
   position: absolute;
   inset: 0;
+  display: block;
   block-size: 100%;
   margin: 0;
 }
@@ -1294,6 +1295,49 @@ html[lang="vi"] .cinematic-behind-title { font-size: clamp(3.4rem, 5.55vw, 6.1re
   line-height: 1.35;
   pointer-events: none;
 }
+.s01-motion-controls { display: none; }
+.cinematic-opening.is-s01-preview.has-s01-ambient .s01-motion-controls {
+  position: absolute;
+  z-index: 12;
+  inset-block-start: clamp(4rem, 7dvh, 5.5rem);
+  inset-inline-start: 50%;
+  display: flex;
+  min-block-size: 2.25rem;
+  align-items: center;
+  gap: .55rem;
+  padding: .42rem .55rem;
+  border: 1px solid rgb(242 245 239 / .18);
+  color: #f2f5ef;
+  background: rgb(8 10 8 / .82);
+  font-family: var(--font-jetbrains-mono), monospace;
+  font-size: .62rem;
+  letter-spacing: .06em;
+  transform: translateX(-50%);
+}
+.s01-motion-controls button {
+  min-block-size: 1.75rem;
+  padding-inline: .5rem;
+  border: 0;
+  color: #080a08;
+  background: #b6ff00;
+  font: inherit;
+  cursor: pointer;
+}
+.s01-motion-controls button:disabled { cursor: default; opacity: .38; }
+.s01-motion-controls button:focus-visible,
+.s01-motion-controls input:focus-visible { outline: 2px solid #f2f5ef; outline-offset: 2px; }
+.s01-motion-controls label { display: flex; align-items: center; gap: .45rem; }
+.s01-motion-controls input { inline-size: clamp(5rem, 9vw, 9rem); accent-color: #b6ff00; }
+.s01-motion-controls output { min-inline-size: 3.8rem; color: #b6ff00; text-align: end; }
+.cinematic-opening.has-s01-ambient .s01-hud-activity-bars span,
+.cinematic-opening.has-s01-ambient .s01-hud-diagnostic-track b {
+  transform-origin: center bottom;
+  will-change: transform;
+}
+.cinematic-opening.has-s01-ambient .s01-hud-diagnostic-track b { transform-origin: left center; }
+.cinematic-opening.has-s01-ambient .s01-hud-core-value,
+.cinematic-opening.has-s01-ambient .s01-hud-marker { will-change: transform, opacity; }
+.cinematic-opening.has-s01-ambient .s01-hud-fragment { will-change: opacity; }
 .s01-hud p,
 .s01-hud dl,
 .s01-hud dt,
@@ -1612,6 +1656,16 @@ html.has-s01-background-only .identity-bar { visibility: hidden; }
 .s01-guide-hud-lower-right { inset-inline-end: 2.5%; inset-block-end: 6%; inline-size: 16%; block-size: 9%; }
 
 @media (max-width: 767px) {
+  .cinematic-opening.is-s01-preview.has-s01-ambient .s01-motion-controls {
+    inset-block-start: auto;
+    inset-block-end: .8rem;
+    max-inline-size: calc(100vw - 1rem);
+    gap: .3rem;
+    padding: .32rem;
+    font-size: .52rem;
+  }
+  .s01-motion-controls label { display: none; }
+  .s01-motion-controls output { min-inline-size: 3.2rem; }
   .cinematic-opening.is-s01-preview {
     block-size: calc(100svh - 5rem);
     block-size: calc(100dvh - 5rem);

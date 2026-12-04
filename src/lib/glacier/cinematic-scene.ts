@@ -7,14 +7,14 @@ import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
 
 import { loadGlacierCharacter } from "./character";
-import { applyS01HeadPose, sampleCinematicAnimation, sampleRootPosition, type S01PoseVariant } from "./cinematic-animation";
+import { applyS01HeadPose, sampleCinematicAnimation, sampleRootPosition, sampleS01AmbientAnimation, type S01PoseVariant } from "./cinematic-animation";
 import { createCinematicAura } from "./cinematic-aura";
 import { createCinematicAfterimages } from "./cinematic-afterimages";
 import { CONTACT_PROGRESS } from "./cinematic-timing";
 import { createCinematicBackdrop } from "./cinematic-backdrop";
 import { createCinematicEnvironment } from "./cinematic-environment";
 import { createCinematicMaterials } from "./cinematic-materials";
-import { applyS01Look, getS01LightingProfile, type S01LookVariant } from "./cinematic-s01-look";
+import { applyS01Look, createS01MaterialAmbient, getS01LightingProfile, type S01LookVariant } from "./cinematic-s01-look";
 import { createS01Atmosphere, type S01AtmosphereVariant } from "./cinematic-s01-atmosphere";
 import { getS01PreviewCamera } from "./cinematic-s01-preview";
 import { createS01IndustrialStripes, type S01StripeVariant } from "./cinematic-s01-stripes";
@@ -25,6 +25,8 @@ import { glacierPixelRatio } from "./quality-policy";
 
 export type CinematicSceneController = {
   setProgress(progress: number): void;
+  setAmbientPlaying(playing: boolean): void;
+  setAmbientTime(elapsedSeconds: number): void;
   setVisible(visible: boolean): void;
   resize(): void;
   dispose(): void;
@@ -37,14 +39,24 @@ export type S01SceneOptions = {
   stripe?: S01StripeVariant;
   backgroundOnly?: boolean;
   pose?: S01PoseVariant;
+  ambient?: {
+    enabled: boolean;
+    playing?: boolean;
+    initialTime?: number;
+    intensity?: number;
+    onFrame?: (elapsedSeconds: number, playing: boolean) => void;
+  };
 };
 
 // One renderer, one provisional character and one absolute scroll coordinate.
-// Nothing animates in an independent loop: seeking backward samples the same pose.
+// Production remains seek-only; the optional S01 review loop samples a separate,
+// deterministic ambient clock without changing cinematic progress.
 export async function createCinematicScene(canvas: HTMLCanvasElement, words: readonly string[], inspection: CinematicInspection = "off", s01Look: S01LookVariant = "neutral", s01Options: S01SceneOptions = {}): Promise<CinematicSceneController> {
   const neutral = inspection !== "off";
   const s01Preview = inspection === "s01" || inspection === "s01-diagnostic";
   const s01BackgroundOnly = s01Preview && Boolean(s01Options.backgroundOnly);
+  const s01AmbientActive = s01Preview && Boolean(s01Options.ambient?.enabled);
+  const s01AmbientIntensity = Math.max(0, Math.min(1, s01Options.ambient?.intensity ?? 1));
   const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: "high-performance" });
   renderer.setClearColor(new Color("#0B1013"), 0);
   renderer.outputColorSpace = SRGBColorSpace;
@@ -70,6 +82,7 @@ export async function createCinematicScene(canvas: HTMLCanvasElement, words: rea
   sampleCinematicAnimation(character, .715, inspection === "source");
   const groundCorrection = -new Box3().setFromObject(character.root, true).min.y;
   sampleCinematicAnimation(character, 0, inspection === "source");
+  const s01BaseHipsOffset = character.getHipsOffset();
   const constrained = window.matchMedia("(max-width: 767px), (prefers-reduced-motion: reduce)").matches || navigator.hardwareConcurrency < 6;
   const aura = neutral ? null : createCinematicAura(scene);
   const afterimages = neutral || constrained ? null : createCinematicAfterimages(scene, character);
@@ -81,6 +94,7 @@ export async function createCinematicScene(canvas: HTMLCanvasElement, words: rea
   const s01Stripes = s01Preview && s01Options.stripe && s01Options.stripe !== "off"
     ? createS01IndustrialStripes(scene, s01Options.stripe)
     : null;
+  const s01MaterialAmbient = s01AmbientActive ? createS01MaterialAmbient(character.materialSlots) : null;
   const typography = neutral ? null : createCinematicType(camera, words);
   const environment = neutral ? null : createCinematicEnvironment(scene);
   const composer = neutral ? null : new EffectComposer(renderer);
@@ -98,15 +112,38 @@ export async function createCinematicScene(canvas: HTMLCanvasElement, words: rea
   let visible = false;
   let disposed = false;
   let frame = 0;
+  let ambientTime = Math.max(0, s01Options.ambient?.initialTime ?? 0);
+  let ambientPlaying = s01AmbientActive && (s01Options.ambient?.playing ?? true);
+  let ambientPreviousTimestamp: number | null = null;
+  let ambientFrameCount = 0;
+  let ambientFrameDurationTotal = 0;
 
-  const draw = () => {
+  const draw = (timestamp: number) => {
     frame = 0;
     if (disposed || !visible || document.hidden) return;
+    if (s01AmbientActive && ambientPlaying) {
+      if (ambientPreviousTimestamp !== null) {
+        const frameDuration = Math.min(100, Math.max(0, timestamp - ambientPreviousTimestamp));
+        ambientTime += frameDuration / 1000;
+        ambientFrameDurationTotal += frameDuration;
+        ambientFrameCount++;
+      }
+      ambientPreviousTimestamp = timestamp;
+    } else {
+      ambientPreviousTimestamp = null;
+    }
     character.root.position.set(0, 0, 0);
     character.root.rotation.y = 0;
     character.root.visible = !s01BackgroundOnly;
-    sampleCinematicAnimation(character, progress, inspection === "source");
-    const s01PoseOffsets = s01Preview ? applyS01HeadPose(character, s01Options.pose ?? "neutral") : null;
+    const s01AmbientSample = s01AmbientActive
+      ? sampleS01AmbientAnimation(character, ambientTime, s01Options.pose ?? "dormant", s01AmbientIntensity)
+      : null;
+    if (!s01AmbientActive) sampleCinematicAnimation(character, progress, inspection === "source");
+    const s01PoseOffsets = s01AmbientSample?.offsets
+      ?? (s01Preview ? applyS01HeadPose(character, s01Options.pose ?? "neutral") : null);
+    s01MaterialAmbient?.setTime(ambientTime, s01AmbientIntensity);
+    s01Atmosphere?.setTime(ambientTime, s01AmbientActive ? s01AmbientIntensity : 0);
+    s01Stripes?.setTime(ambientTime, s01AmbientActive ? s01AmbientIntensity : 0);
     materials?.setProgress(progress);
     backdrop?.setProgress(progress);
     typography?.setProgress(progress);
@@ -120,8 +157,9 @@ export async function createCinematicScene(canvas: HTMLCanvasElement, words: rea
     target.addScaledVector(hipsOffset, tracking);
     if (s01Preview) {
       const preview = getS01PreviewCamera(camera.aspect, inspection === "s01-diagnostic");
-      position.copy(preview.position).add(hipsOffset);
-      target.copy(preview.target).add(hipsOffset);
+      const previewOffset = s01AmbientActive ? s01BaseHipsOffset : hipsOffset;
+      position.copy(preview.position).add(previewOffset);
+      target.copy(preview.target).add(previewOffset);
     } else if (camera.aspect < 0.78) {
       if (progress < 0.15) {
         position.set(1.45, 5.05, 6.3).add(hipsOffset);
@@ -161,6 +199,7 @@ export async function createCinematicScene(canvas: HTMLCanvasElement, words: rea
       canvas.dataset.s01Fov = camera.fov.toFixed(2);
       canvas.dataset.s01RootRotation = [character.root.rotation.x, character.root.rotation.y, character.root.rotation.z]
         .map(value => value.toFixed(4)).join(",");
+      canvas.dataset.s01RootPosition = character.root.position.toArray().map(value => value.toFixed(4)).join(",");
       canvas.dataset.s01Look = s01Look;
       canvas.dataset.s01Atmosphere = s01Options.atmosphere ?? "off";
       canvas.dataset.s01Stripe = s01Options.stripe ?? "off";
@@ -169,7 +208,13 @@ export async function createCinematicScene(canvas: HTMLCanvasElement, words: rea
       canvas.dataset.s01PoseOffset = s01PoseOffsets
         ? `${s01PoseOffsets.headPitch.toFixed(4)},${s01PoseOffsets.neckPitch.toFixed(4)}`
         : "0.0000,0.0000";
-      canvas.dataset.s01PoseSample = "idle@0.4800";
+      canvas.dataset.s01PoseSample = `idle@${(s01AmbientSample?.idleTime ?? .48).toFixed(4)}`;
+      canvas.dataset.s01Motion = s01AmbientActive ? (ambientPlaying ? "ambient-playing" : "ambient-paused") : "static";
+      canvas.dataset.s01AmbientTime = ambientTime.toFixed(3);
+      canvas.dataset.s01FrameCount = String(ambientFrameCount);
+      canvas.dataset.s01AverageFrameMs = ambientFrameCount > 0
+        ? (ambientFrameDurationTotal / ambientFrameCount).toFixed(3)
+        : "0.000";
       for (const [datasetKey, boneName] of [["s01HeadQuaternion", "Head_Jt"], ["s01NeckQuaternion", "Neck_Jt"]] as const) {
         const bone = character.root.getObjectByName(boneName);
         if (bone) canvas.dataset[datasetKey] = bone.quaternion.toArray().map(value => value.toFixed(6)).join(",");
@@ -189,6 +234,8 @@ export async function createCinematicScene(canvas: HTMLCanvasElement, words: rea
     if (bloom) bloom.strength = .20 + Math.max(0, impact) * .25;
     if (camera.aspect >= 0.78 && composer) composer.render();
     else renderer.render(scene, camera);
+    s01Options.ambient?.onFrame?.(ambientTime, ambientPlaying);
+    if (s01AmbientActive && ambientPlaying) schedule();
   };
   const schedule = () => {
     if (!frame && !disposed && visible && !document.hidden) frame = requestAnimationFrame(draw);
@@ -214,15 +261,26 @@ export async function createCinematicScene(canvas: HTMLCanvasElement, words: rea
 
   return {
     setProgress(value) { progress = clamp01(value); schedule(); },
+    setAmbientPlaying(value) {
+      ambientPlaying = s01AmbientActive && value;
+      ambientPreviousTimestamp = null;
+      schedule();
+    },
+    setAmbientTime(value) {
+      ambientTime = Math.max(0, value);
+      ambientPreviousTimestamp = null;
+      schedule();
+    },
     setVisible(value) {
       visible = value;
-      if (!value && frame) { cancelAnimationFrame(frame); frame = 0; }
+      if (!value && frame) { cancelAnimationFrame(frame); frame = 0; ambientPreviousTimestamp = null; }
       else if (value) schedule();
     },
     resize,
     dispose() {
       disposed = true;
       if (frame) cancelAnimationFrame(frame);
+      s01MaterialAmbient?.restore();
       character.dispose();
       aura?.dispose();
       afterimages?.dispose();
@@ -237,6 +295,7 @@ export async function createCinematicScene(canvas: HTMLCanvasElement, words: rea
       delete canvas.dataset.s01Target;
       delete canvas.dataset.s01Fov;
       delete canvas.dataset.s01RootRotation;
+      delete canvas.dataset.s01RootPosition;
       delete canvas.dataset.s01Look;
       delete canvas.dataset.s01Atmosphere;
       delete canvas.dataset.s01Stripe;
@@ -244,6 +303,10 @@ export async function createCinematicScene(canvas: HTMLCanvasElement, words: rea
       delete canvas.dataset.s01Pose;
       delete canvas.dataset.s01PoseOffset;
       delete canvas.dataset.s01PoseSample;
+      delete canvas.dataset.s01Motion;
+      delete canvas.dataset.s01AmbientTime;
+      delete canvas.dataset.s01FrameCount;
+      delete canvas.dataset.s01AverageFrameMs;
       delete canvas.dataset.s01HeadQuaternion;
       delete canvas.dataset.s01NeckQuaternion;
       renderer.dispose();

@@ -157,3 +157,32 @@ export function applyS01Look(slots: Map<MeshStandardMaterial, MaterialRole>, var
 export function getS01LightingProfile(variant: S01LookVariant) {
   return LIGHTING[variant];
 }
+
+export function createS01MaterialAmbient(slots: Map<MeshStandardMaterial, MaterialRole>) {
+  const tracked = Array.from(slots, ([material, role]) => ({
+    material,
+    role,
+    emissiveIntensity: material.emissiveIntensity,
+    environment: material.envMapIntensity,
+  }));
+  return {
+    setTime(elapsedSeconds: number, intensity: number) {
+      const amount = Math.max(0, Math.min(1, intensity));
+      const visorPulse = Math.sin(elapsedSeconds * Math.PI * 2 / 6.8) * .5
+        + Math.sin(elapsedSeconds * Math.PI * 2 / 11.6 + .7) * .25;
+      const reflectionPulse = Math.sin(elapsedSeconds * Math.PI * 2 / 9.7 + .4);
+      for (const slot of tracked) {
+        if (slot.role === "emissive" || slot.role === "gold") {
+          slot.material.emissiveIntensity = slot.emissiveIntensity * (1 + visorPulse * .055 * amount);
+        }
+        slot.material.envMapIntensity = slot.environment * (1 + reflectionPulse * .012 * amount);
+      }
+    },
+    restore() {
+      for (const slot of tracked) {
+        slot.material.emissiveIntensity = slot.emissiveIntensity;
+        slot.material.envMapIntensity = slot.environment;
+      }
+    },
+  };
+}
