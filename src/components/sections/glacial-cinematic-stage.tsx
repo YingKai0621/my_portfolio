@@ -13,6 +13,7 @@ import { clamp01, ramp } from "@/lib/glacier/cinematic-shot-plan";
 import { ABOUT_PROGRESS, CHAPTER_WINDOWS, CINEMATIC_TRAVEL, REVIEW_SHOTS } from "@/lib/glacier/cinematic-timing";
 
 import { S01Wordmark } from "./s01-wordmark";
+import { S01Hud } from "./s01-hud";
 
 type Props = {
   children: ReactNode;
@@ -35,6 +36,14 @@ function parseS01StripeVariant(value: string | null): S01StripeVariant {
 
 function parseS01IdentityVariant(value: string | null) {
   return value === "precision" || value === "signature" ? value : null;
+}
+
+function parseS01HudVariant(value: string | null) {
+  return value === "precision" || value === "rich" ? value : null;
+}
+
+function parseS01HudState(value: string | null) {
+  return value === "initialization" ? "initialization" : "standby";
 }
 
 export function GlacialCinematicStage({ children, label, skipLabel, scrollLabel, ghostWords, previewIdentity }: Props) {
@@ -65,6 +74,9 @@ export function GlacialCinematicStage({ children, label, skipLabel, scrollLabel,
     const backgroundOnly = s01Preview && hasS01Atmosphere && params.has("s01BackgroundOnly");
     const s01Identity = s01Preview ? parseS01IdentityVariant(params.get("s01Identity")) : null;
     const identityDiagnostic = s01Identity !== null && params.get("s01Wordmark") === "diagnostic";
+    const s01Hud = s01Preview ? parseS01HudVariant(params.get("s01Hud")) : null;
+    const s01HudState = parseS01HudState(params.get("s01HudState"));
+    const hudOnly = s01Hud !== null && params.has("s01HudOnly");
     stage.classList.toggle("is-s01-preview", s01Preview);
     stage.classList.toggle("is-s01-diagnostic", s01Diagnostic);
     stage.classList.toggle("has-s01-guides", s01Preview && params.has("s01Guides") && !s01Diagnostic);
@@ -74,6 +86,12 @@ export function GlacialCinematicStage({ children, label, skipLabel, scrollLabel,
     stage.classList.toggle("is-s01-identity-precision", s01Identity === "precision");
     stage.classList.toggle("is-s01-identity-signature", s01Identity === "signature");
     stage.classList.toggle("has-s01-wordmark-diagnostic", identityDiagnostic);
+    stage.classList.toggle("has-s01-hud", s01Hud !== null);
+    stage.classList.toggle("is-s01-hud-precision", s01Hud === "precision");
+    stage.classList.toggle("is-s01-hud-rich", s01Hud === "rich");
+    stage.classList.toggle("is-s01-hud-standby", s01Hud !== null && s01HudState === "standby");
+    stage.classList.toggle("is-s01-hud-initialization", s01Hud !== null && s01HudState === "initialization");
+    stage.classList.toggle("is-s01-hud-only", hudOnly);
     document.documentElement.classList.toggle("has-s01-background-only", backgroundOnly);
     gsap.registerPlugin(ScrollTrigger);
     const media = gsap.matchMedia();
@@ -151,7 +169,7 @@ export function GlacialCinematicStage({ children, label, skipLabel, scrollLabel,
       return () => {
         fallbackRef.current = null;
         media.revert();
-        stage.classList.remove("is-s01-preview", "is-s01-diagnostic", "has-s01-guides", "has-s01-atmosphere", "is-s01-background-only", "has-s01-identity", "is-s01-identity-precision", "is-s01-identity-signature", "has-s01-wordmark-diagnostic");
+        stage.classList.remove("is-s01-preview", "is-s01-diagnostic", "has-s01-guides", "has-s01-atmosphere", "is-s01-background-only", "has-s01-identity", "is-s01-identity-precision", "is-s01-identity-signature", "has-s01-wordmark-diagnostic", "has-s01-hud", "is-s01-hud-precision", "is-s01-hud-rich", "is-s01-hud-standby", "is-s01-hud-initialization", "is-s01-hud-only");
         document.documentElement.classList.remove("has-s01-background-only");
         panels.forEach((panel) => {
           panel.inert = false;
@@ -217,9 +235,12 @@ export function GlacialCinematicStage({ children, label, skipLabel, scrollLabel,
     const params = new URLSearchParams(window.location.search);
     const s01Value = params.get("cinematicS01");
     const requestedLook = params.get("s01Material");
-    const s01Stripe = s01Value !== null ? parseS01StripeVariant(params.get("s01Stripe")) : "off";
+    const requestedS01Stripe = s01Value !== null ? parseS01StripeVariant(params.get("s01Stripe")) : "off";
+    const s01Hud = s01Value !== null ? parseS01HudVariant(params.get("s01Hud")) : null;
+    const s01HudState = parseS01HudState(params.get("s01HudState"));
+    const s01Stripe = s01Hud !== null && s01HudState === "initialization" ? "off" : requestedS01Stripe;
     const requestedAtmosphere = parseS01AtmosphereVariant(params.get("s01Background"));
-    const s01Atmosphere = s01Stripe === "off" ? requestedAtmosphere : "dense";
+    const s01Atmosphere = requestedS01Stripe === "off" ? requestedAtmosphere : "dense";
     const requestedS01Look: S01LookVariant = requestedLook === "cyan" || requestedLook === "balanced" || requestedLook === "contrast" || requestedLook === "spectral" || requestedLook === "acid" || requestedLook === "emerald" || requestedLook === "toxic"
       ? requestedLook
       : "neutral";
@@ -321,6 +342,7 @@ export function GlacialCinematicStage({ children, label, skipLabel, scrollLabel,
       <div className="awakening-dither cinematic-dither" aria-hidden="true" />
       {process.env.NODE_ENV === "development" && <div className="s01-stripe-guide" aria-hidden="true"><span>INDUSTRIAL STRIPE BAND · BEHIND CHARACTER</span></div>}
       <div className="awakening-render cinematic-render" aria-hidden="true"><canvas ref={canvasRef} /></div>
+      {process.env.NODE_ENV === "development" && <S01Hud />}
       {children}
       {process.env.NODE_ENV === "development" && (
         <div className="s01-preview-identity">
