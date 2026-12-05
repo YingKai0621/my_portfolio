@@ -1442,6 +1442,14 @@ html[lang="vi"] .cinematic-behind-title { font-size: clamp(3.4rem, 5.55vw, 6.1re
   max-block-size: calc(100% - 7rem);
   overflow: auto;
 }
+.s01-ascent-diagnostic-row { display: none !important; }
+.cinematic-opening.is-s01-ascent .s01-transition-diagnostic .s01-ascent-diagnostic-row { display: block !important; }
+.cinematic-opening.is-s01-ascent .s01-transition-diagnostic label.s01-ascent-diagnostic-row { display: contents !important; }
+.cinematic-opening.is-s01-ascent .s01-transition-diagnostic span.s01-ascent-diagnostic-row { grid-column: 1 / -1; }
+.cinematic-opening.is-s01-ascent-debug .s01-transition-diagnostic {
+  max-block-size: calc(100% - 7rem);
+  overflow: auto;
+}
 .s01-pullback-story,
 .s01-pullback-graphics { display: none; }
 .cinematic-opening.is-s01-pullback .s01-pullback-story {

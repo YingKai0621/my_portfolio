@@ -172,6 +172,7 @@ export function sampleAuthoredTransition(
   rig: CinematicRig,
   candidateId: AnimationStudyCandidateId,
   progress: number,
+  sourceTime = .48,
 ) {
   const pose = rigPose(rig);
   for (const [bone, base] of pose.baseRotations) bone.quaternion.copy(base);
@@ -187,7 +188,7 @@ export function sampleAuthoredTransition(
     descent: candidate.clip === "descent" ? targetWeight : 0,
   };
   const actionTimes: Record<CharacterClip, number> = {
-    idle: .48,
+    idle: sourceTime,
     power_on: candidate.clip === "power_on" ? targetTime : 0,
     build: candidate.clip === "build" ? targetTime : 0,
     descent: candidate.clip === "descent" ? targetTime : 0,
@@ -205,12 +206,33 @@ export function sampleAuthoredTransition(
   return {
     candidate,
     progress: normalizedProgress,
-    sourceTime: .48,
+    sourceTime,
     targetTime,
     sourceWeight,
     targetWeight,
     actionWeights,
   };
+}
+
+/**
+ * H3.1.6-B Candidate C sampler. Preparation converges the bounded ambient idle
+ * sample to idle@0.48 before the authored power_on interval owns the pose.
+ * The approved +3° alert treatment is released as the target head track gains
+ * weight, with no accumulated or speculative joint rotation.
+ */
+export function sampleS01AscentAnimation(
+  rig: CinematicRig,
+  transitionProgress: number,
+  ambientIdleTime: number,
+  sourceIdleMix: number,
+) {
+  const sourceTime = ambientIdleTime + (.48 - ambientIdleTime) * Math.max(0, Math.min(1, sourceIdleMix));
+  const transition = sampleAuthoredTransition(rig, "C", transitionProgress, sourceTime);
+  const release = Math.max(0, Math.min(1, transition.progress / .65));
+  const smoothRelease = release * release * release * (release * (release * 6 - 15) + 10);
+  const headPitch = Math.PI / 60 * (1 - smoothRelease);
+  applyS01HeadPitch(rig, headPitch, 0);
+  return { ...transition, headPitch };
 }
 
 /** Fixed authored-idle sampler used by deterministic camera calibration. */
