@@ -33,7 +33,7 @@ export type CinematicSceneController = {
   setS01TransitionProgress(progress: number): void;
   setS01AwakeningProgress(progress: number): void;
   setS01PullbackProgress(progress: number): void;
-  setS01AscentProgress(progress: number): void;
+  setS01AscentProgress(progress: number, segmentReached?: boolean): void;
   setAnimationStudyState(state: Partial<AnimationStudyState>): void;
   setAmbientPlaying(playing: boolean): void;
   setAmbientTime(elapsedSeconds: number): void;
@@ -55,6 +55,7 @@ export type AnimationStudyState = {
 export type CinematicInspection = "off" | "neutral" | "source" | "s01" | "s01-diagnostic";
 
 export type S01SceneOptions = {
+  diagnostics?: boolean;
   atmosphere?: S01AtmosphereVariant;
   stripe?: S01StripeVariant;
   backgroundOnly?: boolean;
@@ -76,6 +77,7 @@ export type S01SceneOptions = {
   ascent?: {
     enabled: boolean;
     initialProgress?: number;
+    initialSegmentReached?: boolean;
     variant?: S01AscentVariant;
     debug?: boolean;
     diagnosticView?: S01AscentDiagnosticView;
@@ -105,7 +107,9 @@ export async function createCinematicScene(canvas: HTMLCanvasElement, words: rea
   const s01AwakeningActive = s01Preview && Boolean(s01Options.awakening?.enabled);
   const s01PullbackActive = s01Preview && Boolean(s01Options.pullback?.enabled);
   const s01AscentActive = s01Preview && Boolean(s01Options.ascent?.enabled);
+  const s01DiagnosticsActive = s01Preview && Boolean(s01Options.diagnostics);
   const s01PullbackDebug = s01PullbackActive && Boolean(s01Options.pullback?.debug);
+  const s01AscentDebug = s01AscentActive && Boolean(s01Options.ascent?.debug);
   const s01PoseAudit = s01Preview ? s01Options.poseAudit : undefined;
   const s01AnimationStudyActive = s01Preview && Boolean(s01Options.animationStudy?.enabled);
   const s01AwakeningVariant = s01Options.awakening?.variant ?? "baseline";
@@ -120,6 +124,15 @@ export async function createCinematicScene(canvas: HTMLCanvasElement, words: rea
   renderer.outputColorSpace = SRGBColorSpace;
   renderer.toneMapping = ACESFilmicToneMapping;
   renderer.toneMappingExposure = 0.78;
+  if (s01DiagnosticsActive) {
+    const context = renderer.getContext();
+    const rendererInfo = context.getExtension("WEBGL_debug_renderer_info");
+    const rendererName = rendererInfo
+      ? String(context.getParameter(rendererInfo.UNMASKED_RENDERER_WEBGL))
+      : String(context.getParameter(context.RENDERER));
+    canvas.dataset.s01Renderer = rendererName;
+    canvas.dataset.s01RendererHardware = String(!/swiftshader|software|llvmpipe/i.test(rendererName));
+  }
   const scene = new Scene();
   const camera = new PerspectiveCamera(31, 1, 0.05, 100);
   scene.add(camera);
@@ -173,6 +186,8 @@ export async function createCinematicScene(canvas: HTMLCanvasElement, words: rea
   const animationStudyCenter = new Vector3();
   const animationStudyHipsWorld = new Vector3();
   const animationStudyBoneQuaternion = new Quaternion();
+  const diagnosticBoneQuaternion = new Quaternion();
+  const diagnosticBonePosition = new Vector3();
   const animationStudyZero = new Vector3();
   const ascentBoundaryHipsOffset = new Vector3();
   const ascentAuthoredDisplacement = new Vector3();
@@ -187,6 +202,7 @@ export async function createCinematicScene(canvas: HTMLCanvasElement, words: rea
   let s01AwakeningProgress = clamp01(s01Options.awakening?.initialProgress ?? 0);
   let s01PullbackProgress = clamp01(s01Options.pullback?.initialProgress ?? 0);
   let s01AscentProgress = clamp01(s01Options.ascent?.initialProgress ?? 0);
+  let s01AscentSegmentReached = s01AscentActive && Boolean(s01Options.ascent?.initialSegmentReached);
   let s01PullbackPath: S01PullbackCameraPath | null = null;
   let s01PullbackPathAspect = Number.NaN;
   let animationStudyState: AnimationStudyState = {
@@ -214,8 +230,10 @@ export async function createCinematicScene(canvas: HTMLCanvasElement, words: rea
       if (ambientPreviousTimestamp !== null) {
         const frameDuration = Math.min(100, Math.max(0, timestamp - ambientPreviousTimestamp));
         ambientTime += frameDuration / 1000;
-        ambientFrameDurationTotal += frameDuration;
-        ambientFrameCount++;
+        if (s01DiagnosticsActive) {
+          ambientFrameDurationTotal += frameDuration;
+          ambientFrameCount++;
+        }
       }
       ambientPreviousTimestamp = timestamp;
     } else {
@@ -249,7 +267,7 @@ export async function createCinematicScene(canvas: HTMLCanvasElement, words: rea
         }
         return null;
       }
-      if (s01AscentActive) {
+      if (s01AscentActive && s01AscentSegmentReached) {
         const boundarySample = sampleS01AmbientAnimation(
           character,
           ambientTime,
@@ -312,7 +330,7 @@ export async function createCinematicScene(canvas: HTMLCanvasElement, words: rea
       character.root.position.copy(rawHipsOffset).multiplyScalar(-1);
       character.root.updateMatrixWorld(true);
     }
-    if (s01AscentActive) {
+    if (s01AscentActive && s01AscentSegmentReached) {
       ascentAuthoredDisplacement.copy(rawHipsOffset).sub(ascentBoundaryHipsOffset);
       ascentCompensation.copy(ascentAuthoredDisplacement).multiplyScalar(-1);
       ascentCinematicDisplacement.set(0, ascentSample.cinematicDisplacement, 0);
@@ -357,7 +375,7 @@ export async function createCinematicScene(canvas: HTMLCanvasElement, words: rea
       position.copy(preview.position).add(previewOffset);
       target.copy(preview.target).add(previewOffset);
       s01PullbackPath?.sample(s01PullbackProgress, position, target);
-      if (s01AscentActive) {
+      if (s01AscentActive && s01AscentSegmentReached) {
         position.y += ascentSample.cameraLift;
         target.y += ascentSample.cameraLift;
         ascentCameraDirection.copy(position).sub(target).normalize();
@@ -404,7 +422,7 @@ export async function createCinematicScene(canvas: HTMLCanvasElement, words: rea
         target.x -= closeUpPan;
       }
     }
-    if (s01AscentActive) {
+    if (s01AscentActive && s01AscentSegmentReached) {
       character.root.position.copy(ascentCompensation).add(ascentCinematicDisplacement);
     } else if (!s01AnimationStudyActive) {
       sampleRootPosition(progress, character.root.position);
@@ -427,7 +445,7 @@ export async function createCinematicScene(canvas: HTMLCanvasElement, words: rea
     camera.fov = previewCamera?.fov ?? ((from.fov + (to.fov - from.fov) * mix) + (camera.aspect < 0.78 ? 7 : 0));
     camera.updateProjectionMatrix();
     camera.updateMatrixWorld(true);
-    if (s01Preview) {
+    if (s01Preview && s01DiagnosticsActive) {
       canvas.dataset.s01Camera = position.toArray().map(value => value.toFixed(4)).join(",");
       canvas.dataset.s01Target = target.toArray().map(value => value.toFixed(4)).join(",");
       canvas.dataset.s01Fov = camera.fov.toFixed(2);
@@ -452,6 +470,7 @@ export async function createCinematicScene(canvas: HTMLCanvasElement, words: rea
       canvas.dataset.s01AwakeningProgress = s01AwakeningProgress.toFixed(4);
       canvas.dataset.s01PullbackProgress = s01PullbackProgress.toFixed(4);
       canvas.dataset.s01AscentProgress = s01AscentProgress.toFixed(4);
+      canvas.dataset.s01AscentSegmentReached = String(s01AscentSegmentReached);
       canvas.dataset.s01PullbackCalibrationPose = "idle@0.480s|assertive-head@3deg";
       if (s01PoseAudit) canvas.dataset.s01PoseAudit = `${s01PoseAudit.clip}@${s01PoseAudit.time.toFixed(3)}s`;
       if (s01AnimationStudyActive) {
@@ -497,7 +516,7 @@ export async function createCinematicScene(canvas: HTMLCanvasElement, words: rea
           if (bone) canvas.dataset[`animationStudy${boneName.replaceAll("_", "")}WorldQuaternion`] = bone.getWorldQuaternion(animationStudyBoneQuaternion).toArray().map(value => value.toFixed(6)).join(",");
         }
       }
-      if (s01AscentActive) {
+      if (s01AscentDebug) {
         const ascentAnimationSample = ascentAnimationSampleRef.current;
         ascentBounds.setFromObject(character.root, true);
         ascentBounds.getSize(pullbackBoundsSize);
@@ -538,6 +557,17 @@ export async function createCinematicScene(canvas: HTMLCanvasElement, words: rea
         canvas.dataset.s01AscentProjectedBounds = [pullbackProjectedMin.x, pullbackProjectedMin.y, pullbackProjectedMax.x, pullbackProjectedMax.y]
           .map(value => value.toFixed(4)).join(",");
         canvas.dataset.s01AscentCharacterScale = (character.root.children[0]?.scale.x ?? 1).toFixed(8);
+      }
+      if (s01PullbackDebug || s01AscentDebug) {
+        for (const boneName of ["Head_Jt", "Neck_Jt", "Spine_1_Jt", "Spine_2_Jt", "Right_Shoulder_Jt", "Left_Shoulder_Jt"] as const) {
+          const bone = character.root.getObjectByName(boneName);
+          if (!bone) continue;
+          const key = boneName.replaceAll("_", "");
+          canvas.dataset[`s01${key}WorldQuaternion`] = bone.getWorldQuaternion(diagnosticBoneQuaternion)
+            .toArray().map(value => value.toFixed(6)).join(",");
+          canvas.dataset[`s01${key}WorldPosition`] = bone.getWorldPosition(diagnosticBonePosition)
+            .toArray().map(value => value.toFixed(5)).join(",");
+        }
       }
       canvas.dataset.s01AwakeningBeat = s01AwakeningSample.beat;
       canvas.dataset.s01AwakeningPower = s01AwakeningSample.power.toFixed(4);
@@ -638,7 +668,11 @@ export async function createCinematicScene(canvas: HTMLCanvasElement, words: rea
     setS01TransitionProgress(value) { s01TransitionProgress = clamp01(value); schedule(); },
     setS01AwakeningProgress(value) { s01AwakeningProgress = clamp01(value); schedule(); },
     setS01PullbackProgress(value) { s01PullbackProgress = clamp01(value); schedule(); },
-    setS01AscentProgress(value) { s01AscentProgress = clamp01(value); schedule(); },
+    setS01AscentProgress(value, segmentReached = value > 0) {
+      s01AscentProgress = clamp01(value);
+      s01AscentSegmentReached = s01AscentActive && segmentReached;
+      schedule();
+    },
     setAnimationStudyState(value) {
       animationStudyState = {
         ...animationStudyState,

@@ -159,6 +159,7 @@ export function GlacialCinematicStage({ children, label, skipLabel, scrollLabel,
   const awakeningProgressRef = useRef(0);
   const pullbackProgressRef = useRef(0);
   const ascentProgressRef = useRef(0);
+  const ascentSegmentReachedRef = useRef(false);
   const transitionTravelRatioRef = useRef(1);
   const awakeningTravelRatioRef = useRef(0);
   const pullbackTravelRatioRef = useRef(0);
@@ -517,6 +518,7 @@ export function GlacialCinematicStage({ children, label, skipLabel, scrollLabel,
         };
 
         let lastAscentProgress = Number.NaN;
+        let lastAscentSegmentReached = false;
         const ascentBeatLabel = (beat: S01AscentBeat) => beat === "preparation"
           ? t("ascentBeatPreparation")
           : beat === "lift-off"
@@ -524,12 +526,14 @@ export function GlacialCinematicStage({ children, label, skipLabel, scrollLabel,
             : beat === "ascension"
               ? t("ascentBeatAscension")
               : t("ascentBeatHold");
-        const updateAscent = (value: number) => {
+        const updateAscent = (value: number, segmentReached = value > 0) => {
           const progress = clamp01(value);
-          if (Math.abs(progress - lastAscentProgress) < .00005) return;
+          if (Math.abs(progress - lastAscentProgress) < .00005 && segmentReached === lastAscentSegmentReached) return;
           lastAscentProgress = progress;
+          lastAscentSegmentReached = segmentReached;
           ascentProgressRef.current = progress;
-          controllerRef.current?.setS01AscentProgress(progress);
+          ascentSegmentReachedRef.current = segmentReached;
+          controllerRef.current?.setS01AscentProgress(progress, segmentReached);
           stage.dataset.s01AscentProgress = progress.toFixed(4);
           stage.dataset.s01AscentBeat = getS01AscentBeat(progress);
           if (ascentRangeRef.current) ascentRangeRef.current.value = progress.toFixed(4);
@@ -553,7 +557,8 @@ export function GlacialCinematicStage({ children, label, skipLabel, scrollLabel,
           updateTransition(distance / transitionTravel);
           updateAwakening(awakeningTravel > 0 ? (distance - transitionTravel) / awakeningTravel : 0);
           updatePullback(pullbackTravel > 0 ? (distance - transitionTravel - awakeningTravel) / pullbackTravel : 0);
-          updateAscent(ascentTravel > 0 ? (distance - transitionTravel - awakeningTravel - pullbackTravel) / ascentTravel : 0);
+          const ascentDistance = distance - transitionTravel - awakeningTravel - pullbackTravel;
+          updateAscent(ascentTravel > 0 ? ascentDistance / ascentTravel : 0, ascentDistance > .5);
           stage.dataset.s01PullbackGlobal = global.toFixed(4);
           if (pullbackGlobalRef.current) pullbackGlobalRef.current.textContent = global.toFixed(4);
         };
@@ -687,6 +692,10 @@ export function GlacialCinematicStage({ children, label, skipLabel, scrollLabel,
     const canvas = canvasRef.current;
     if (!stage || !canvas || process.env.NODE_ENV !== "development") return;
     const params = new URLSearchParams(window.location.search);
+    const diagnosticsRequested = [
+      "s01TransitionDebug", "s01AwakeningDebug", "s01PullbackDebug", "s01AscentDebug", "s01RuntimeAudit",
+      "s01AnimationStudy", "s01PoseAudit", "cinematicDebug",
+    ].some(key => params.has(key));
     const s01Value = params.get("cinematicS01");
     const requestedLook = params.get("s01Material");
     const requestedS01Stripe = s01Value !== null ? parseS01StripeVariant(params.get("s01Stripe")) : "off";
@@ -744,12 +753,13 @@ export function GlacialCinematicStage({ children, label, skipLabel, scrollLabel,
     let timerId: ReturnType<typeof setTimeout> | undefined;
     const hudAmbient = ambientEnabled ? createS01HudAmbientController(stage) : null;
     let lastAmbientUiSample = Number.NEGATIVE_INFINITY;
+    let lastDiagnosticUiSampleAt = Number.NEGATIVE_INFINITY;
     const loadStartedAt = performance.now();
     let longTaskObserver: PerformanceObserver | null = null;
     let longTaskCount = 0;
     let longTaskTotal = 0;
     let longTaskMax = 0;
-    if (transitionRequested && "PerformanceObserver" in window) {
+    if (transitionRequested && diagnosticsRequested && "PerformanceObserver" in window) {
       const supportsLongTasks = PerformanceObserver.supportedEntryTypes?.includes("longtask");
       if (supportsLongTasks) {
         longTaskObserver = new PerformanceObserver(list => {
@@ -770,6 +780,7 @@ export function GlacialCinematicStage({ children, label, skipLabel, scrollLabel,
         const { createCinematicScene } = await import("@/lib/glacier/cinematic-scene");
         if (disposed) return;
         const controller = await createCinematicScene(canvas, ghostWords, inspection, s01Look, {
+          diagnostics: diagnosticsRequested,
           atmosphere: s01Atmosphere,
           stripe: s01Stripe,
           backgroundOnly: s01BackgroundOnly,
@@ -791,6 +802,7 @@ export function GlacialCinematicStage({ children, label, skipLabel, scrollLabel,
           ascent: {
             enabled: ascentRequested,
             initialProgress: ascentProgressRef.current,
+            initialSegmentReached: ascentSegmentReachedRef.current,
             variant: ascentVariant,
             debug: ascentRequested && params.has("s01AscentDebug"),
             diagnosticView: ascentDiagnosticView,
@@ -816,7 +828,10 @@ export function GlacialCinematicStage({ children, label, skipLabel, scrollLabel,
                     polished: awakeningPolish !== "baseline",
                   }
                 : undefined);
-              if (animationStudyRequested || ascentRequested || elapsedSeconds - lastAmbientUiSample >= .1 || elapsedSeconds < lastAmbientUiSample) {
+              const diagnosticNow = performance.now();
+              const diagnosticUiDue = diagnosticsRequested
+                && (diagnosticNow - lastDiagnosticUiSampleAt >= 100 || elapsedSeconds < lastAmbientUiSample);
+              if (diagnosticUiDue) {
                 if (ambientRangeRef.current) ambientRangeRef.current.value = (elapsedSeconds % 30).toFixed(3);
                 if (ambientOutputRef.current) ambientOutputRef.current.value = `${elapsedSeconds.toFixed(2)}s`;
                 if (transitionAmbientRef.current) transitionAmbientRef.current.textContent = `${elapsedSeconds.toFixed(2)}s`;
@@ -857,6 +872,7 @@ export function GlacialCinematicStage({ children, label, skipLabel, scrollLabel,
                 stage.dataset.s01HudResponse = (hudSample?.response ?? 0).toFixed(4);
                 stage.dataset.s01CorePhase = (hudSample?.corePhaseDegrees ?? -90).toFixed(4);
                 lastAmbientUiSample = elapsedSeconds;
+                lastDiagnosticUiSampleAt = diagnosticNow;
               }
             },
           },
@@ -867,7 +883,7 @@ export function GlacialCinematicStage({ children, label, skipLabel, scrollLabel,
         controller.setS01TransitionProgress(transitionProgressRef.current);
         controller.setS01AwakeningProgress(awakeningProgressRef.current);
         controller.setS01PullbackProgress(pullbackProgressRef.current);
-        controller.setS01AscentProgress(ascentProgressRef.current);
+        controller.setS01AscentProgress(ascentProgressRef.current, ascentSegmentReachedRef.current);
         if (animationStudyRequested) setAnimationStudyState(animationStudyStateRef.current);
         controller.setVisible(visibleRef.current && !document.hidden);
         canvas.classList.add("is-ready");
@@ -1098,12 +1114,12 @@ export function GlacialCinematicStage({ children, label, skipLabel, scrollLabel,
       )}
       {process.env.NODE_ENV === "development" && (
         <div className="s01-transition-diagnostic" role="group" aria-label={t("transitionDiagnostic")}>
-          <label>{t("transitionProgress")}<input ref={transitionRangeRef} type="range" min="0" max="1" step=".001" defaultValue="0" onChange={event => seekTransition(Number(event.currentTarget.value))} /></label>
+          <label>{t("transitionProgress")}<input data-transition-control="progress" ref={transitionRangeRef} type="range" min="0" max="1" step=".001" defaultValue="0" onChange={event => seekTransition(Number(event.currentTarget.value))} /></label>
           <output ref={transitionOutputRef}>0.0000</output>
           <span>{t("transitionBeat")} <b ref={transitionBeatRef}>{t("transitionBeatOpening")}</b></span>
           <span>{t("transitionAmbient")} <b ref={transitionAmbientRef}>0.00s</b></span>
           <span>{t("transitionTravel")} <b ref={transitionTravelRef}>{Math.round(S01_TRANSITION_TRAVEL_DESKTOP * 100)}vh</b></span>
-          <label className="s01-awakening-diagnostic-row">{t("awakeningProgress")}<input ref={awakeningRangeRef} type="range" min="0" max="1" step=".001" defaultValue="0" onChange={event => seekAwakening(Number(event.currentTarget.value))} /></label>
+          <label className="s01-awakening-diagnostic-row">{t("awakeningProgress")}<input data-awakening-control="progress" ref={awakeningRangeRef} type="range" min="0" max="1" step=".001" defaultValue="0" onChange={event => seekAwakening(Number(event.currentTarget.value))} /></label>
           <output className="s01-awakening-diagnostic-row" ref={awakeningOutputRef}>0.0000</output>
           <span className="s01-awakening-diagnostic-row">{t("awakeningBeat")} <b ref={awakeningBeatRef}>{t("awakeningBeatDormant")}</b></span>
           <span className="s01-awakening-diagnostic-row">{t("awakeningPitch")} <b ref={awakeningPitchRef}>-9.00°</b></span>
