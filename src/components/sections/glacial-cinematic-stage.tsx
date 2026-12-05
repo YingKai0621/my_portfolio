@@ -36,8 +36,11 @@ import {
   type S01PullbackPacing,
 } from "@/lib/glacier/cinematic-s01-pullback";
 import {
+  getS01AscentBoundaryToleranceTravel,
   getS01AscentBeat,
   getS01AscentTravel,
+  hasReachedS01AscentSegment,
+  parseS01AirborneCompositionVariant,
   parseS01AscentDiagnosticView,
   parseS01AscentVariant,
   S01_ASCENT_TRAVEL_DESKTOP,
@@ -154,6 +157,7 @@ export function GlacialCinematicStage({ children, label, skipLabel, scrollLabel,
   const stageRef = useRef<HTMLElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const controllerRef = useRef<CinematicSceneController | null>(null);
+  const pullbackDomControllerRef = useRef<ReturnType<typeof createS01PullbackDomController> | null>(null);
   const progressRef = useRef(0);
   const transitionProgressRef = useRef(0);
   const awakeningProgressRef = useRef(0);
@@ -264,6 +268,7 @@ export function GlacialCinematicStage({ children, label, skipLabel, scrollLabel,
     const s01AnimationStudyRequested = s01Preview && params.has("s01AnimationStudy");
     const s01AscentRequested = s01Preview && s01Motion === "ascent";
     const s01AscentVariant = parseS01AscentVariant(params.get("s01AscentVariant"));
+    const s01AirborneComposition = parseS01AirborneCompositionVariant(params.get("s01AirborneComposition"));
     const s01PullbackRequested = s01Preview && (s01Motion === "pullback" || s01AscentRequested);
     const s01PullbackPacing = parseS01PullbackPacing(params.get("s01PullbackPacing"));
     const s01AwakeningRequested = s01Preview && (s01Motion === "awakening" || s01PullbackRequested);
@@ -296,6 +301,8 @@ export function GlacialCinematicStage({ children, label, skipLabel, scrollLabel,
     stage.classList.toggle("is-s01-awakening", s01AwakeningRequested);
     stage.classList.toggle("is-s01-pullback", s01PullbackRequested);
     stage.classList.toggle("is-s01-ascent", s01AscentRequested);
+    stage.classList.toggle("is-s01-airborne-editorial", s01AscentRequested && s01AirborneComposition === "editorial");
+    stage.classList.toggle("is-s01-airborne-integrated", s01AscentRequested && s01AirborneComposition === "integrated");
     stage.classList.toggle("is-s01-animation-study", s01AnimationStudyRequested);
     stage.classList.toggle("is-s01-animation-study-clean", s01AnimationStudyRequested && params.has("s01StudyClean"));
     stage.classList.toggle("is-s01-pullback-debug", s01PullbackRequested && params.has("s01PullbackDebug") && !s01ReducedMotion);
@@ -306,6 +313,7 @@ export function GlacialCinematicStage({ children, label, skipLabel, scrollLabel,
     stage.dataset.s01Pullback = String(s01PullbackRequested);
     stage.dataset.s01Ascent = String(s01AscentRequested);
     stage.dataset.s01AscentVariant = s01AscentVariant;
+    stage.dataset.s01AirborneComposition = s01AirborneComposition;
     stage.dataset.s01PullbackPacing = s01PullbackPacing;
     stage.dataset.s01AwakeningPolish = s01AwakeningPolish;
     stage.dataset.s01Motion = s01AscentRequested
@@ -396,13 +404,14 @@ export function GlacialCinematicStage({ children, label, skipLabel, scrollLabel,
       const cleanupPreview = () => {
         fallbackRef.current = null;
         media.revert();
-        stage.classList.remove("is-s01-preview", "is-s01-diagnostic", "has-s01-guides", "has-s01-atmosphere", "is-s01-background-only", "has-s01-identity", "is-s01-identity-precision", "is-s01-identity-signature", "has-s01-wordmark-diagnostic", "has-s01-hud", "is-s01-hud-precision", "is-s01-hud-rich", "is-s01-hud-standby", "is-s01-hud-initialization", "is-s01-hud-only", "has-s01-ambient", "is-s01-motion-reduced", "is-s01-transition", "is-s01-awakening", "is-s01-pullback", "is-s01-ascent", "is-s01-pullback-debug", "is-s01-ascent-debug", "is-s01-transition-debug", "is-s01-animation-study", "is-s01-animation-study-clean", "is-pinned");
+        stage.classList.remove("is-s01-preview", "is-s01-diagnostic", "has-s01-guides", "has-s01-atmosphere", "is-s01-background-only", "has-s01-identity", "is-s01-identity-precision", "is-s01-identity-signature", "has-s01-wordmark-diagnostic", "has-s01-hud", "is-s01-hud-precision", "is-s01-hud-rich", "is-s01-hud-standby", "is-s01-hud-initialization", "is-s01-hud-only", "has-s01-ambient", "is-s01-motion-reduced", "is-s01-transition", "is-s01-awakening", "is-s01-pullback", "is-s01-ascent", "is-s01-airborne-editorial", "is-s01-airborne-integrated", "is-s01-pullback-debug", "is-s01-ascent-debug", "is-s01-transition-debug", "is-s01-animation-study", "is-s01-animation-study-clean", "is-pinned");
         delete stage.dataset.s01Motion;
         delete stage.dataset.s01Transition;
         delete stage.dataset.s01Awakening;
         delete stage.dataset.s01Pullback;
         delete stage.dataset.s01Ascent;
         delete stage.dataset.s01AscentVariant;
+        delete stage.dataset.s01AirborneComposition;
         delete stage.dataset.s01PullbackPacing;
         delete stage.dataset.s01AwakeningPolish;
         delete stage.dataset.s01TransitionTravel;
@@ -423,6 +432,9 @@ export function GlacialCinematicStage({ children, label, skipLabel, scrollLabel,
         delete stage.dataset.s01AscentTravel;
         delete stage.dataset.s01AscentProgress;
         delete stage.dataset.s01AscentBeat;
+        delete stage.dataset.s01AscentBoundaryTolerancePx;
+        delete stage.dataset.s01AscentBoundaryToleranceTravel;
+        delete stage.dataset.s01SequenceScrollRangePx;
         document.documentElement.classList.remove("has-s01-background-only", "has-s01-transition-preview");
         panels.forEach((panel) => {
           panel.inert = false;
@@ -435,7 +447,10 @@ export function GlacialCinematicStage({ children, label, skipLabel, scrollLabel,
 
       if (s01TransitionRequested) {
         const transitionController = createS01TransitionController(stage);
-        const pullbackController = s01PullbackRequested ? createS01PullbackDomController(stage) : null;
+        const pullbackController = s01PullbackRequested
+          ? createS01PullbackDomController(stage, s01AirborneComposition)
+          : null;
+        pullbackDomControllerRef.current = pullbackController;
         let lastTransitionProgress = Number.NaN;
         const beatLabel = (beat: S01TransitionBeat) => beat === "opening"
           ? t("transitionBeatOpening")
@@ -534,6 +549,7 @@ export function GlacialCinematicStage({ children, label, skipLabel, scrollLabel,
           ascentProgressRef.current = progress;
           ascentSegmentReachedRef.current = segmentReached;
           controllerRef.current?.setS01AscentProgress(progress, segmentReached);
+          pullbackController?.setAscentProgress(progress, segmentReached);
           stage.dataset.s01AscentProgress = progress.toFixed(4);
           stage.dataset.s01AscentBeat = getS01AscentBeat(progress);
           if (ascentRangeRef.current) ascentRangeRef.current.value = progress.toFixed(4);
@@ -541,6 +557,7 @@ export function GlacialCinematicStage({ children, label, skipLabel, scrollLabel,
           if (ascentBeatRef.current) ascentBeatRef.current.textContent = ascentBeatLabel(getS01AscentBeat(progress));
         };
 
+        let sequenceScrollRangePx = 0;
         const updateSequence = (value: number) => {
           const global = clamp01(value);
           const transitionTravel = currentTravel();
@@ -558,7 +575,17 @@ export function GlacialCinematicStage({ children, label, skipLabel, scrollLabel,
           updateAwakening(awakeningTravel > 0 ? (distance - transitionTravel) / awakeningTravel : 0);
           updatePullback(pullbackTravel > 0 ? (distance - transitionTravel - awakeningTravel) / pullbackTravel : 0);
           const ascentDistance = distance - transitionTravel - awakeningTravel - pullbackTravel;
-          updateAscent(ascentTravel > 0 ? ascentDistance / ascentTravel : 0, ascentDistance > .5);
+          const effectiveScrollRangePx = sequenceScrollRangePx > 0
+            ? sequenceScrollRangePx
+            : Math.round(window.innerHeight * totalTravel);
+          const ascentBoundaryToleranceTravel = getS01AscentBoundaryToleranceTravel(totalTravel, effectiveScrollRangePx);
+          updateAscent(
+            ascentTravel > 0 ? ascentDistance / ascentTravel : 0,
+            hasReachedS01AscentSegment(ascentDistance, totalTravel, effectiveScrollRangePx),
+          );
+          stage.dataset.s01AscentBoundaryTolerancePx = ".5";
+          stage.dataset.s01AscentBoundaryToleranceTravel = ascentBoundaryToleranceTravel.toFixed(8);
+          stage.dataset.s01SequenceScrollRangePx = effectiveScrollRangePx.toFixed(2);
           stage.dataset.s01PullbackGlobal = global.toFixed(4);
           if (pullbackGlobalRef.current) pullbackGlobalRef.current.textContent = global.toFixed(4);
         };
@@ -582,6 +609,7 @@ export function GlacialCinematicStage({ children, label, skipLabel, scrollLabel,
           updatePullback(s01PullbackRequested ? 1 : 0);
           updateAscent(s01AscentRequested ? 1 : 0);
           return () => {
+            if (pullbackDomControllerRef.current === pullbackController) pullbackDomControllerRef.current = null;
             pullbackController?.dispose();
             transitionController.dispose();
             cleanupPreview();
@@ -604,6 +632,7 @@ export function GlacialCinematicStage({ children, label, skipLabel, scrollLabel,
           onLeaveBack: () => updateSequence(0),
           onLeave: () => updateSequence(1),
           onRefresh: self => {
+            sequenceScrollRangePx = Math.max(1, self.end - self.start);
             const refreshedTravel = currentTravel();
             const refreshedAwakeningTravel = currentAwakeningTravel();
             const refreshedPullbackTravel = currentPullbackTravel();
@@ -622,12 +651,14 @@ export function GlacialCinematicStage({ children, label, skipLabel, scrollLabel,
           },
         });
         triggerRef.current = trigger;
+        sequenceScrollRangePx = Math.max(1, trigger.end - trigger.start);
         stage.classList.add("is-pinned");
         requestAnimationFrame(() => ScrollTrigger.refresh());
         updateSequence(trigger.progress);
         return () => {
           triggerRef.current = null;
           trigger.kill();
+          if (pullbackDomControllerRef.current === pullbackController) pullbackDomControllerRef.current = null;
           pullbackController?.dispose();
           transitionController.dispose();
           cleanupPreview();
@@ -818,6 +849,7 @@ export function GlacialCinematicStage({ children, label, skipLabel, scrollLabel,
             initialTime: initialAmbientTime,
             intensity: ambientIntensity,
             onFrame: (elapsedSeconds, playing) => {
+              pullbackDomControllerRef.current?.setAmbientTime(elapsedSeconds);
               const awakening = sampleS01Awakening(awakeningProgressRef.current, awakeningPolish);
               const hudSample = hudAmbient?.setTime(elapsedSeconds, ambientIntensity, awakeningRequested
                 ? {
@@ -1100,6 +1132,15 @@ export function GlacialCinematicStage({ children, label, skipLabel, scrollLabel,
             <span className="s01-pullback-ticks" />
             <span className="s01-pullback-pixels s01-pullback-pixels-a"><i /><i /><i /><i /></span>
             <span className="s01-pullback-pixels s01-pullback-pixels-b"><i /><i /><i /></span>
+          </div>
+          <div className="s01-airborne-graphics" aria-hidden="true">
+            <span className="s01-airborne-horizon"><i /><i /><i /></span>
+            <span className="s01-airborne-rise-rail"><i /><i /><i /><i /><i /></span>
+            <span className="s01-airborne-register s01-airborne-register-left" />
+            <span className="s01-airborne-register s01-airborne-register-right" />
+            <span className="s01-airborne-constellation"><i /><i /><i /><i /></span>
+            <span className="s01-airborne-fragments s01-airborne-fragments-left"><i /><i /><i /><i /></span>
+            <span className="s01-airborne-fragments s01-airborne-fragments-right"><i /><i /><i /></span>
           </div>
         </>
       )}

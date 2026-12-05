@@ -1,6 +1,7 @@
 import { Box3, MathUtils, QuadraticBezierCurve3, Vector3 } from "three";
 
 import { clamp01, ramp } from "./cinematic-shot-plan";
+import type { S01AirborneCompositionVariant } from "./cinematic-s01-ascent";
 
 export const S01_PULLBACK_TRAVEL_DESKTOP = 2;
 export const S01_PULLBACK_TRAVEL_MOBILE = 1.3;
@@ -138,8 +139,19 @@ function setLayer(layer: Layer | null, opacity: number, x = 0, y = 0) {
   layer.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0)`;
 }
 
+function setGraphic(layer: HTMLElement | null, opacity: number, x = 0, y = 0, scaleX = 1) {
+  if (!layer) return;
+  const bounded = clamp01(opacity);
+  layer.style.opacity = bounded.toFixed(4);
+  layer.style.visibility = bounded > .002 ? "visible" : "hidden";
+  layer.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) scaleX(${scaleX.toFixed(4)})`;
+}
+
 /** One deterministic HUD-withdrawal and narrative-reveal sampler. */
-export function createS01PullbackDomController(stage: HTMLElement) {
+export function createS01PullbackDomController(
+  stage: HTMLElement,
+  airborneComposition: S01AirborneCompositionVariant = "baseline",
+) {
   const diagnostics = stage.querySelector<HTMLElement>(".s01-hud-diagnostic");
   const activity = stage.querySelector<HTMLElement>(".s01-hud-activity");
   const initialization = stage.querySelector<HTMLElement>(".s01-hud-init");
@@ -150,10 +162,43 @@ export function createS01PullbackDomController(stage: HTMLElement) {
   const registration = stage.querySelector<HTMLElement>(".s01-hud-registration");
   const fragments = stage.querySelector<HTMLElement>(".s01-hud-fragments");
   const story = stage.querySelector<HTMLElement>(".s01-pullback-story");
+  const storyTitle = story?.querySelector<HTMLElement>("p") ?? null;
   const graphics = stage.querySelector<HTMLElement>(".s01-pullback-graphics");
-  const touched = [diagnostics, activity, initialization, signal, system, unit, core, registration, fragments, story, graphics]
+  const airborne = stage.querySelector<HTMLElement>(".s01-airborne-graphics");
+  const horizon = stage.querySelector<HTMLElement>(".s01-airborne-horizon");
+  const riseRail = stage.querySelector<HTMLElement>(".s01-airborne-rise-rail");
+  const registerLeft = stage.querySelector<HTMLElement>(".s01-airborne-register-left");
+  const registerRight = stage.querySelector<HTMLElement>(".s01-airborne-register-right");
+  const constellation = stage.querySelector<HTMLElement>(".s01-airborne-constellation");
+  const fragmentsLeft = stage.querySelector<HTMLElement>(".s01-airborne-fragments-left");
+  const fragmentsRight = stage.querySelector<HTMLElement>(".s01-airborne-fragments-right");
+  const touched = [
+    diagnostics, activity, initialization, signal, system, unit, core, registration, fragments, story, storyTitle, graphics,
+    airborne, horizon, riseRail, registerLeft, registerRight, constellation, fragmentsLeft, fragmentsRight,
+  ]
     .filter((layer): layer is HTMLElement => Boolean(layer));
   const initialStyles = new Map(touched.map(layer => [layer, layer.getAttribute("style")]));
+  let ascentActive = false;
+
+  const resetAirborne = () => {
+    setGraphic(airborne, 0);
+    setGraphic(horizon, 0, -18, 0, .18);
+    setGraphic(riseRail, 0, 0, 20, 1);
+    setGraphic(registerLeft, 0, -12);
+    setGraphic(registerRight, 0, 12);
+    setGraphic(constellation, 0, 0, 12);
+    setGraphic(fragmentsLeft, 0, -10, 8);
+    setGraphic(fragmentsRight, 0, 10, -8);
+    if (story) {
+      story.style.zIndex = "6";
+      story.style.transform = "translate3d(0px, 0px, 0) scale(1)";
+    }
+    if (storyTitle) {
+      storyTitle.style.color = "";
+      storyTitle.style.webkitTextStroke = "";
+    }
+    if (graphics) graphics.style.transform = "translate3d(0px, 0px, 0)";
+  };
 
   return {
     setProgress(value: number) {
@@ -182,6 +227,74 @@ export function createS01PullbackDomController(stage: HTMLElement) {
         diagnostics, activity, initialization, signal, system, unit, core, registration, fragments,
       ].map(layer => layer?.style.opacity ?? "0").join(",");
       stage.dataset.s01PullbackTypeVisibility = storyReveal.toFixed(4);
+      if (r < 1) {
+        ascentActive = false;
+        resetAirborne();
+      }
+    },
+    setAscentProgress(value: number, segmentReached: boolean) {
+      const a = clamp01(value);
+      ascentActive = segmentReached && airborneComposition !== "baseline";
+      stage.dataset.s01AirborneComposition = airborneComposition;
+      stage.dataset.s01AirborneProgress = a.toFixed(4);
+      stage.dataset.s01AirborneActive = String(ascentActive);
+      if (!ascentActive) {
+        setLayer(story, 1);
+        setLayer(graphics, 1);
+        resetAirborne();
+        return;
+      }
+
+      const lift = ramp(a, .15, .4);
+      const ascend = ramp(a, .4, .85);
+      const resolve = ramp(a, .85, 1);
+      const isIntegrated = airborneComposition === "integrated";
+      const mobile = window.innerWidth < 768;
+      const integratedOffset = mobile ? 0 : window.innerWidth * (.12 * lift + .08 * ascend);
+      const storyX = isIntegrated ? integratedOffset : -lift * 12 - ascend * 8;
+      const storyY = isIntegrated ? -lift * (mobile ? 18 : 74) - ascend * (mobile ? 16 : 42) : -lift * 30 - ascend * 48;
+      const storyScale = isIntegrated ? 1 + lift * (mobile ? .015 : .08) + ascend * (mobile ? .015 : .08) : 1 - lift * .035;
+      if (story) {
+        story.style.opacity = "1";
+        story.style.visibility = "visible";
+        story.style.zIndex = isIntegrated && !mobile && a >= .4 ? "3" : "6";
+        story.style.transform = `translate3d(${storyX.toFixed(2)}px, ${storyY.toFixed(2)}px, 0) scale(${storyScale.toFixed(4)})`;
+      }
+      if (storyTitle) {
+        const outline = isIntegrated && !mobile ? ramp(a, .36, .58) : 0;
+        storyTitle.style.color = `rgb(242 245 239 / ${(1 - outline * .78).toFixed(4)})`;
+        storyTitle.style.webkitTextStroke = outline > .001
+          ? `${(outline * 1.15).toFixed(3)}px rgb(242 245 239 / ${(outline * .9).toFixed(4)})`
+          : "";
+      }
+      if (graphics) {
+        const oldGraphicOpacity = 1 - ascend * (isIntegrated ? .72 : .46);
+        graphics.style.opacity = oldGraphicOpacity.toFixed(4);
+        graphics.style.visibility = oldGraphicOpacity > .002 ? "visible" : "hidden";
+        graphics.style.transform = `translate3d(0, ${(-ascend * 9).toFixed(2)}px, 0)`;
+      }
+
+      const compositionReveal = ramp(a, .15, .28);
+      setGraphic(airborne, compositionReveal);
+      setGraphic(horizon, ramp(a, .17, .4), -18 * (1 - lift), 0, .18 + lift * .82);
+      setGraphic(riseRail, ramp(a, .22, .48), 0, 22 * (1 - lift), 1);
+      setGraphic(registerLeft, ramp(a, .28, .5), -14 * (1 - ascend), 0);
+      setGraphic(registerRight, ramp(a, .36, .62), 14 * (1 - ascend), 0);
+      setGraphic(constellation, ramp(a, .44, .72), 0, 14 * (1 - ascend));
+      setGraphic(fragmentsLeft, ramp(a, .5, .78), -10 * (1 - ascend), 8 * (1 - ascend));
+      setGraphic(fragmentsRight, ramp(a, .58, .84), 10 * (1 - ascend), -8 * (1 - ascend));
+      if (resolve > 0 && airborne) airborne.style.opacity = (compositionReveal * (1 - resolve * .08)).toFixed(4);
+      stage.dataset.s01AirborneGraphicVisibility = [
+        horizon, riseRail, registerLeft, registerRight, constellation, fragmentsLeft, fragmentsRight,
+      ].map(layer => layer?.style.opacity ?? "0").join(",");
+    },
+    setAmbientTime(elapsedSeconds: number) {
+      if (!ascentActive) return;
+      const driftX = Math.sin(elapsedSeconds * .31) * 3.2;
+      const driftY = Math.cos(elapsedSeconds * .23) * 2.4;
+      if (constellation) constellation.style.translate = `${driftX.toFixed(2)}px ${driftY.toFixed(2)}px`;
+      if (fragmentsLeft) fragmentsLeft.style.translate = `0 ${(-driftY * .6).toFixed(2)}px`;
+      if (fragmentsRight) fragmentsRight.style.translate = `0 ${(driftY * .75).toFixed(2)}px`;
     },
     dispose() {
       for (const [layer, style] of initialStyles) {
@@ -196,6 +309,10 @@ export function createS01PullbackDomController(stage: HTMLElement) {
       delete stage.dataset.s01PullbackBeat;
       delete stage.dataset.s01PullbackHudVisibility;
       delete stage.dataset.s01PullbackTypeVisibility;
+      delete stage.dataset.s01AirborneComposition;
+      delete stage.dataset.s01AirborneProgress;
+      delete stage.dataset.s01AirborneActive;
+      delete stage.dataset.s01AirborneGraphicVisibility;
     },
   };
 }

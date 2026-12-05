@@ -2,8 +2,10 @@ import { clamp01 } from "./cinematic-shot-plan";
 
 export const S01_ASCENT_TRAVEL_DESKTOP = 2.6;
 export const S01_ASCENT_TRAVEL_MOBILE = 1.65;
+export const S01_ASCENT_BOUNDARY_TOLERANCE_PX = .5;
 
 export type S01AscentVariant = "restrained" | "cinematic";
+export type S01AirborneCompositionVariant = "baseline" | "editorial" | "integrated";
 export type S01AscentBeat = "preparation" | "lift-off" | "ascension" | "airborne-hold";
 export type S01AscentDiagnosticView = "approved" | "front" | "side";
 
@@ -26,6 +28,34 @@ function smootherstep(value: number) {
 
 export function parseS01AscentVariant(value: string | null): S01AscentVariant {
   return value === "restrained" ? "restrained" : "cinematic";
+}
+
+export function parseS01AirborneCompositionVariant(value: string | null): S01AirborneCompositionVariant {
+  return value === "editorial" || value === "integrated" ? value : "baseline";
+}
+
+/**
+ * Convert the intended sub-pixel boundary guard into the same viewport-travel
+ * units used by the sequence mapper. `scrollRangePx` is the actual rounded
+ * ScrollTrigger range, not an assumed viewport height.
+ */
+export function getS01AscentBoundaryToleranceTravel(
+  totalTravel: number,
+  scrollRangePx: number,
+  tolerancePx = S01_ASCENT_BOUNDARY_TOLERANCE_PX,
+) {
+  const safeTravel = Math.max(Number.EPSILON, Math.abs(totalTravel));
+  const safeRange = Math.max(1, Math.abs(scrollRangePx));
+  return Math.max(0, tolerancePx) / (safeRange / safeTravel);
+}
+
+export function hasReachedS01AscentSegment(
+  ascentDistance: number,
+  totalTravel: number,
+  scrollRangePx: number,
+  tolerancePx = S01_ASCENT_BOUNDARY_TOLERANCE_PX,
+) {
+  return ascentDistance > getS01AscentBoundaryToleranceTravel(totalTravel, scrollRangePx, tolerancePx);
 }
 
 export function parseS01AscentDiagnosticView(value: string | null): S01AscentDiagnosticView {

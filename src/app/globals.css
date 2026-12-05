@@ -1451,7 +1451,8 @@ html[lang="vi"] .cinematic-behind-title { font-size: clamp(3.4rem, 5.55vw, 6.1re
   overflow: auto;
 }
 .s01-pullback-story,
-.s01-pullback-graphics { display: none; }
+.s01-pullback-graphics,
+.s01-airborne-graphics { display: none; }
 .cinematic-opening.is-s01-pullback .s01-pullback-story {
   position: absolute;
   z-index: 6;
@@ -1588,6 +1589,138 @@ html[lang="vi"] .cinematic-behind-title { font-size: clamp(3.4rem, 5.55vw, 6.1re
 .cinematic-opening.is-s01-pullback .s01-hud-group,
 .cinematic-opening.is-s01-pullback .s01-hud-registration,
 .cinematic-opening.is-s01-pullback .s01-hud-fragments { will-change: transform, opacity; }
+.cinematic-opening.is-s01-ascent:is(.is-s01-airborne-editorial, .is-s01-airborne-integrated) .s01-airborne-graphics {
+  position: absolute;
+  z-index: 5;
+  inset: 0;
+  display: block;
+  overflow: hidden;
+  color: #b6ff00;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+.s01-airborne-horizon,
+.s01-airborne-rise-rail,
+.s01-airborne-register,
+.s01-airborne-constellation,
+.s01-airborne-fragments {
+  position: absolute;
+  display: block;
+  will-change: transform, opacity;
+}
+.s01-airborne-horizon {
+  inset-block-start: 42%;
+  inset-inline: 2.8%;
+  block-size: 1px;
+  background: linear-gradient(90deg, transparent 0 2%, rgb(182 255 0 / .58) 2% 19%, transparent 19% 42%, rgb(242 245 239 / .36) 42% 70%, transparent 70% 79%, rgb(150 60 255 / .52) 79% 96%, transparent 96%);
+  transform-origin: left center;
+}
+.s01-airborne-horizon::before,
+.s01-airborne-horizon::after {
+  position: absolute;
+  inset-block-start: -3px;
+  inline-size: 2.9rem;
+  block-size: 7px;
+  border-inline: 1px solid currentColor;
+  content: "";
+  opacity: .72;
+}
+.s01-airborne-horizon::before { inset-inline-start: 18%; }
+.s01-airborne-horizon::after { inset-inline-end: 28%; color: #963cff; }
+.s01-airborne-horizon i {
+  position: absolute;
+  inset-block-start: -.18rem;
+  inline-size: .38rem;
+  aspect-ratio: 1;
+  background: currentColor;
+  transform: rotate(45deg);
+}
+.s01-airborne-horizon i:nth-child(1) { inset-inline-start: 2%; }
+.s01-airborne-horizon i:nth-child(2) { inset-inline-start: 42%; color: #f2f5ef; }
+.s01-airborne-horizon i:nth-child(3) { inset-inline-end: 4%; color: #963cff; }
+.s01-airborne-rise-rail {
+  inset-block: 13% 12%;
+  inset-inline-end: 16%;
+  inline-size: 1px;
+  background: linear-gradient(transparent, rgb(242 245 239 / .28) 18% 44%, transparent 44% 61%, rgb(182 255 0 / .52) 61% 87%, transparent);
+}
+.s01-airborne-rise-rail i {
+  position: absolute;
+  inset-inline-start: -.22rem;
+  inline-size: .48rem;
+  block-size: 1px;
+  background: currentColor;
+}
+.s01-airborne-rise-rail i:nth-child(1) { inset-block-start: 8%; }
+.s01-airborne-rise-rail i:nth-child(2) { inset-block-start: 31%; inline-size: 1.2rem; }
+.s01-airborne-rise-rail i:nth-child(3) { inset-block-start: 61%; color: #963cff; }
+.s01-airborne-rise-rail i:nth-child(4) { inset-block-start: 74%; inline-size: 1rem; }
+.s01-airborne-rise-rail i:nth-child(5) { inset-block-start: 94%; }
+.s01-airborne-register {
+  inline-size: clamp(2.6rem, 4vw, 5rem);
+  aspect-ratio: 1;
+  background: linear-gradient(currentColor, currentColor) 50% 0 / 1px 100% no-repeat, linear-gradient(90deg, currentColor, currentColor) 0 50% / 100% 1px no-repeat;
+  opacity: .55;
+}
+.s01-airborne-register::before {
+  position: absolute;
+  inset: 27%;
+  border: 1px solid currentColor;
+  content: "";
+  transform: rotate(45deg);
+}
+.s01-airborne-register::after {
+  position: absolute;
+  inset: 45%;
+  background: #f2f5ef;
+  content: "";
+}
+.s01-airborne-register-left { inset-block-start: 18%; inset-inline-start: 4%; color: rgb(242 245 239 / .58); }
+.s01-airborne-register-right { inset-inline-end: 4.5%; inset-block-end: 10%; color: rgb(182 255 0 / .74); }
+.s01-airborne-constellation {
+  inset-block-start: 14%;
+  inset-inline-end: 25%;
+  inline-size: clamp(5rem, 8vw, 9rem);
+  aspect-ratio: 1.5;
+}
+.s01-airborne-constellation::before,
+.s01-airborne-constellation::after {
+  position: absolute;
+  inset-inline-start: 48%;
+  inset-block-start: 44%;
+  inline-size: 52%;
+  block-size: 1px;
+  background: rgb(242 245 239 / .28);
+  content: "";
+  transform-origin: left center;
+  transform: rotate(-24deg);
+}
+.s01-airborne-constellation::after { inline-size: 33%; transform: rotate(38deg); }
+.s01-airborne-constellation i {
+  position: absolute;
+  inline-size: .38rem;
+  aspect-ratio: 1;
+  border: 1px solid currentColor;
+  transform: rotate(45deg);
+}
+.s01-airborne-constellation i:nth-child(1) { inset: 2% auto auto 4%; }
+.s01-airborne-constellation i:nth-child(2) { inset: 37% auto auto 44%; inline-size: .62rem; color: #f2f5ef; }
+.s01-airborne-constellation i:nth-child(3) { inset: auto 4% 6% auto; color: #963cff; }
+.s01-airborne-constellation i:nth-child(4) { inset: 5% 12% auto auto; inline-size: .22rem; background: currentColor; }
+.s01-airborne-fragments { display: flex; align-items: end; gap: .38rem; }
+.s01-airborne-fragments i { display: block; inline-size: .32rem; background: currentColor; }
+.s01-airborne-fragments i:nth-child(1) { block-size: .32rem; }
+.s01-airborne-fragments i:nth-child(2) { block-size: .78rem; opacity: .72; }
+.s01-airborne-fragments i:nth-child(3) { block-size: 1.22rem; opacity: .38; }
+.s01-airborne-fragments i:nth-child(4) { block-size: .52rem; color: #963cff; }
+.s01-airborne-fragments-left { inset-inline-start: 7%; inset-block-end: 18%; }
+.s01-airborne-fragments-right { inset-inline-end: 7%; inset-block-start: 31%; transform: rotate(90deg); }
+.cinematic-opening.is-s01-airborne-editorial .s01-pullback-story { transform-origin: left center; }
+.cinematic-opening.is-s01-airborne-integrated .s01-pullback-story {
+  max-inline-size: 48rem;
+  transform-origin: left center;
+}
+.cinematic-opening.is-s01-airborne-integrated .s01-pullback-story p { letter-spacing: -.075em; }
 .cinematic-opening.has-s01-ambient .s01-hud-activity-bars span,
 .cinematic-opening.has-s01-ambient .s01-hud-diagnostic-track b {
   transform-origin: center bottom;
@@ -1957,6 +2090,13 @@ html.has-s01-background-only .identity-bar { visibility: hidden; }
   .s01-pullback-ticks { inset-inline-start: 1rem; inset-block-end: 26%; inline-size: 31vw; }
   .s01-pullback-pixels-b { inset-inline-start: auto; inset-inline-end: 1rem; inset-block-end: 21%; }
   :lang(vi) .s01-pullback-story p { font-size: clamp(1.95rem, 9.2vw, 2.65rem); }
+  .s01-airborne-horizon { inset-block-start: 40%; inset-inline: 1rem; }
+  .s01-airborne-rise-rail { inset-inline-end: 1.2rem; inset-block: 12% 15%; }
+  .s01-airborne-register-left { inset-block-start: 19%; inset-inline-start: .8rem; inline-size: 2.2rem; }
+  .s01-airborne-register-right { inset-inline-end: .8rem; inset-block-end: 8%; inline-size: 2.4rem; }
+  .s01-airborne-constellation { inset-block-start: 13%; inset-inline-end: 3rem; inline-size: 4.6rem; }
+  .s01-airborne-fragments-left { inset-inline-start: 1rem; inset-block-end: 24%; }
+  .s01-airborne-fragments-right { display: none; }
   .cinematic-opening.is-s01-preview.has-s01-ambient .s01-motion-controls {
     inset-block-start: auto;
     inset-block-end: .8rem;

@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
 const chrome = "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe";
-const root = resolve("artifacts/h3-1-6-b-r1");
+const root = resolve(process.argv.includes("--h316c") ? "artifacts/h3-1-6-c/boundary-regression" : "artifacts/h3-1-6-b-r1");
 const port = 9362;
 const profile = await mkdtemp(join(tmpdir(), "h316br1-regression-"));
 const wait = ms => new Promise(resolvePromise => setTimeout(resolvePromise, ms));
@@ -110,6 +110,7 @@ try {
   const setSegment = (segment, value) => setControl(controls[segment][0], value, controls[segment][1]);
   const readPose = () => evaluate(`(() => {
     const canvas = document.querySelector('canvas');
+    const stage = document.querySelector('.cinematic-opening');
     const keys = [
       's01TransitionProgress','s01AwakeningProgress','s01PullbackProgress','s01AscentProgress','s01AscentSegmentReached',
       's01PoseOffset','s01IntendedHeadPitchDegrees','s01RootPosition','s01AscentCompensation','s01AscentClip','s01AscentClipTime',
@@ -118,7 +119,13 @@ try {
       's01Spine1JtWorldPosition','s01Spine2JtWorldPosition','s01RightShoulderJtWorldPosition','s01LeftShoulderJtWorldPosition',
       's01Camera','s01Target','s01Fov','s01Renderer','s01RendererHardware','s01AverageFrameMs'
     ];
-    return Object.fromEntries(keys.map(key => [key, canvas?.dataset[key]]));
+    return {
+      ...Object.fromEntries(keys.map(key => [key, canvas?.dataset[key]])),
+      s01AscentBoundaryTolerancePx: stage?.dataset.s01AscentBoundaryTolerancePx,
+      s01AscentBoundaryToleranceTravel: stage?.dataset.s01AscentBoundaryToleranceTravel,
+      s01SequenceScrollRangePx: stage?.dataset.s01SequenceScrollRangePx,
+      scrollY: String(window.scrollY),
+    };
   })()`);
   const capture = async path => {
     const absolute = resolve(root, path);
@@ -164,6 +171,40 @@ try {
   });
 
   await navigate("ascent", true);
+  const boundaryGeometry = await evaluate(`(() => {
+    const stage = document.querySelector('.cinematic-opening');
+    const start = Number(stage?.dataset.s01TransitionStart);
+    const end = Number(stage?.dataset.s01TransitionEnd);
+    const parseTravel = key => Number.parseFloat(stage?.dataset[key] ?? '0') / 100;
+    const transition = parseTravel('s01TransitionTravel');
+    const awakening = parseTravel('s01AwakeningTravel');
+    const pullback = parseTravel('s01PullbackTravel');
+    const ascent = parseTravel('s01AscentTravel');
+    const total = transition + awakening + pullback + ascent;
+    const range = end - start;
+    const boundary = start + range * ((transition + awakening + pullback) / total);
+    const tolerancePx = Number(stage?.dataset.s01AscentBoundaryTolerancePx);
+    const toleranceTravel = Number(stage?.dataset.s01AscentBoundaryToleranceTravel);
+    const theoretical = [-1, 0, .5, .5001, 1].map(offsetPx => {
+      const ascentDistance = offsetPx / (range / total);
+      return { offsetPx, ascentDistance, reached: ascentDistance > toleranceTravel };
+    });
+    return { start, end, range, boundary, total, transition, awakening, pullback, ascent, tolerancePx, toleranceTravel, theoretical };
+  })()`);
+  const nativeBoundarySamples = [];
+  for (const offsetPx of [-1, 0, 1]) {
+    await evaluate(`window.scrollTo({ top: ${boundaryGeometry.boundary + offsetPx}, behavior: 'instant' })`);
+    await wait(140);
+    nativeBoundarySamples.push({ requestedOffsetPx: offsetPx, ...(await readPose()) });
+  }
+  const earlyAscentSamples = [];
+  for (const progress of [.01, .05, .1, .15, .2]) {
+    await setSegment("ascent", progress);
+    earlyAscentSamples.push({ progress, ...(await readPose()) });
+  }
+  await setSegment("ascent", .2);
+  await setSegment("ascent", 0);
+  const reverseBoundaryOwnership = await readPose();
   await setSegment("pullback", 1);
   const boundaryBefore = await readPose();
   await setSegment("ascent", .35);
@@ -264,10 +305,33 @@ try {
     earlierSegmentsEquivalent: comparisons.every(item => item.maxQuaternionDegrees < .01 && item.maxPositionDelta < .0001),
     boundaryZeroCompensation: numberList(boundaryBefore.s01AscentCompensation).every(value => Math.abs(value) < .000001),
     candidateCStartsInAscent: ascentActive.s01AscentSegmentReached === "true" && ascentActive.s01AscentClip === "power_on",
+    boundaryToleranceIsHalfPixel: Math.abs(boundaryGeometry.tolerancePx - .5) < .000001,
+    theoreticalBoundaryOwnership: boundaryGeometry.theoretical.every(sample => sample.reached === (sample.offsetPx > .5)),
+    nativeBoundaryOwnershipMatchesActualPixel: nativeBoundarySamples.every(sample => {
+      const actualOffsetPx = Number(sample.scrollY) - boundaryGeometry.boundary;
+      return (sample.s01AscentSegmentReached === "true") === (actualOffsetPx > .5);
+    }),
+    candidateCOwnsEarlyAscent: earlyAscentSamples.every(sample => sample.s01AscentSegmentReached === "true" && sample.s01AscentClip === "power_on"),
+    reverseReturnsOwnershipToBoundary: reverseBoundaryOwnership.s01AscentSegmentReached === "false",
     reverseRestoresBoundary: Object.values(reverseBoundary).every(value => value.quaternionDegrees < .01 && value.positionDelta < .0001),
     noBrowserErrors: !filteredEvents.some(event => event.type === "exception" || event.type.includes("error")),
   };
-  await writeFile(resolve(root, "segment-regression.json"), JSON.stringify({ assertions, comparisons, posesByMode, boundary: { before: boundaryBefore, ascentActive, afterReverse: boundaryAfterReverse, reverseBoundary }, browserEvents: filteredEvents }, null, 2));
+  await writeFile(resolve(root, "segment-regression.json"), JSON.stringify({
+    assertions,
+    comparisons,
+    posesByMode,
+    boundary: {
+      geometry: boundaryGeometry,
+      nativeSamples: nativeBoundarySamples,
+      earlyAscentSamples,
+      reverseBoundaryOwnership,
+      before: boundaryBefore,
+      ascentActive,
+      afterReverse: boundaryAfterReverse,
+      reverseBoundary,
+    },
+    browserEvents: filteredEvents,
+  }, null, 2));
   await writeFile(resolve(root, "runtime-frame-pacing.json"), JSON.stringify(framePacing, null, 2));
   if (Object.values(assertions).some(value => !value)) process.exitCode = 1;
   socket.close();
