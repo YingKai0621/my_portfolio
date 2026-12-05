@@ -179,8 +179,11 @@ export function createS01PullbackDomController(
     .filter((layer): layer is HTMLElement => Boolean(layer));
   const initialStyles = new Map(touched.map(layer => [layer, layer.getAttribute("style")]));
   let ascentActive = false;
+  let pullbackProgress = 0;
+  let ascentProgress = 0;
+  let ascentSegmentReached = false;
 
-  const resetAirborne = () => {
+  const resetAirborneLayers = () => {
     setGraphic(airborne, 0);
     setGraphic(horizon, 0, -18, 0, .18);
     setGraphic(riseRail, 0, 0, 20, 1);
@@ -189,20 +192,83 @@ export function createS01PullbackDomController(
     setGraphic(constellation, 0, 0, 12);
     setGraphic(fragmentsLeft, 0, -10, 8);
     setGraphic(fragmentsRight, 0, 10, -8);
-    if (story) {
-      story.style.zIndex = "6";
-      story.style.transform = "translate3d(0px, 0px, 0) scale(1)";
-    }
+    if (story) story.style.zIndex = "6";
     if (storyTitle) {
       storyTitle.style.color = "";
       storyTitle.style.webkitTextStroke = "";
     }
-    if (graphics) graphics.style.transform = "translate3d(0px, 0px, 0)";
+  };
+
+  const renderComposition = () => {
+    const r = pullbackProgress;
+    const storyReveal = ramp(r, .68, .84);
+    const graphicReveal = ramp(r, .72, .87);
+    ascentActive = ascentSegmentReached && airborneComposition !== "baseline";
+
+    if (!ascentActive) {
+      setLayer(story, storyReveal, (1 - storyReveal) * -24, (1 - storyReveal) * 10);
+      setLayer(graphics, graphicReveal, (1 - graphicReveal) * 18, 0);
+      if (story) {
+        story.inert = storyReveal < .5;
+        story.setAttribute("aria-hidden", String(storyReveal < .02));
+        story.style.zIndex = "6";
+      }
+      if (storyTitle) {
+        storyTitle.style.color = "";
+        storyTitle.style.webkitTextStroke = "";
+      }
+      resetAirborneLayers();
+      return;
+    }
+
+    const a = ascentProgress;
+    const lift = ramp(a, .15, .4);
+    const ascend = ramp(a, .4, .85);
+    const resolve = ramp(a, .85, 1);
+    const isIntegrated = airborneComposition === "integrated";
+    const mobile = window.innerWidth < 768;
+    const integratedOffset = mobile ? 0 : window.innerWidth * (.12 * lift + .08 * ascend);
+    const storyX = isIntegrated ? integratedOffset : -lift * 12 - ascend * 8;
+    const storyY = isIntegrated ? -lift * (mobile ? 18 : 74) - ascend * (mobile ? 16 : 42) : -lift * 30 - ascend * 48;
+    const storyScale = isIntegrated ? 1 + lift * (mobile ? .015 : .08) + ascend * (mobile ? .015 : .08) : 1 - lift * .035;
+    if (story) {
+      story.inert = false;
+      story.setAttribute("aria-hidden", "false");
+      story.style.opacity = "1";
+      story.style.visibility = "visible";
+      story.style.zIndex = isIntegrated && !mobile && a >= .4 ? "3" : "6";
+      story.style.transform = `translate3d(${storyX.toFixed(2)}px, ${storyY.toFixed(2)}px, 0) scale(${storyScale.toFixed(4)})`;
+    }
+    if (storyTitle) {
+      const outline = isIntegrated && !mobile ? ramp(a, .36, .58) : 0;
+      storyTitle.style.color = `rgb(242 245 239 / ${(1 - outline * .78).toFixed(4)})`;
+      storyTitle.style.webkitTextStroke = outline > .001
+        ? `${(outline * 1.15).toFixed(3)}px rgb(242 245 239 / ${(outline * .9).toFixed(4)})`
+        : "";
+    }
+    if (graphics) {
+      const oldGraphicOpacity = 1 - ascend * (isIntegrated ? .72 : .46);
+      graphics.style.opacity = oldGraphicOpacity.toFixed(4);
+      graphics.style.visibility = oldGraphicOpacity > .002 ? "visible" : "hidden";
+      graphics.style.transform = `translate3d(0, ${(-ascend * 9).toFixed(2)}px, 0)`;
+    }
+
+    const compositionReveal = ramp(a, .15, .28);
+    setGraphic(airborne, compositionReveal);
+    setGraphic(horizon, ramp(a, .17, .4), -18 * (1 - lift), 0, .18 + lift * .82);
+    setGraphic(riseRail, ramp(a, .22, .48), 0, 22 * (1 - lift), 1);
+    setGraphic(registerLeft, ramp(a, .28, .5), -14 * (1 - ascend), 0);
+    setGraphic(registerRight, ramp(a, .36, .62), 14 * (1 - ascend), 0);
+    setGraphic(constellation, ramp(a, .44, .72), 0, 14 * (1 - ascend));
+    setGraphic(fragmentsLeft, ramp(a, .5, .78), -10 * (1 - ascend), 8 * (1 - ascend));
+    setGraphic(fragmentsRight, ramp(a, .58, .84), 10 * (1 - ascend), -8 * (1 - ascend));
+    if (resolve > 0 && airborne) airborne.style.opacity = (compositionReveal * (1 - resolve * .08)).toFixed(4);
   };
 
   return {
     setProgress(value: number) {
       const r = clamp01(value);
+      pullbackProgress = r;
       const withdraw = (start: number, end: number) => 1 - ramp(r, start, end);
       setLayer(diagnostics, withdraw(.18, .4), -ramp(r, .18, .4) * 12, 5);
       setLayer(activity, withdraw(.18, .4), ramp(r, .18, .4) * 12, 5);
@@ -214,76 +280,22 @@ export function createS01PullbackDomController(
       setLayer(registration, withdraw(.6, .85));
       setLayer(fragments, withdraw(.6, .85));
 
-      const storyReveal = ramp(r, .68, .84);
-      setLayer(story, storyReveal, (1 - storyReveal) * -24, (1 - storyReveal) * 10);
-      setLayer(graphics, ramp(r, .72, .87), (1 - ramp(r, .72, .87)) * 18, 0);
-      if (story) {
-        story.inert = storyReveal < .5;
-        story.setAttribute("aria-hidden", String(storyReveal < .02));
-      }
+      renderComposition();
       stage.dataset.s01PullbackProgress = r.toFixed(4);
       stage.dataset.s01PullbackBeat = getS01PullbackBeat(r);
       stage.dataset.s01PullbackHudVisibility = [
         diagnostics, activity, initialization, signal, system, unit, core, registration, fragments,
       ].map(layer => layer?.style.opacity ?? "0").join(",");
-      stage.dataset.s01PullbackTypeVisibility = storyReveal.toFixed(4);
-      if (r < 1) {
-        ascentActive = false;
-        resetAirborne();
-      }
+      stage.dataset.s01PullbackTypeVisibility = ramp(r, .68, .84).toFixed(4);
     },
     setAscentProgress(value: number, segmentReached: boolean) {
       const a = clamp01(value);
-      ascentActive = segmentReached && airborneComposition !== "baseline";
+      ascentProgress = a;
+      ascentSegmentReached = segmentReached;
       stage.dataset.s01AirborneComposition = airborneComposition;
       stage.dataset.s01AirborneProgress = a.toFixed(4);
+      renderComposition();
       stage.dataset.s01AirborneActive = String(ascentActive);
-      if (!ascentActive) {
-        setLayer(story, 1);
-        setLayer(graphics, 1);
-        resetAirborne();
-        return;
-      }
-
-      const lift = ramp(a, .15, .4);
-      const ascend = ramp(a, .4, .85);
-      const resolve = ramp(a, .85, 1);
-      const isIntegrated = airborneComposition === "integrated";
-      const mobile = window.innerWidth < 768;
-      const integratedOffset = mobile ? 0 : window.innerWidth * (.12 * lift + .08 * ascend);
-      const storyX = isIntegrated ? integratedOffset : -lift * 12 - ascend * 8;
-      const storyY = isIntegrated ? -lift * (mobile ? 18 : 74) - ascend * (mobile ? 16 : 42) : -lift * 30 - ascend * 48;
-      const storyScale = isIntegrated ? 1 + lift * (mobile ? .015 : .08) + ascend * (mobile ? .015 : .08) : 1 - lift * .035;
-      if (story) {
-        story.style.opacity = "1";
-        story.style.visibility = "visible";
-        story.style.zIndex = isIntegrated && !mobile && a >= .4 ? "3" : "6";
-        story.style.transform = `translate3d(${storyX.toFixed(2)}px, ${storyY.toFixed(2)}px, 0) scale(${storyScale.toFixed(4)})`;
-      }
-      if (storyTitle) {
-        const outline = isIntegrated && !mobile ? ramp(a, .36, .58) : 0;
-        storyTitle.style.color = `rgb(242 245 239 / ${(1 - outline * .78).toFixed(4)})`;
-        storyTitle.style.webkitTextStroke = outline > .001
-          ? `${(outline * 1.15).toFixed(3)}px rgb(242 245 239 / ${(outline * .9).toFixed(4)})`
-          : "";
-      }
-      if (graphics) {
-        const oldGraphicOpacity = 1 - ascend * (isIntegrated ? .72 : .46);
-        graphics.style.opacity = oldGraphicOpacity.toFixed(4);
-        graphics.style.visibility = oldGraphicOpacity > .002 ? "visible" : "hidden";
-        graphics.style.transform = `translate3d(0, ${(-ascend * 9).toFixed(2)}px, 0)`;
-      }
-
-      const compositionReveal = ramp(a, .15, .28);
-      setGraphic(airborne, compositionReveal);
-      setGraphic(horizon, ramp(a, .17, .4), -18 * (1 - lift), 0, .18 + lift * .82);
-      setGraphic(riseRail, ramp(a, .22, .48), 0, 22 * (1 - lift), 1);
-      setGraphic(registerLeft, ramp(a, .28, .5), -14 * (1 - ascend), 0);
-      setGraphic(registerRight, ramp(a, .36, .62), 14 * (1 - ascend), 0);
-      setGraphic(constellation, ramp(a, .44, .72), 0, 14 * (1 - ascend));
-      setGraphic(fragmentsLeft, ramp(a, .5, .78), -10 * (1 - ascend), 8 * (1 - ascend));
-      setGraphic(fragmentsRight, ramp(a, .58, .84), 10 * (1 - ascend), -8 * (1 - ascend));
-      if (resolve > 0 && airborne) airborne.style.opacity = (compositionReveal * (1 - resolve * .08)).toFixed(4);
       stage.dataset.s01AirborneGraphicVisibility = [
         horizon, riseRail, registerLeft, registerRight, constellation, fragmentsLeft, fragmentsRight,
       ].map(layer => layer?.style.opacity ?? "0").join(",");

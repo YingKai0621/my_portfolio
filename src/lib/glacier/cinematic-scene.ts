@@ -20,6 +20,7 @@ import { getS01PreviewCamera } from "./cinematic-s01-preview";
 import { createS01IndustrialStripes, type S01StripeVariant } from "./cinematic-s01-stripes";
 import { sampleS01Awakening, type S01AwakeningPolishVariant } from "./cinematic-s01-awakening";
 import { sampleS01Ascent, type S01AscentDiagnosticView, type S01AscentVariant } from "./cinematic-s01-ascent";
+import { createS01SpectralMaterialController, type S01SpectralMaterialVariant } from "./cinematic-s01-spectral-materials";
 import { createS01PullbackCameraPath, type S01PullbackCameraPath } from "./cinematic-s01-pullback";
 import { createCinematicType } from "./cinematic-type";
 import { sampleCinematicShot, sampleCinematicCameraArc, HARD_CUT_PROGRESS, clamp01, ramp } from "./cinematic-shot-plan";
@@ -81,6 +82,8 @@ export type S01SceneOptions = {
     variant?: S01AscentVariant;
     debug?: boolean;
     diagnosticView?: S01AscentDiagnosticView;
+    spectralMaterial?: S01SpectralMaterialVariant;
+    spectralDebug?: boolean;
   };
   poseAudit?: {
     clip: CharacterClip;
@@ -116,6 +119,8 @@ export async function createCinematicScene(canvas: HTMLCanvasElement, words: rea
   const s01AmbientActive = s01Preview && !s01AnimationStudyActive && Boolean(s01Options.ambient?.enabled);
   const s01AmbientIntensity = Math.max(0, Math.min(1, s01Options.ambient?.intensity ?? 1));
   const s01AscentVariant = s01Options.ascent?.variant ?? "cinematic";
+  const s01SpectralMaterialVariant = s01Options.ascent?.spectralMaterial ?? "baseline";
+  const s01SpectralDebug = s01AscentActive && Boolean(s01Options.ascent?.spectralDebug);
   const s01AscentDiagnosticView = s01Options.ascent?.debug
     ? s01Options.ascent?.diagnosticView ?? "approved"
     : "approved";
@@ -166,6 +171,9 @@ export async function createCinematicScene(canvas: HTMLCanvasElement, words: rea
     ? createS01IndustrialStripes(scene, s01Options.stripe)
     : null;
   const s01MaterialAmbient = s01AmbientActive ? createS01MaterialAmbient(character.materialSlots) : null;
+  const s01SpectralMaterials = s01AscentActive
+    ? createS01SpectralMaterialController(character.materialSlots, s01SpectralMaterialVariant)
+    : null;
   const typography = neutral ? null : createCinematicType(camera, words);
   const environment = neutral ? null : createCinematicEnvironment(scene);
   const composer = neutral ? null : new EffectComposer(renderer);
@@ -356,6 +364,12 @@ export async function createCinematicScene(canvas: HTMLCanvasElement, words: rea
       s01AwakeningActive ? s01AwakeningSample.visorBoost : 0,
       s01AwakeningActive ? s01AwakeningSample.reflectionBoost : 0,
     );
+    const spectralResponse = s01SpectralMaterials?.setState(
+      s01AscentProgress,
+      s01AscentSegmentReached,
+      ambientTime,
+      s01AmbientActive ? s01AmbientIntensity : 0,
+    );
     s01Atmosphere?.setTime(ambientTime, s01AmbientActive ? s01AmbientIntensity : 0);
     s01Stripes?.setTime(ambientTime, s01AmbientActive ? s01AmbientIntensity : 0);
     s01Stripes?.setTransitionProgress(s01TransitionActive ? s01TransitionProgress : 0);
@@ -471,6 +485,9 @@ export async function createCinematicScene(canvas: HTMLCanvasElement, words: rea
       canvas.dataset.s01PullbackProgress = s01PullbackProgress.toFixed(4);
       canvas.dataset.s01AscentProgress = s01AscentProgress.toFixed(4);
       canvas.dataset.s01AscentSegmentReached = String(s01AscentSegmentReached);
+      canvas.dataset.s01SpectralMaterial = s01SpectralMaterialVariant;
+      canvas.dataset.s01SpectralProgress = (spectralResponse?.progress ?? 0).toFixed(6);
+      canvas.dataset.s01SpectralAmbientPhase = (spectralResponse?.phase ?? 0).toFixed(6);
       canvas.dataset.s01PullbackCalibrationPose = "idle@0.480s|assertive-head@3deg";
       if (s01PoseAudit) canvas.dataset.s01PoseAudit = `${s01PoseAudit.clip}@${s01PoseAudit.time.toFixed(3)}s`;
       if (s01AnimationStudyActive) {
@@ -557,6 +574,10 @@ export async function createCinematicScene(canvas: HTMLCanvasElement, words: rea
         canvas.dataset.s01AscentProjectedBounds = [pullbackProjectedMin.x, pullbackProjectedMin.y, pullbackProjectedMax.x, pullbackProjectedMax.y]
           .map(value => value.toFixed(4)).join(",");
         canvas.dataset.s01AscentCharacterScale = (character.root.children[0]?.scale.x ?? 1).toFixed(8);
+      }
+      if (s01SpectralDebug && spectralResponse) {
+        canvas.dataset.s01SpectralResponses = spectralResponse.responses;
+        canvas.dataset.s01SpectralSurfaceProperties = spectralResponse.properties;
       }
       if (s01PullbackDebug || s01AscentDebug) {
         for (const boneName of ["Head_Jt", "Neck_Jt", "Spine_1_Jt", "Spine_2_Jt", "Right_Shoulder_Jt", "Left_Shoulder_Jt"] as const) {
@@ -661,6 +682,17 @@ export async function createCinematicScene(canvas: HTMLCanvasElement, words: rea
     typography?.resize(camera.aspect, camera.fov);
     schedule();
   };
+  if (s01SpectralMaterials?.requiresCompilation) {
+    const compileStartedAt = performance.now();
+    try {
+      await renderer.compileAsync(scene, camera);
+      canvas.dataset.s01SpectralCompileMode = "async";
+    } catch {
+      renderer.compile(scene, camera);
+      canvas.dataset.s01SpectralCompileMode = "sync-fallback";
+    }
+    canvas.dataset.s01SpectralCompileMs = (performance.now() - compileStartedAt).toFixed(2);
+  }
   resize();
 
   return {
@@ -702,6 +734,7 @@ export async function createCinematicScene(canvas: HTMLCanvasElement, words: rea
       disposed = true;
       if (frame) cancelAnimationFrame(frame);
       s01MaterialAmbient?.restore();
+      s01SpectralMaterials?.dispose();
       character.dispose();
       aura?.dispose();
       afterimages?.dispose();
@@ -730,6 +763,7 @@ export async function createCinematicScene(canvas: HTMLCanvasElement, words: rea
       delete canvas.dataset.s01PullbackProgress;
       for (const key of Object.keys(canvas.dataset)) {
         if (key.startsWith("s01Ascent")) delete canvas.dataset[key];
+        if (key.startsWith("s01Spectral")) delete canvas.dataset[key];
       }
       delete canvas.dataset.s01PullbackCalibrationPose;
       delete canvas.dataset.s01PoseAudit;
