@@ -11,6 +11,7 @@ export function createS01Atmosphere(scene: Scene, variant: Exclude<S01Atmosphere
     uPixelRatio: { value: 1 },
     uTime: { value: 0 },
     uMotion: { value: 0 },
+    uAuraStrength: { value: 0 },
     uProfile: {
       value: variant === "restrained" ? 0
         : variant === "rich" ? 1
@@ -39,6 +40,7 @@ export function createS01Atmosphere(scene: Scene, variant: Exclude<S01Atmosphere
       uniform float uPixelRatio;
       uniform float uTime;
       uniform float uMotion;
+      uniform float uAuraStrength;
       uniform float uProfile;
       uniform vec3 uBlack;
       uniform vec3 uOlive;
@@ -149,6 +151,15 @@ export function createS01Atmosphere(scene: Scene, variant: Exclude<S01Atmosphere
         float diffuseField = density * diffuseStrength * edgeFade;
         vec3 color = mix(uBlack, organic, diffuseField);
 
+        // H3.1.6-E — a bounded response to the spatial aura. At zero this is
+        // mathematically inert, preserving the selected H3.1.6-D baseline.
+        float auraDistance = length((uv - vec2(0.5, 0.52)) * vec2(0.72, 1.0));
+        float auraField = (1.0 - smoothstep(0.12, 0.58, auraDistance))
+          * (0.64 + 0.36 * fine)
+          * uAuraStrength;
+        vec3 auraColor = mix(uAcid, uViolet, smoothstep(0.38, 0.8, uv.x));
+        color += auraColor * auraField * 0.035;
+
         // Fine luminance-dependent halftone. The organic field selects the
         // clusters, so this never becomes a uniform decorative dot grid.
         vec2 cssPixel = gl_FragCoord.xy / max(uPixelRatio, 1.0);
@@ -198,6 +209,9 @@ export function createS01Atmosphere(scene: Scene, variant: Exclude<S01Atmosphere
     setTime(elapsedSeconds: number, intensity: number) {
       uniforms.uTime.value = elapsedSeconds;
       uniforms.uMotion.value = Math.max(0, Math.min(1, intensity));
+    },
+    setAuraStrength(strength: number) {
+      uniforms.uAuraStrength.value = Math.max(0, Math.min(1, strength));
     },
     dispose() {
       scene.remove(plane);

@@ -21,6 +21,9 @@ type SpectralSurface = {
 export type S01SpectralMaterialSample = {
   progress: number;
   phase: number;
+};
+
+export type S01SpectralMaterialDiagnostics = {
   responses: string;
   properties: string;
 };
@@ -192,8 +195,6 @@ export function createS01SpectralMaterialController(
         ? 0
         : sampleS01SpectralTransformation(ascentProgress, segmentReached);
       const phase = progress > 0 ? ambientTime * .035 * clamp01(ambientIntensity) : 0;
-      const responseValues: string[] = [];
-      const propertyValues: string[] = [];
       for (const surface of surfaces) {
         const amount = variant === "baseline"
           ? 0
@@ -204,17 +205,22 @@ export function createS01SpectralMaterialController(
         }
         const roughnessReduction = variant === "controlled" ? .16 : variant === "iridescent" ? .28 : 0;
         surface.material.roughness = surface.baseRoughness * (1 - amount * roughnessReduction * Math.min(1, surface.response));
+      }
+      return { progress, phase };
+    },
+    serializeDiagnostics(ascentProgress: number, segmentReached: boolean): S01SpectralMaterialDiagnostics {
+      const responseValues: string[] = [];
+      const propertyValues: string[] = [];
+      for (const surface of surfaces) {
+        const amount = variant === "baseline"
+          ? 0
+          : sampleS01SpectralSlotAmount(ascentProgress, segmentReached, surface.material.name);
         responseValues.push(`${surface.material.name}:${(amount * surface.response).toFixed(4)}`);
         propertyValues.push(
           `${surface.material.name}:${surface.material.metalness.toFixed(3)}/${surface.material.roughness.toFixed(3)}/${surface.material.envMapIntensity.toFixed(3)}/${surface.material.emissiveIntensity.toFixed(3)}`,
         );
       }
-      return {
-        progress,
-        phase,
-        responses: responseValues.join("|"),
-        properties: propertyValues.join("|"),
-      };
+      return { responses: responseValues.join("|"), properties: propertyValues.join("|") };
     },
     dispose() {
       for (const surface of surfaces) {

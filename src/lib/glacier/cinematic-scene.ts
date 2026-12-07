@@ -21,6 +21,7 @@ import { createS01IndustrialStripes, type S01StripeVariant } from "./cinematic-s
 import { sampleS01Awakening, type S01AwakeningPolishVariant } from "./cinematic-s01-awakening";
 import { sampleS01Ascent, type S01AscentDiagnosticView, type S01AscentVariant } from "./cinematic-s01-ascent";
 import { createS01SpectralMaterialController, type S01SpectralMaterialVariant } from "./cinematic-s01-spectral-materials";
+import { createS01Aura, type S01AuraVariant } from "./cinematic-s01-aura";
 import { createS01PullbackCameraPath, type S01PullbackCameraPath } from "./cinematic-s01-pullback";
 import { createCinematicType } from "./cinematic-type";
 import { sampleCinematicShot, sampleCinematicCameraArc, HARD_CUT_PROGRESS, clamp01, ramp } from "./cinematic-shot-plan";
@@ -84,6 +85,8 @@ export type S01SceneOptions = {
     diagnosticView?: S01AscentDiagnosticView;
     spectralMaterial?: S01SpectralMaterialVariant;
     spectralDebug?: boolean;
+    aura?: S01AuraVariant;
+    auraDebug?: boolean;
   };
   poseAudit?: {
     clip: CharacterClip;
@@ -121,6 +124,8 @@ export async function createCinematicScene(canvas: HTMLCanvasElement, words: rea
   const s01AscentVariant = s01Options.ascent?.variant ?? "cinematic";
   const s01SpectralMaterialVariant = s01Options.ascent?.spectralMaterial ?? "baseline";
   const s01SpectralDebug = s01AscentActive && Boolean(s01Options.ascent?.spectralDebug);
+  const s01AuraVariant = s01Options.ascent?.aura ?? "off";
+  const s01AuraDebug = s01AscentActive && Boolean(s01Options.ascent?.auraDebug);
   const s01AscentDiagnosticView = s01Options.ascent?.debug
     ? s01Options.ascent?.diagnosticView ?? "approved"
     : "approved";
@@ -160,6 +165,7 @@ export async function createCinematicScene(canvas: HTMLCanvasElement, words: rea
   sampleCinematicAnimation(character, 0, inspection === "source");
   const s01BaseHipsOffset = character.getHipsOffset();
   const constrained = window.matchMedia("(max-width: 767px), (prefers-reduced-motion: reduce)").matches || navigator.hardwareConcurrency < 6;
+  const mobile = window.matchMedia("(max-width: 767px)").matches;
   const aura = neutral ? null : createCinematicAura(scene);
   const afterimages = neutral || constrained ? null : createCinematicAfterimages(scene, character);
   const materials = neutral ? null : createCinematicMaterials(character.materialSlots);
@@ -174,6 +180,9 @@ export async function createCinematicScene(canvas: HTMLCanvasElement, words: rea
   const s01SpectralMaterials = s01AscentActive
     ? createS01SpectralMaterialController(character.materialSlots, s01SpectralMaterialVariant)
     : null;
+  const s01Aura = s01AscentActive && s01AuraVariant !== "off"
+    ? createS01Aura(scene, s01AuraVariant, mobile)
+    : null;
   const typography = neutral ? null : createCinematicType(camera, words);
   const environment = neutral ? null : createCinematicEnvironment(scene);
   const composer = neutral ? null : new EffectComposer(renderer);
@@ -185,6 +194,7 @@ export async function createCinematicScene(canvas: HTMLCanvasElement, words: rea
   const position = new Vector3();
   const target = new Vector3();
   const auraOrigin = new Vector3();
+  const s01AuraAnchor = new Vector3();
   const palm = new Vector3();
   const pullbackBoundsSize = new Vector3();
   const pullbackProjectedMin = new Vector3();
@@ -443,6 +453,24 @@ export async function createCinematicScene(canvas: HTMLCanvasElement, words: rea
       character.root.position.y += groundCorrection * ramp(progress, .68, CONTACT_PROGRESS);
     }
     character.root.updateMatrixWorld(true);
+    // The normalized character is five scene units tall. Anchor the field to
+    // the final compensated outer root plus the cached half-height instead of
+    // the authored hips offset, whose local translation changes across clips.
+    // This follows the rendered body without reapplying raw hips displacement.
+    s01AuraAnchor.set(
+      character.root.position.x,
+      character.root.position.y + character.height * 0.5,
+      character.root.position.z,
+    );
+    const s01AuraSample = s01Aura?.setState(
+      s01AscentProgress,
+      s01AscentSegmentReached,
+      ambientTime,
+      s01AmbientActive ? s01AmbientIntensity : 0,
+      s01AuraAnchor,
+      renderer.getPixelRatio(),
+    );
+    s01Atmosphere?.setAuraStrength(s01AuraSample?.atmosphereStrength ?? 0);
     auraOrigin.set(0, 2.9, 0).add(hipsOffset).add(character.root.position);
     if (palmJoint) palmJoint.getWorldPosition(palm); else palm.copy(auraOrigin);
     aura?.setProgress(progress, auraOrigin, palm, !constrained);
@@ -488,6 +516,12 @@ export async function createCinematicScene(canvas: HTMLCanvasElement, words: rea
       canvas.dataset.s01SpectralMaterial = s01SpectralMaterialVariant;
       canvas.dataset.s01SpectralProgress = (spectralResponse?.progress ?? 0).toFixed(6);
       canvas.dataset.s01SpectralAmbientPhase = (spectralResponse?.phase ?? 0).toFixed(6);
+      canvas.dataset.s01AuraVariant = s01AuraVariant;
+      canvas.dataset.s01AuraReveal = (s01AuraSample?.reveal ?? 0).toFixed(6);
+      canvas.dataset.s01AuraPhase = (s01AuraSample?.phase ?? 0).toFixed(6);
+      canvas.dataset.s01AuraCharacterAnchor = s01AuraAnchor.toArray().map(value => value.toFixed(6)).join(",");
+      canvas.dataset.s01AuraAnchor = s01Aura ? s01AuraAnchor.toArray().map(value => value.toFixed(6)).join(",") : "inactive";
+      canvas.dataset.s01AuraQuality = mobile ? "mobile" : constrained ? "constrained" : "desktop";
       canvas.dataset.s01PullbackCalibrationPose = "idle@0.480s|assertive-head@3deg";
       if (s01PoseAudit) canvas.dataset.s01PoseAudit = `${s01PoseAudit.clip}@${s01PoseAudit.time.toFixed(3)}s`;
       if (s01AnimationStudyActive) {
@@ -576,8 +610,16 @@ export async function createCinematicScene(canvas: HTMLCanvasElement, words: rea
         canvas.dataset.s01AscentCharacterScale = (character.root.children[0]?.scale.x ?? 1).toFixed(8);
       }
       if (s01SpectralDebug && spectralResponse) {
-        canvas.dataset.s01SpectralResponses = spectralResponse.responses;
-        canvas.dataset.s01SpectralSurfaceProperties = spectralResponse.properties;
+        const serialized = s01SpectralMaterials?.serializeDiagnostics(s01AscentProgress, s01AscentSegmentReached);
+        canvas.dataset.s01SpectralResponses = serialized?.responses ?? "";
+        canvas.dataset.s01SpectralSurfaceProperties = serialized?.properties ?? "";
+      }
+      if (s01AuraDebug && s01Aura) {
+        canvas.dataset.s01AuraRibbons = String(s01Aura.profile.ribbons);
+        canvas.dataset.s01AuraFilaments = String(s01Aura.profile.filaments);
+        canvas.dataset.s01AuraParticles = String(s01Aura.profile.particles);
+        canvas.dataset.s01AuraRibbonVertices = String(s01Aura.geometry.ribbonVertices);
+        canvas.dataset.s01AuraParticleVertices = String(s01Aura.geometry.particleVertices);
       }
       if (s01PullbackDebug || s01AscentDebug) {
         for (const boneName of ["Head_Jt", "Neck_Jt", "Spine_1_Jt", "Spine_2_Jt", "Right_Shoulder_Jt", "Left_Shoulder_Jt"] as const) {
@@ -659,6 +701,11 @@ export async function createCinematicScene(canvas: HTMLCanvasElement, words: rea
     if (bloom) bloom.strength = .20 + Math.max(0, impact) * .25;
     if (camera.aspect >= 0.78 && composer) composer.render();
     else renderer.render(scene, camera);
+    if (s01AuraDebug) {
+      canvas.dataset.s01AuraDrawCalls = String(renderer.info.render.calls);
+      canvas.dataset.s01AuraTriangles = String(renderer.info.render.triangles);
+      canvas.dataset.s01AuraPoints = String(renderer.info.render.points);
+    }
     s01Options.ambient?.onFrame?.(ambientTime, ambientPlaying);
     if (s01AmbientActive && ambientPlaying) schedule();
   };
@@ -682,16 +729,20 @@ export async function createCinematicScene(canvas: HTMLCanvasElement, words: rea
     typography?.resize(camera.aspect, camera.fov);
     schedule();
   };
-  if (s01SpectralMaterials?.requiresCompilation) {
+  if (s01SpectralMaterials?.requiresCompilation || s01Aura?.requiresCompilation) {
     const compileStartedAt = performance.now();
     try {
       await renderer.compileAsync(scene, camera);
-      canvas.dataset.s01SpectralCompileMode = "async";
+      if (s01SpectralMaterials?.requiresCompilation) canvas.dataset.s01SpectralCompileMode = "async";
+      if (s01Aura?.requiresCompilation) canvas.dataset.s01AuraCompileMode = "async";
     } catch {
       renderer.compile(scene, camera);
-      canvas.dataset.s01SpectralCompileMode = "sync-fallback";
+      if (s01SpectralMaterials?.requiresCompilation) canvas.dataset.s01SpectralCompileMode = "sync-fallback";
+      if (s01Aura?.requiresCompilation) canvas.dataset.s01AuraCompileMode = "sync-fallback";
     }
-    canvas.dataset.s01SpectralCompileMs = (performance.now() - compileStartedAt).toFixed(2);
+    const compileDuration = (performance.now() - compileStartedAt).toFixed(2);
+    if (s01SpectralMaterials?.requiresCompilation) canvas.dataset.s01SpectralCompileMs = compileDuration;
+    if (s01Aura?.requiresCompilation) canvas.dataset.s01AuraCompileMs = compileDuration;
   }
   resize();
 
@@ -735,6 +786,7 @@ export async function createCinematicScene(canvas: HTMLCanvasElement, words: rea
       if (frame) cancelAnimationFrame(frame);
       s01MaterialAmbient?.restore();
       s01SpectralMaterials?.dispose();
+      s01Aura?.dispose();
       character.dispose();
       aura?.dispose();
       afterimages?.dispose();
@@ -764,6 +816,7 @@ export async function createCinematicScene(canvas: HTMLCanvasElement, words: rea
       for (const key of Object.keys(canvas.dataset)) {
         if (key.startsWith("s01Ascent")) delete canvas.dataset[key];
         if (key.startsWith("s01Spectral")) delete canvas.dataset[key];
+        if (key.startsWith("s01Aura")) delete canvas.dataset[key];
       }
       delete canvas.dataset.s01PullbackCalibrationPose;
       delete canvas.dataset.s01PoseAudit;

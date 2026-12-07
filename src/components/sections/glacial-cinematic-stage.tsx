@@ -47,6 +47,7 @@ import {
   type S01AscentBeat,
 } from "@/lib/glacier/cinematic-s01-ascent";
 import { parseS01SpectralMaterialVariant } from "@/lib/glacier/cinematic-s01-spectral-materials";
+import { parseS01AuraVariant } from "@/lib/glacier/cinematic-s01-aura";
 import type { CharacterClip } from "@/lib/glacier/manifest";
 import {
   ANIMATION_STUDY_CANDIDATES,
@@ -225,6 +226,10 @@ export function GlacialCinematicStage({ children, label, skipLabel, scrollLabel,
   const spectralResponseRef = useRef<HTMLSpanElement>(null);
   const spectralPropertiesRef = useRef<HTMLSpanElement>(null);
   const spectralRuntimeRef = useRef<HTMLSpanElement>(null);
+  const auraVariantRef = useRef<HTMLSpanElement>(null);
+  const auraProgressRef = useRef<HTMLSpanElement>(null);
+  const auraGeometryRef = useRef<HTMLSpanElement>(null);
+  const auraRuntimeRef = useRef<HTMLSpanElement>(null);
   const animationStudyStateRef = useRef<AnimationStudyState>({
     mode: "candidate",
     clip: "power_on",
@@ -277,6 +282,8 @@ export function GlacialCinematicStage({ children, label, skipLabel, scrollLabel,
     const s01AirborneComposition = parseS01AirborneCompositionVariant(params.get("s01AirborneComposition"));
     const s01SpectralMaterial = parseS01SpectralMaterialVariant(params.get("s01SpectralMaterial"));
     const s01SpectralDebug = s01AscentRequested && params.has("s01SpectralDebug");
+    const s01Aura = parseS01AuraVariant(params.get("s01Aura"));
+    const s01AuraDebug = s01AscentRequested && params.has("s01AuraDebug");
     const s01PullbackRequested = s01Preview && (s01Motion === "pullback" || s01AscentRequested);
     const s01PullbackPacing = parseS01PullbackPacing(params.get("s01PullbackPacing"));
     const s01AwakeningRequested = s01Preview && (s01Motion === "awakening" || s01PullbackRequested);
@@ -284,7 +291,7 @@ export function GlacialCinematicStage({ children, label, skipLabel, scrollLabel,
       ? "assertive"
       : parseS01AwakeningPolishVariant(params.get("s01AwakeningPolish"));
     const s01TransitionRequested = s01Preview && (s01Motion === "transition" || s01AwakeningRequested);
-    const s01TransitionDebug = s01TransitionRequested && (params.has("s01TransitionDebug") || params.has("s01AwakeningDebug") || params.has("s01PullbackDebug") || params.has("s01AscentDebug") || s01SpectralDebug);
+    const s01TransitionDebug = s01TransitionRequested && (params.has("s01TransitionDebug") || params.has("s01AwakeningDebug") || params.has("s01PullbackDebug") || params.has("s01AscentDebug") || s01SpectralDebug || s01AuraDebug);
     const s01AmbientRequested = s01Preview && (s01Motion === "ambient" || s01TransitionRequested);
     const s01ReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const hudOnly = s01Hud !== null && params.has("s01HudOnly");
@@ -316,6 +323,7 @@ export function GlacialCinematicStage({ children, label, skipLabel, scrollLabel,
     stage.classList.toggle("is-s01-pullback-debug", s01PullbackRequested && params.has("s01PullbackDebug") && !s01ReducedMotion);
     stage.classList.toggle("is-s01-ascent-debug", s01AscentRequested && params.has("s01AscentDebug") && !s01ReducedMotion);
     stage.classList.toggle("is-s01-spectral-debug", s01SpectralDebug && !s01ReducedMotion);
+    stage.classList.toggle("is-s01-aura-debug", s01AuraDebug && !s01ReducedMotion);
     stage.classList.toggle("is-s01-transition-debug", s01TransitionDebug && !s01ReducedMotion);
     stage.dataset.s01Transition = String(s01TransitionRequested);
     stage.dataset.s01Awakening = String(s01AwakeningRequested);
@@ -324,6 +332,7 @@ export function GlacialCinematicStage({ children, label, skipLabel, scrollLabel,
     stage.dataset.s01AscentVariant = s01AscentVariant;
     stage.dataset.s01AirborneComposition = s01AirborneComposition;
     stage.dataset.s01SpectralMaterial = s01SpectralMaterial;
+    stage.dataset.s01Aura = s01Aura;
     stage.dataset.s01PullbackPacing = s01PullbackPacing;
     stage.dataset.s01AwakeningPolish = s01AwakeningPolish;
     stage.dataset.s01Motion = s01AscentRequested
@@ -414,7 +423,7 @@ export function GlacialCinematicStage({ children, label, skipLabel, scrollLabel,
       const cleanupPreview = () => {
         fallbackRef.current = null;
         media.revert();
-        stage.classList.remove("is-s01-preview", "is-s01-diagnostic", "has-s01-guides", "has-s01-atmosphere", "is-s01-background-only", "has-s01-identity", "is-s01-identity-precision", "is-s01-identity-signature", "has-s01-wordmark-diagnostic", "has-s01-hud", "is-s01-hud-precision", "is-s01-hud-rich", "is-s01-hud-standby", "is-s01-hud-initialization", "is-s01-hud-only", "has-s01-ambient", "is-s01-motion-reduced", "is-s01-transition", "is-s01-awakening", "is-s01-pullback", "is-s01-ascent", "is-s01-airborne-editorial", "is-s01-airborne-integrated", "is-s01-pullback-debug", "is-s01-ascent-debug", "is-s01-spectral-debug", "is-s01-transition-debug", "is-s01-animation-study", "is-s01-animation-study-clean", "is-pinned");
+        stage.classList.remove("is-s01-preview", "is-s01-diagnostic", "has-s01-guides", "has-s01-atmosphere", "is-s01-background-only", "has-s01-identity", "is-s01-identity-precision", "is-s01-identity-signature", "has-s01-wordmark-diagnostic", "has-s01-hud", "is-s01-hud-precision", "is-s01-hud-rich", "is-s01-hud-standby", "is-s01-hud-initialization", "is-s01-hud-only", "has-s01-ambient", "is-s01-motion-reduced", "is-s01-transition", "is-s01-awakening", "is-s01-pullback", "is-s01-ascent", "is-s01-airborne-editorial", "is-s01-airborne-integrated", "is-s01-pullback-debug", "is-s01-ascent-debug", "is-s01-spectral-debug", "is-s01-aura-debug", "is-s01-transition-debug", "is-s01-animation-study", "is-s01-animation-study-clean", "is-pinned");
         delete stage.dataset.s01Motion;
         delete stage.dataset.s01Transition;
         delete stage.dataset.s01Awakening;
@@ -423,6 +432,7 @@ export function GlacialCinematicStage({ children, label, skipLabel, scrollLabel,
         delete stage.dataset.s01AscentVariant;
         delete stage.dataset.s01AirborneComposition;
         delete stage.dataset.s01SpectralMaterial;
+        delete stage.dataset.s01Aura;
         delete stage.dataset.s01PullbackPacing;
         delete stage.dataset.s01AwakeningPolish;
         delete stage.dataset.s01TransitionTravel;
@@ -735,7 +745,7 @@ export function GlacialCinematicStage({ children, label, skipLabel, scrollLabel,
     if (!stage || !canvas || process.env.NODE_ENV !== "development") return;
     const params = new URLSearchParams(window.location.search);
     const diagnosticsRequested = [
-      "s01TransitionDebug", "s01AwakeningDebug", "s01PullbackDebug", "s01AscentDebug", "s01SpectralDebug", "s01RuntimeAudit",
+      "s01TransitionDebug", "s01AwakeningDebug", "s01PullbackDebug", "s01AscentDebug", "s01SpectralDebug", "s01AuraDebug", "s01RuntimeAudit",
       "s01AnimationStudy", "s01PoseAudit", "cinematicDebug",
     ].some(key => params.has(key));
     const s01Value = params.get("cinematicS01");
@@ -750,6 +760,8 @@ export function GlacialCinematicStage({ children, label, skipLabel, scrollLabel,
     const ascentDiagnosticView = parseS01AscentDiagnosticView(params.get("s01AscentView"));
     const spectralMaterial = parseS01SpectralMaterialVariant(params.get("s01SpectralMaterial"));
     const spectralDebug = ascentRequested && params.has("s01SpectralDebug");
+    const aura = parseS01AuraVariant(params.get("s01Aura"));
+    const auraDebug = ascentRequested && params.has("s01AuraDebug");
     const animationStudyState: AnimationStudyState = {
       mode: params.get("s01StudyMode") === "clip" ? "clip" : "candidate",
       clip: parseAnimationStudyClip(params.get("s01StudyClip")),
@@ -848,10 +860,12 @@ export function GlacialCinematicStage({ children, label, skipLabel, scrollLabel,
             initialProgress: ascentProgressRef.current,
             initialSegmentReached: ascentSegmentReachedRef.current,
             variant: ascentVariant,
-            debug: ascentRequested && (params.has("s01AscentDebug") || spectralDebug),
+            debug: ascentRequested && (params.has("s01AscentDebug") || spectralDebug || auraDebug),
             diagnosticView: ascentDiagnosticView,
             spectralMaterial,
             spectralDebug,
+            aura,
+            auraDebug,
           },
           poseAudit,
           animationStudy: {
@@ -912,6 +926,10 @@ export function GlacialCinematicStage({ children, label, skipLabel, scrollLabel,
                 if (spectralResponseRef.current) spectralResponseRef.current.textContent = canvas.dataset.s01SpectralResponses ?? "—";
                 if (spectralPropertiesRef.current) spectralPropertiesRef.current.textContent = canvas.dataset.s01SpectralSurfaceProperties ?? "—";
                 if (spectralRuntimeRef.current) spectralRuntimeRef.current.textContent = `${canvas.dataset.s01SpectralCompileMode ?? "baseline"} · ${canvas.dataset.s01SpectralCompileMs ?? "0.00"}ms · ${canvas.dataset.s01Renderer ?? "—"}`;
+                if (auraVariantRef.current) auraVariantRef.current.textContent = canvas.dataset.s01AuraVariant ?? "off";
+                if (auraProgressRef.current) auraProgressRef.current.textContent = `${canvas.dataset.s01AuraReveal ?? "0.000000"} · ${canvas.dataset.s01AuraPhase ?? "0.000000"}`;
+                if (auraGeometryRef.current) auraGeometryRef.current.textContent = `${canvas.dataset.s01AuraRibbons ?? "0"}/${canvas.dataset.s01AuraFilaments ?? "0"}/${canvas.dataset.s01AuraParticles ?? "0"} · ${canvas.dataset.s01AuraAnchor ?? "inactive"}`;
+                if (auraRuntimeRef.current) auraRuntimeRef.current.textContent = `${canvas.dataset.s01AuraCompileMode ?? "off"} · ${canvas.dataset.s01AuraCompileMs ?? "0.00"}ms · ${canvas.dataset.s01AuraDrawCalls ?? "—"} calls · ${canvas.dataset.s01AuraQuality ?? "—"}`;
                 if (animationStudyActiveRef.current) animationStudyActiveRef.current.textContent = `${canvas.dataset.animationStudyClip ?? "—"} @ ${canvas.dataset.animationStudyClipTime ?? "—"}s`;
                 if (animationStudyWeightsRef.current) animationStudyWeightsRef.current.textContent = canvas.dataset.animationStudyWeights ?? "—";
                 if (animationStudyRootRef.current) animationStudyRootRef.current.textContent = `${canvas.dataset.animationStudyOuterRootPosition ?? "—"} · ${canvas.dataset.animationStudyOuterRootQuaternion ?? "—"}`;
@@ -1221,6 +1239,10 @@ export function GlacialCinematicStage({ children, label, skipLabel, scrollLabel,
           <span className="s01-ascent-diagnostic-row">{t("spectralResponses")} <b ref={spectralResponseRef}>—</b></span>
           <span className="s01-ascent-diagnostic-row">{t("spectralProperties")} <b ref={spectralPropertiesRef}>—</b></span>
           <span className="s01-ascent-diagnostic-row">{t("spectralRuntime")} <b ref={spectralRuntimeRef}>—</b></span>
+          <span className="s01-ascent-diagnostic-row">{t("auraVariant")} <b ref={auraVariantRef}>off</b></span>
+          <span className="s01-ascent-diagnostic-row">{t("auraProgress")} <b ref={auraProgressRef}>0.000000 · 0.000000</b></span>
+          <span className="s01-ascent-diagnostic-row">{t("auraGeometry")} <b ref={auraGeometryRef}>—</b></span>
+          <span className="s01-ascent-diagnostic-row">{t("auraRuntime")} <b ref={auraRuntimeRef}>—</b></span>
         </div>
       )}
       {process.env.NODE_ENV === "development" && (
