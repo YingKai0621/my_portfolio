@@ -367,32 +367,102 @@
     "closingSecond": "STILL BUILDING."
   },
   "Playground": {
-    "label": "Original experiments / P7",
-    "headingFirst": "THE",
-    "headingSecond": "PLAYGROUND.",
-    "introduction": "A small exhibition of ideas made to be touched, tested and enjoyed — where code becomes a material for curiosity.",
-    "pause": "Pause experiments",
-    "resume": "Resume experiments",
-    "experiments": "EXPERIMENTS",
-    "interact": "Interact",
-    "disclosure": "These are original exploratory studies created for this portfolio, not client work or published personal projects.",
-    "matrix": {
-      "title": "Matrix Field",
-      "description": "A responsive geometric field that bends around input and remembers movement as a fading trail.",
-      "instruction": "Move, tap or activate to disturb the field."
+    "label": "Interactive engineering lab / P7",
+    "heading": "THE PLAYGROUND.",
+    "introduction": "Don't just read about what I build. Explore how it works.",
+    "lab": {
+      "productName": "LKD Engineering Lab",
+      "version": "v1.0",
+      "identity": "Backend systems workspace",
+      "simulation": "Illustrative simulation",
+      "status": "Simulation status",
+      "previewLabel": "Design preview",
+      "states": {
+        "ready": "Ready",
+        "processing": "Processing",
+        "completed": "Completed"
+      }
     },
-    "geometry": {
-      "title": "Generative Geometry",
-      "description": "A deterministic composition of nested systems, continually rebalanced by position and rhythm.",
-      "instruction": "Move or activate to recalibrate the structure."
+    "terminal": {
+      "title": "Terminal",
+      "welcome": "Welcome to the LKD Engineering Lab.",
+      "introduction": "Explore an illustrative Java backend request flow through commands and direct scenarios.",
+      "outputLabel": "Sample terminal output",
+      "commandLabel": "Command input",
+      "commandHint": "Select a suggestion to prepare a command. Request execution is represented by the visual preview controls.",
+      "suggestions": "Suggested commands",
+      "output": {
+        "readyOne": "Architecture map loaded. Five scenarios are ready.",
+        "readyTwo": "Select a scenario, then inspect the request path.",
+        "processingOne": "POST /api/lab/request — illustrative request received.",
+        "processingTwo": "Security and dispatch path highlighted for review.",
+        "completedOne": "Illustrative request completed. Response fixture generated.",
+        "completedTwo": "Inspect the selected node or reset the workspace."
+      }
     },
-    "kinetic": {
-      "title": "Kinetic Typography",
-      "description": "Editorial type becomes an elastic surface, responding through scale, spacing and direction.",
-      "instruction": "Move or activate to change the typographic rhythm.",
-      "wordOne": "THINK",
-      "wordTwo": "MAKE",
-      "wordThree": "PLAY"
+    "visualizer": {
+      "title": "Request architecture",
+      "illustrative": "Conceptual learning model — not an exact production diagram.",
+      "diagramLabel": "Illustrative Spring backend request architecture",
+      "selectedNode": "Selected component",
+      "responsibilities": {
+        "request": "Request flow",
+        "session": "Security & session",
+        "persistence": "Data persistence",
+        "response": "HTTP response"
+      }
+    },
+    "nodes": {
+      "client": {
+        "label": "HTTP Client",
+        "detail": "Creates the illustrative request and receives the final HTTP response."
+      },
+      "security": {
+        "label": "Spring Security Filter Chain",
+        "detail": "Represents authentication, authorization and session checks before dispatch."
+      },
+      "dispatcher": {
+        "label": "DispatcherServlet / REST Controller",
+        "detail": "Routes the accepted request to the matching controller boundary."
+      },
+      "service": {
+        "label": "Service Layer",
+        "detail": "Represents application rules and orchestration for the selected scenario."
+      },
+      "repository": {
+        "label": "Repository / Data Access",
+        "detail": "Separates application logic from illustrative persistence operations."
+      },
+      "postgres": {
+        "label": "PostgreSQL",
+        "detail": "Represents durable relational data in this conceptual request flow."
+      },
+      "redis": {
+        "label": "Redis",
+        "detail": "Represents session or cache access when the selected scenario requires it."
+      },
+      "response": {
+        "label": "HTTP Response",
+        "detail": "Returns an illustrative status and JSON payload to the client."
+      }
+    },
+    "scenarios": {
+      "label": "Request scenario",
+      "success": "Successful request",
+      "unauthorized": "Unauthorized",
+      "forbidden": "Forbidden",
+      "cache": "Cache hit",
+      "error": "Server error"
+    },
+    "actions": {
+      "run": "Run request",
+      "reset": "Reset"
+    },
+    "statusBar": {
+      "scenario": "Scenario",
+      "httpStatus": "HTTP status",
+      "environment": "Environment",
+      "environmentValue": "Simulation"
     }
   },
   "ProjectGlacier": {

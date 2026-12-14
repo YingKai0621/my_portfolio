@@ -367,32 +367,102 @@
     "closingSecond": "TIẾP TỤC KIẾN TẠO."
   },
   "Playground": {
-    "label": "Thử nghiệm nguyên bản / P7",
-    "headingFirst": "PHÒNG",
-    "headingSecond": "THỬ NGHIỆM.",
-    "introduction": "Một triển lãm nhỏ của những ý tưởng để chạm, thử và tận hưởng — nơi mã lệnh trở thành chất liệu cho sự tò mò.",
-    "pause": "Tạm dừng",
-    "resume": "Tiếp tục",
-    "experiments": "THỬ NGHIỆM",
-    "interact": "Tương tác",
-    "disclosure": "Đây là các thử nghiệm khám phá nguyên bản được tạo cho portfolio này, không phải sản phẩm khách hàng hay dự án cá nhân đã công bố.",
-    "matrix": {
-      "title": "Trường ma trận",
-      "description": "Một trường hình học phản hồi theo thao tác, uốn quanh điểm chạm và lưu chuyển động thành vệt mờ dần.",
-      "instruction": "Di chuyển, chạm hoặc kích hoạt để làm xao động trường."
+    "label": "Phòng lab kỹ thuật tương tác / P7",
+    "heading": "THE PLAYGROUND.",
+    "introduction": "Đừng chỉ đọc về những gì mình xây dựng. Hãy khám phá cách chúng vận hành.",
+    "lab": {
+      "productName": "LKD Engineering Lab",
+      "version": "v1.0",
+      "identity": "Không gian hệ thống backend",
+      "simulation": "Mô phỏng minh họa",
+      "status": "Trạng thái mô phỏng",
+      "previewLabel": "Duyệt thiết kế",
+      "states": {
+        "ready": "Sẵn sàng",
+        "processing": "Đang xử lý",
+        "completed": "Hoàn tất"
+      }
     },
-    "geometry": {
-      "title": "Hình học sinh tạo",
-      "description": "Một cấu trúc xác định từ các hệ lồng ghép, liên tục tái cân bằng theo vị trí và nhịp điệu.",
-      "instruction": "Di chuyển hoặc kích hoạt để hiệu chỉnh cấu trúc."
+    "terminal": {
+      "title": "Dòng lệnh",
+      "welcome": "Chào mừng đến với LKD Engineering Lab.",
+      "introduction": "Khám phá luồng request Java backend minh họa qua câu lệnh và các kịch bản trực tiếp.",
+      "outputLabel": "Kết quả dòng lệnh mẫu",
+      "commandLabel": "Nhập câu lệnh",
+      "commandHint": "Chọn gợi ý để chuẩn bị câu lệnh. Việc chạy request được thể hiện qua các trạng thái duyệt trực quan.",
+      "suggestions": "Câu lệnh gợi ý",
+      "output": {
+        "readyOne": "Đã tải sơ đồ kiến trúc. Năm kịch bản đang sẵn sàng.",
+        "readyTwo": "Chọn một kịch bản, sau đó xem luồng request.",
+        "processingOne": "POST /api/lab/request — đã nhận request minh họa.",
+        "processingTwo": "Luồng bảo mật và điều phối đang được nhấn mạnh để duyệt.",
+        "completedOne": "Request minh họa đã hoàn tất. Fixture phản hồi đã được tạo.",
+        "completedTwo": "Xem thành phần đang chọn hoặc đặt lại không gian làm việc."
+      }
     },
-    "kinetic": {
-      "title": "Chữ động",
-      "description": "Chữ biên tập trở thành một bề mặt đàn hồi, phản hồi qua tỷ lệ, khoảng cách và hướng chuyển động.",
-      "instruction": "Di chuyển hoặc kích hoạt để thay đổi nhịp điệu chữ.",
-      "wordOne": "NGHĨ",
-      "wordTwo": "TẠO",
-      "wordThree": "CHƠI"
+    "visualizer": {
+      "title": "Kiến trúc request",
+      "illustrative": "Mô hình học tập khái niệm — không phải sơ đồ production chính xác.",
+      "diagramLabel": "Kiến trúc request Spring backend mang tính minh họa",
+      "selectedNode": "Thành phần đang chọn",
+      "responsibilities": {
+        "request": "Luồng request",
+        "session": "Bảo mật & phiên",
+        "persistence": "Lưu trữ dữ liệu",
+        "response": "Phản hồi HTTP"
+      }
+    },
+    "nodes": {
+      "client": {
+        "label": "HTTP Client",
+        "detail": "Tạo request minh họa và nhận phản hồi HTTP cuối cùng."
+      },
+      "security": {
+        "label": "Spring Security Filter Chain",
+        "detail": "Đại diện cho kiểm tra xác thực, phân quyền và phiên trước khi điều phối."
+      },
+      "dispatcher": {
+        "label": "DispatcherServlet / REST Controller",
+        "detail": "Định tuyến request hợp lệ đến ranh giới controller tương ứng."
+      },
+      "service": {
+        "label": "Service Layer",
+        "detail": "Đại diện cho quy tắc ứng dụng và điều phối trong kịch bản được chọn."
+      },
+      "repository": {
+        "label": "Repository / Data Access",
+        "detail": "Tách logic ứng dụng khỏi các thao tác lưu trữ mang tính minh họa."
+      },
+      "postgres": {
+        "label": "PostgreSQL",
+        "detail": "Đại diện cho dữ liệu quan hệ bền vững trong luồng request khái niệm này."
+      },
+      "redis": {
+        "label": "Redis",
+        "detail": "Đại diện cho truy cập phiên hoặc bộ nhớ đệm khi kịch bản yêu cầu."
+      },
+      "response": {
+        "label": "HTTP Response",
+        "detail": "Trả trạng thái và payload JSON minh họa về cho client."
+      }
+    },
+    "scenarios": {
+      "label": "Kịch bản request",
+      "success": "Request thành công",
+      "unauthorized": "Chưa xác thực",
+      "forbidden": "Bị từ chối",
+      "cache": "Trúng bộ nhớ đệm",
+      "error": "Lỗi máy chủ"
+    },
+    "actions": {
+      "run": "Chạy request",
+      "reset": "Đặt lại"
+    },
+    "statusBar": {
+      "scenario": "Kịch bản",
+      "httpStatus": "Trạng thái HTTP",
+      "environment": "Môi trường",
+      "environmentValue": "Mô phỏng"
     }
   },
   "ProjectGlacier": {
