@@ -1,7 +1,7 @@
 import { Box3, MathUtils, QuadraticBezierCurve3, Vector3 } from "three";
 
 import { clamp01, ramp } from "./cinematic-shot-plan";
-import type { S01AirborneCompositionVariant } from "./cinematic-s01-ascent";
+import type { S01AirborneCompositionVariant, S01AirborneFramingVariant } from "./cinematic-s01-ascent";
 
 export const S01_PULLBACK_TRAVEL_DESKTOP = 2;
 export const S01_PULLBACK_TRAVEL_MOBILE = 1.3;
@@ -151,6 +151,7 @@ function setGraphic(layer: HTMLElement | null, opacity: number, x = 0, y = 0, sc
 export function createS01PullbackDomController(
   stage: HTMLElement,
   airborneComposition: S01AirborneCompositionVariant = "baseline",
+  airborneFraming: S01AirborneFramingVariant = "baseline",
 ) {
   const diagnostics = stage.querySelector<HTMLElement>(".s01-hud-diagnostic");
   const activity = stage.querySelector<HTMLElement>(".s01-hud-activity");
@@ -227,10 +228,14 @@ export function createS01PullbackDomController(
     const resolve = ramp(a, .85, 1);
     const isIntegrated = airborneComposition === "integrated";
     const mobile = window.innerWidth < 768;
-    const integratedOffset = mobile ? 0 : window.innerWidth * (.12 * lift + .08 * ascend);
+    const framingOffset = airborneFraming === "immersive" ? .045 : airborneFraming === "monumental" ? .075 : 0;
+    const framingScale = airborneFraming === "immersive" ? .035 : airborneFraming === "monumental" ? .06 : 0;
+    const integratedOffset = mobile ? 0 : window.innerWidth * ((.12 - framingOffset * .55) * lift + (.08 - framingOffset * .45) * ascend);
     const storyX = isIntegrated ? integratedOffset : -lift * 12 - ascend * 8;
     const storyY = isIntegrated ? -lift * (mobile ? 18 : 74) - ascend * (mobile ? 16 : 42) : -lift * 30 - ascend * 48;
-    const storyScale = isIntegrated ? 1 + lift * (mobile ? .015 : .08) + ascend * (mobile ? .015 : .08) : 1 - lift * .035;
+    const storyScale = isIntegrated
+      ? 1 + lift * (mobile ? .015 : .08 - framingScale * .55) + ascend * (mobile ? .015 : .08 - framingScale * .45)
+      : 1 - lift * .035;
     if (story) {
       story.inert = false;
       story.setAttribute("aria-hidden", "false");
@@ -293,6 +298,7 @@ export function createS01PullbackDomController(
       ascentProgress = a;
       ascentSegmentReached = segmentReached;
       stage.dataset.s01AirborneComposition = airborneComposition;
+      stage.dataset.s01AirborneFraming = airborneFraming;
       stage.dataset.s01AirborneProgress = a.toFixed(4);
       renderComposition();
       stage.dataset.s01AirborneActive = String(ascentActive);
@@ -322,6 +328,7 @@ export function createS01PullbackDomController(
       delete stage.dataset.s01PullbackHudVisibility;
       delete stage.dataset.s01PullbackTypeVisibility;
       delete stage.dataset.s01AirborneComposition;
+      delete stage.dataset.s01AirborneFraming;
       delete stage.dataset.s01AirborneProgress;
       delete stage.dataset.s01AirborneActive;
       delete stage.dataset.s01AirborneGraphicVisibility;

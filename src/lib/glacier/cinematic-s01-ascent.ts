@@ -6,6 +6,7 @@ export const S01_ASCENT_BOUNDARY_TOLERANCE_PX = .5;
 
 export type S01AscentVariant = "restrained" | "cinematic";
 export type S01AirborneCompositionVariant = "baseline" | "editorial" | "integrated";
+export type S01AirborneFramingVariant = "baseline" | "immersive" | "monumental";
 export type S01AscentBeat = "preparation" | "lift-off" | "ascension" | "airborne-hold";
 export type S01AscentDiagnosticView = "approved" | "front" | "side";
 
@@ -19,6 +20,8 @@ export type S01AscentSample = {
   cinematicDisplacement: number;
   cameraLift: number;
   cameraRetreat: number;
+  cameraLateral: number;
+  cameraVertical: number;
 };
 
 function smootherstep(value: number) {
@@ -32,6 +35,10 @@ export function parseS01AscentVariant(value: string | null): S01AscentVariant {
 
 export function parseS01AirborneCompositionVariant(value: string | null): S01AirborneCompositionVariant {
   return value === "editorial" || value === "integrated" ? value : "baseline";
+}
+
+export function parseS01AirborneFramingVariant(value: string | null): S01AirborneFramingVariant {
+  return value === "immersive" || value === "monumental" ? value : "baseline";
 }
 
 /**
@@ -84,6 +91,7 @@ export function sampleS01Ascent(
   variant: S01AscentVariant,
   characterHeight: number,
   mobile: boolean,
+  framing: S01AirborneFramingVariant = "baseline",
 ): S01AscentSample {
   const a = clamp01(progress);
   const sourceIdleMix = smootherstep(a / .15);
@@ -93,10 +101,31 @@ export function sampleS01Ascent(
   const mobileScale = mobile ? .82 : 1;
   const distanceRatio = variant === "restrained" ? .22 : .34;
   const cameraRatio = variant === "restrained" ? .72 : .78;
-  const retreatRatio = variant === "restrained" ? .58 : .64;
+  const baselineRetreatRatio = variant === "restrained" ? .58 : .64;
+  // H3.1.6-F keeps the approved pullback endpoint and changes only the camera
+  // motion after ascent ownership begins. Desktop values are intentionally
+  // more assertive than portrait values because width, not height, becomes the
+  // limiting dimension on mobile.
+  const retreatRatio = framing === "immersive"
+    ? mobile ? .36 : .24
+    : framing === "monumental"
+      ? mobile ? .28 : .18
+      : baselineRetreatRatio;
+  const lateralRatio = framing === "immersive"
+    ? mobile ? .035 : .15
+    : framing === "monumental"
+      ? mobile ? .055 : .22
+      : 0;
+  const verticalRatio = framing === "immersive"
+    ? mobile ? .016 : .02
+    : framing === "monumental"
+      ? mobile ? .032 : .045
+      : 0;
   const cinematicDisplacement = characterHeight * distanceRatio * mobileScale * travelProgress;
   const cameraLift = characterHeight * distanceRatio * mobileScale * cameraRatio * cameraProgress;
   const cameraRetreat = characterHeight * retreatRatio * mobileScale * travelProgress;
+  const cameraLateral = characterHeight * lateralRatio * mobileScale * cameraProgress;
+  const cameraVertical = characterHeight * verticalRatio * mobileScale * cameraProgress;
 
   return {
     progress: a,
@@ -108,5 +137,7 @@ export function sampleS01Ascent(
     cinematicDisplacement,
     cameraLift,
     cameraRetreat,
+    cameraLateral,
+    cameraVertical,
   };
 }

@@ -41,6 +41,7 @@ import {
   getS01AscentTravel,
   hasReachedS01AscentSegment,
   parseS01AirborneCompositionVariant,
+  parseS01AirborneFramingVariant,
   parseS01AscentDiagnosticView,
   parseS01AscentVariant,
   S01_ASCENT_TRAVEL_DESKTOP,
@@ -280,6 +281,7 @@ export function GlacialCinematicStage({ children, label, skipLabel, scrollLabel,
     const s01AscentRequested = s01Preview && s01Motion === "ascent";
     const s01AscentVariant = parseS01AscentVariant(params.get("s01AscentVariant"));
     const s01AirborneComposition = parseS01AirborneCompositionVariant(params.get("s01AirborneComposition"));
+    const s01AirborneFraming = parseS01AirborneFramingVariant(params.get("s01AirborneFraming"));
     const s01SpectralMaterial = parseS01SpectralMaterialVariant(params.get("s01SpectralMaterial"));
     const s01SpectralDebug = s01AscentRequested && params.has("s01SpectralDebug");
     const s01Aura = parseS01AuraVariant(params.get("s01Aura"));
@@ -331,6 +333,7 @@ export function GlacialCinematicStage({ children, label, skipLabel, scrollLabel,
     stage.dataset.s01Ascent = String(s01AscentRequested);
     stage.dataset.s01AscentVariant = s01AscentVariant;
     stage.dataset.s01AirborneComposition = s01AirborneComposition;
+    stage.dataset.s01AirborneFraming = s01AirborneFraming;
     stage.dataset.s01SpectralMaterial = s01SpectralMaterial;
     stage.dataset.s01Aura = s01Aura;
     stage.dataset.s01PullbackPacing = s01PullbackPacing;
@@ -431,6 +434,7 @@ export function GlacialCinematicStage({ children, label, skipLabel, scrollLabel,
         delete stage.dataset.s01Ascent;
         delete stage.dataset.s01AscentVariant;
         delete stage.dataset.s01AirborneComposition;
+        delete stage.dataset.s01AirborneFraming;
         delete stage.dataset.s01SpectralMaterial;
         delete stage.dataset.s01Aura;
         delete stage.dataset.s01PullbackPacing;
@@ -469,7 +473,7 @@ export function GlacialCinematicStage({ children, label, skipLabel, scrollLabel,
       if (s01TransitionRequested) {
         const transitionController = createS01TransitionController(stage);
         const pullbackController = s01PullbackRequested
-          ? createS01PullbackDomController(stage, s01AirborneComposition)
+          ? createS01PullbackDomController(stage, s01AirborneComposition, s01AirborneFraming)
           : null;
         pullbackDomControllerRef.current = pullbackController;
         let lastTransitionProgress = Number.NaN;
@@ -757,6 +761,7 @@ export function GlacialCinematicStage({ children, label, skipLabel, scrollLabel,
     const animationStudyRequested = s01Value !== null && params.has("s01AnimationStudy");
     const ascentRequested = s01Value !== null && s01Motion === "ascent";
     const ascentVariant = parseS01AscentVariant(params.get("s01AscentVariant"));
+    const airborneFraming = parseS01AirborneFramingVariant(params.get("s01AirborneFraming"));
     const ascentDiagnosticView = parseS01AscentDiagnosticView(params.get("s01AscentView"));
     const spectralMaterial = parseS01SpectralMaterialVariant(params.get("s01SpectralMaterial"));
     const spectralDebug = ascentRequested && params.has("s01SpectralDebug");
@@ -860,6 +865,7 @@ export function GlacialCinematicStage({ children, label, skipLabel, scrollLabel,
             initialProgress: ascentProgressRef.current,
             initialSegmentReached: ascentSegmentReachedRef.current,
             variant: ascentVariant,
+            framing: airborneFraming,
             debug: ascentRequested && (params.has("s01AscentDebug") || spectralDebug || auraDebug),
             diagnosticView: ascentDiagnosticView,
             spectralMaterial,

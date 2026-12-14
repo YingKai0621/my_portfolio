@@ -19,7 +19,7 @@ import { createS01Atmosphere, type S01AtmosphereVariant } from "./cinematic-s01-
 import { getS01PreviewCamera } from "./cinematic-s01-preview";
 import { createS01IndustrialStripes, type S01StripeVariant } from "./cinematic-s01-stripes";
 import { sampleS01Awakening, type S01AwakeningPolishVariant } from "./cinematic-s01-awakening";
-import { sampleS01Ascent, type S01AscentDiagnosticView, type S01AscentVariant } from "./cinematic-s01-ascent";
+import { sampleS01Ascent, type S01AirborneFramingVariant, type S01AscentDiagnosticView, type S01AscentVariant } from "./cinematic-s01-ascent";
 import { createS01SpectralMaterialController, type S01SpectralMaterialVariant } from "./cinematic-s01-spectral-materials";
 import { createS01Aura, type S01AuraVariant } from "./cinematic-s01-aura";
 import { createS01PullbackCameraPath, type S01PullbackCameraPath } from "./cinematic-s01-pullback";
@@ -81,6 +81,7 @@ export type S01SceneOptions = {
     initialProgress?: number;
     initialSegmentReached?: boolean;
     variant?: S01AscentVariant;
+    framing?: S01AirborneFramingVariant;
     debug?: boolean;
     diagnosticView?: S01AscentDiagnosticView;
     spectralMaterial?: S01SpectralMaterialVariant;
@@ -122,6 +123,7 @@ export async function createCinematicScene(canvas: HTMLCanvasElement, words: rea
   const s01AmbientActive = s01Preview && !s01AnimationStudyActive && Boolean(s01Options.ambient?.enabled);
   const s01AmbientIntensity = Math.max(0, Math.min(1, s01Options.ambient?.intensity ?? 1));
   const s01AscentVariant = s01Options.ascent?.variant ?? "cinematic";
+  const s01AirborneFraming = s01Options.ascent?.framing ?? "baseline";
   const s01SpectralMaterialVariant = s01Options.ascent?.spectralMaterial ?? "baseline";
   const s01SpectralDebug = s01AscentActive && Boolean(s01Options.ascent?.spectralDebug);
   const s01AuraVariant = s01Options.ascent?.aura ?? "off";
@@ -213,6 +215,8 @@ export async function createCinematicScene(canvas: HTMLCanvasElement, words: rea
   const ascentCinematicDisplacement = new Vector3();
   const ascentActualDisplacement = new Vector3();
   const ascentCameraDirection = new Vector3();
+  const ascentCameraRight = new Vector3();
+  const ascentCameraUp = new Vector3(0, 1, 0);
   const ascentBounds = new Box3();
   const palmJoint = character.root.getObjectByName("Right_Middle_1_Jt");
   let progress = 0;
@@ -265,7 +269,7 @@ export async function createCinematicScene(canvas: HTMLCanvasElement, words: rea
     let animationStudyClipTime = animationStudyState.clipTime;
     let animationStudyWeights = `${animationStudyState.clip}:1.0000`;
     let animationStudyHeadOffset = 0;
-    const ascentSample = sampleS01Ascent(s01AscentProgress, s01AscentVariant, character.height, camera.aspect < .78);
+    const ascentSample = sampleS01Ascent(s01AscentProgress, s01AscentVariant, character.height, camera.aspect < .78, s01AirborneFraming);
     const ascentAnimationSampleRef: { current: ReturnType<typeof sampleS01AscentAnimation> | null } = { current: null };
     const sampleCurrentS01Pose = () => {
       if (s01AnimationStudyActive) {
@@ -404,8 +408,12 @@ export async function createCinematicScene(canvas: HTMLCanvasElement, words: rea
         target.y += ascentSample.cameraLift;
         ascentCameraDirection.copy(position).sub(target).normalize();
         position.addScaledVector(ascentCameraDirection, ascentSample.cameraRetreat);
+        ascentCameraRight.crossVectors(ascentCameraUp, ascentCameraDirection).normalize();
+        position.addScaledVector(ascentCameraRight, ascentSample.cameraLateral);
+        position.y += ascentSample.cameraVertical;
+        target.y += ascentSample.cameraVertical;
         if (s01AscentDiagnosticView !== "approved" && s01PullbackPath) {
-          const finalAscent = sampleS01Ascent(1, s01AscentVariant, character.height, camera.aspect < .78);
+          const finalAscent = sampleS01Ascent(1, s01AscentVariant, character.height, camera.aspect < .78, s01AirborneFraming);
           const fixedTarget = s01PullbackPath.bounds.getCenter(new Vector3());
           fixedTarget.y += finalAscent.cinematicDisplacement * .5;
           const radius = Math.max(s01PullbackPath.bounds.getSize(new Vector3()).length() * 2, character.height * 1.7);
@@ -585,6 +593,7 @@ export async function createCinematicScene(canvas: HTMLCanvasElement, words: rea
           }
         }
         canvas.dataset.s01AscentVariant = s01AscentVariant;
+        canvas.dataset.s01AirborneFraming = s01AirborneFraming;
         canvas.dataset.s01AscentDiagnosticView = s01AscentDiagnosticView;
         canvas.dataset.s01AscentBeat = ascentSample.beat;
         canvas.dataset.s01AscentTransitionProgress = ascentSample.transitionProgress.toFixed(6);
@@ -602,11 +611,15 @@ export async function createCinematicScene(canvas: HTMLCanvasElement, words: rea
         canvas.dataset.s01AscentActualDisplacement = ascentActualDisplacement.toArray().map(value => value.toFixed(6)).join(",");
         canvas.dataset.s01AscentCameraLift = ascentSample.cameraLift.toFixed(6);
         canvas.dataset.s01AscentCameraRetreat = ascentSample.cameraRetreat.toFixed(6);
+        canvas.dataset.s01AscentCameraLateral = ascentSample.cameraLateral.toFixed(6);
+        canvas.dataset.s01AscentCameraVertical = ascentSample.cameraVertical.toFixed(6);
+        canvas.dataset.s01AscentCameraDistance = camera.position.distanceTo(target).toFixed(6);
         canvas.dataset.s01AscentBounds = [ascentBounds.min.x, ascentBounds.min.y, ascentBounds.min.z, ascentBounds.max.x, ascentBounds.max.y, ascentBounds.max.z]
           .map(value => value.toFixed(4)).join(",");
         canvas.dataset.s01AscentBoundsSize = pullbackBoundsSize.toArray().map(value => value.toFixed(4)).join(",");
         canvas.dataset.s01AscentProjectedBounds = [pullbackProjectedMin.x, pullbackProjectedMin.y, pullbackProjectedMax.x, pullbackProjectedMax.y]
           .map(value => value.toFixed(4)).join(",");
+        canvas.dataset.s01AscentProjectedHeight = ((pullbackProjectedMax.y - pullbackProjectedMin.y) * .5).toFixed(6);
         canvas.dataset.s01AscentCharacterScale = (character.root.children[0]?.scale.x ?? 1).toFixed(8);
       }
       if (s01SpectralDebug && spectralResponse) {
