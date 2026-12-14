@@ -6,6 +6,12 @@ This protocol is mandatory for every visual or cinematic task affecting the S01 
 
 Written prompts define scope and constraints. The local visual references define the observable quality target. A successful technical check is not evidence that the visual objective has been met.
 
+## Active direction boundary (2026-12-14)
+
+The owner has discontinued the extended MACACO-style cinematic roadmap. This protocol remains mandatory when changing retained reference-inspired Hero elements such as the close-up camera, character scale, pose, graphite/acid-green/violet material hierarchy, atmosphere, industrial stripe, restrained HUD, typography balance or short awakening motion.
+
+The protocol no longer defines a roadmap for recreating the complete reference sequence. Do not start new MACACO research, pullback, ascent, transformation, hard-cut, landing or cinematic-About phases unless the owner explicitly reverses the direction change. Historical extracted frames, contact sheets, recordings, phase evidence and review documents remain preserved and Git-ignored. For the simplified Hero, select only the frame interval relevant to the one-screen opening and compare it against the current production Hero.
+
 ## Local reference and evidence inventory
 
 The following paths were discovered in the workspace on 2026-12-07. They are local review assets and are intentionally excluded from Git.

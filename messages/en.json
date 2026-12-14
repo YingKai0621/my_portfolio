@@ -32,9 +32,13 @@
     "nameLast": "DUY.",
     "discipline": "Software Engineering",
     "specialty": "Java Backend Development",
+    "description": "I build reliable software systems, explore new technology, and turn ideas into useful solutions.",
     "statement": "Based in Vietnam",
     "linksLabel": "Explore and connect",
-    "projects": "Selected works"
+    "projects": "Explore Projects",
+    "contact": "Contact Me",
+    "pauseMotion": "Pause motion",
+    "resumeMotion": "Resume motion"
   },
   "GlacialCinematic": {
     "inspect": "Cinematic inspector · development only",
@@ -189,6 +193,11 @@
     "techStack": "Tech Stack",
     "pauseTechStack": "Pause technology animation",
     "resumeTechStack": "Resume technology animation",
+    "relatedHeading": "Research & Innovation",
+    "relatedResearchLabel": "Research",
+    "relatedResearchTitle": "LLM Robustness Testing Framework",
+    "relatedResearchRole": "Research Co-author",
+    "relatedInnovationLabel": "Innovation",
     "backToWorks": "Back to selected works",
     "detail": {
       "overview": "Overview",
@@ -368,6 +377,12 @@
       "transformation": "BREAK THE LIMITS.",
       "horizon": "THE NEXT CHAPTER."
     }
+  },
+  "Contact": {
+    "label": "Contact",
+    "heading": "LET'S BUILD SOMETHING MEANINGFUL.",
+    "description": "For internship opportunities and thoughtful collaborations, connect with me through my verified professional profiles.",
+    "linksLabel": "Professional contact links"
   },
   "Dock": {
     "label": "Main navigation",

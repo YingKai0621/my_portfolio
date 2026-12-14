@@ -6,6 +6,8 @@ import { projects } from "@/content/projects";
 
 export async function SelectedWorks() {
   const t = await getTranslations("Projects");
+  const research = await getTranslations("ExpertiseResearch");
+  const journey = await getTranslations("Journey");
   const items = projects.map((project) => ({
     slug: project.slug,
     displayName: t(`items.${project.key}.displayName`),
@@ -34,6 +36,24 @@ export async function SelectedWorks() {
             resumeTechStack: t("resumeTechStack"),
           }}
         />
+        <div className="selected-works-related" aria-labelledby="selected-works-related-title">
+          <h3 id="selected-works-related-title">{t("relatedHeading")}</h3>
+          <div className="selected-works-related-list">
+            <article>
+              <p>{t("relatedResearchLabel")}</p>
+              <h4>{t("relatedResearchTitle")}</h4>
+              <p className="selected-works-related-role">{t("relatedResearchRole")}</p>
+              <p>{research("research.description")}</p>
+              <strong>{research("research.status")}</strong>
+            </article>
+            <article>
+              <p>{t("relatedInnovationLabel")}</p>
+              <h4>{journey("achievements.nasa.title")}</h4>
+              <p className="selected-works-related-role">{journey("achievements.nasa.rank")}</p>
+              <p>{journey("achievements.nasa.context")}</p>
+            </article>
+          </div>
+        </div>
       </Container>
     </section>
   );

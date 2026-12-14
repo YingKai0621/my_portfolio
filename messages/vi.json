@@ -32,9 +32,13 @@
     "nameLast": "DUY.",
     "discipline": "Kỹ thuật phần mềm",
     "specialty": "Phát triển Java Backend",
+    "description": "Mình xây dựng các hệ thống phần mềm đáng tin cậy, khám phá công nghệ mới và biến ý tưởng thành những giải pháp hữu ích.",
     "statement": "Tại Việt Nam",
     "linksLabel": "Khám phá và kết nối",
-    "projects": "Dự án nổi bật"
+    "projects": "Khám phá dự án",
+    "contact": "Liên hệ với mình",
+    "pauseMotion": "Tạm dừng chuyển động",
+    "resumeMotion": "Tiếp tục chuyển động"
   },
   "GlacialCinematic": {
     "inspect": "Kiểm tra điện ảnh · chỉ dùng khi phát triển",
@@ -189,6 +193,11 @@
     "techStack": "Công nghệ sử dụng",
     "pauseTechStack": "Tạm dừng chuyển động công nghệ",
     "resumeTechStack": "Tiếp tục chuyển động công nghệ",
+    "relatedHeading": "Nghiên cứu & Đổi mới",
+    "relatedResearchLabel": "Nghiên cứu",
+    "relatedResearchTitle": "Khung kiểm thử độ bền vững của LLM",
+    "relatedResearchRole": "Đồng tác giả nghiên cứu",
+    "relatedInnovationLabel": "Đổi mới",
     "backToWorks": "Trở về dự án tiêu biểu",
     "detail": {
       "overview": "Tổng quan",
@@ -368,6 +377,12 @@
       "transformation": "PHÁ VỠ GIỚI HẠN.",
       "horizon": "CHƯƠNG TIẾP THEO."
     }
+  },
+  "Contact": {
+    "label": "Liên hệ",
+    "heading": "CÙNG TẠO RA NHỮNG ĐIỀU CÓ Ý NGHĨA.",
+    "description": "Nếu bạn muốn trao đổi về cơ hội thực tập hoặc một dự án hợp tác phù hợp, hãy kết nối với mình qua các hồ sơ nghề nghiệp đã xác thực.",
+    "linksLabel": "Liên kết liên hệ nghề nghiệp"
   },
   "Dock": {
     "label": "Điều hướng chính",

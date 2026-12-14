@@ -1,7 +1,9 @@
-import { GlacialCinematic } from "@/components/sections/glacial-cinematic";
+import { About } from "@/components/sections/about";
+import { Contact } from "@/components/sections/contact";
+import { ExperienceAchievements } from "@/components/sections/experience-achievements";
+import { GlacialHero } from "@/components/sections/glacial-hero";
 import { SelectedWorks } from "@/components/sections/selected-works";
 import { EngineeringResearch } from "@/components/sections/engineering-research";
-import { Journey } from "@/components/sections/journey";
 import { FoundationHeader } from "@/components/navigation/foundation-header";
 
 export default async function HomePage() {
@@ -9,10 +11,12 @@ export default async function HomePage() {
     <>
       <FoundationHeader />
       <main id="main-content">
-        <GlacialCinematic />
+        <GlacialHero />
+        <About />
         <SelectedWorks />
         <EngineeringResearch />
-        <Journey />
+        <ExperienceAchievements />
+        <Contact />
       </main>
     </>
   );
