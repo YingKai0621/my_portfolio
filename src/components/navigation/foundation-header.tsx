@@ -20,6 +20,7 @@ export async function FoundationHeader() {
         <nav className="identity-nav" aria-label={t("sectionNavigation")}>
           <Link href="/#about">{t("navAbout")}</Link>
           <Link href="/#work">{t("navWork")}</Link>
+          <Link href="/#playground">{t("navPlayground")}</Link>
         </nav>
         <Suspense fallback={<LocaleSwitcherFallback />}>
           <LocaleSwitcher />

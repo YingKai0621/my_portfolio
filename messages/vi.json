@@ -13,6 +13,7 @@
     "sectionNavigation": "Các mục trên trang",
     "navAbout": "Về tôi",
     "navWork": "Dự án",
+    "navPlayground": "Phòng thử nghiệm",
     "designSystem": "Hệ thống thiết kế",
     "developmentOnly": "Bản xem trước phát triển"
   },
@@ -365,6 +366,35 @@
     "closingFirst": "LUÔN HỌC HỎI.",
     "closingSecond": "TIẾP TỤC KIẾN TẠO."
   },
+  "Playground": {
+    "label": "Thử nghiệm nguyên bản / P7",
+    "headingFirst": "PHÒNG",
+    "headingSecond": "THỬ NGHIỆM.",
+    "introduction": "Một triển lãm nhỏ của những ý tưởng để chạm, thử và tận hưởng — nơi mã lệnh trở thành chất liệu cho sự tò mò.",
+    "pause": "Tạm dừng",
+    "resume": "Tiếp tục",
+    "experiments": "THỬ NGHIỆM",
+    "interact": "Tương tác",
+    "disclosure": "Đây là các thử nghiệm khám phá nguyên bản được tạo cho portfolio này, không phải sản phẩm khách hàng hay dự án cá nhân đã công bố.",
+    "matrix": {
+      "title": "Trường ma trận",
+      "description": "Một trường hình học phản hồi theo thao tác, uốn quanh điểm chạm và lưu chuyển động thành vệt mờ dần.",
+      "instruction": "Di chuyển, chạm hoặc kích hoạt để làm xao động trường."
+    },
+    "geometry": {
+      "title": "Hình học sinh tạo",
+      "description": "Một cấu trúc xác định từ các hệ lồng ghép, liên tục tái cân bằng theo vị trí và nhịp điệu.",
+      "instruction": "Di chuyển hoặc kích hoạt để hiệu chỉnh cấu trúc."
+    },
+    "kinetic": {
+      "title": "Chữ động",
+      "description": "Chữ biên tập trở thành một bề mặt đàn hồi, phản hồi qua tỷ lệ, khoảng cách và hướng chuyển động.",
+      "instruction": "Di chuyển hoặc kích hoạt để thay đổi nhịp điệu chữ.",
+      "wordOne": "NGHĨ",
+      "wordTwo": "TẠO",
+      "wordThree": "CHƠI"
+    }
+  },
   "ProjectGlacier": {
     "label": "Project Glacier — trải nghiệm điện ảnh với nhân vật mecha",
     "loading": "Đang chuẩn bị nhân vật…",
@@ -395,7 +425,7 @@
     "projects": "Dự án",
     "skillsResearch": "Kỹ năng và nghiên cứu",
     "journey": "Hành trình",
-    "playground": "Project Glacier",
+    "playground": "Phòng thử nghiệm",
     "contact": "Liên hệ"
   },
   "DesignPreview": {

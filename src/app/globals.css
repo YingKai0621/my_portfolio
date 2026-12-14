@@ -3868,3 +3868,291 @@ html.has-s01-background-only .identity-bar { visibility: hidden; }
 @media (prefers-reduced-motion: reduce) {
   .glacier-canvas, .glacier-chapter, .glacier-actions a span { transition: none; }
 }
+
+/* P7 — a lightweight editorial playground with one shared animation loop. */
+.playground {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  padding-block: clamp(5.5rem, 10vw, 10rem);
+  background: var(--black-basalt);
+  color: var(--bone);
+  content-visibility: auto;
+  contain-intrinsic-size: auto 110rem;
+  scroll-margin-block-start: 1rem;
+}
+.playground::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgb(48 67 77 / .13) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(48 67 77 / .13) 1px, transparent 1px);
+  background-size: 6rem 6rem;
+  mask-image: linear-gradient(to bottom, transparent, black 18%, black 82%, transparent);
+}
+.playground-container { max-inline-size: 90rem; }
+.playground-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(18rem, .55fr);
+  align-items: end;
+  gap: clamp(2rem, 6vw, 7rem);
+}
+.playground-label {
+  margin: 0 0 1.25rem;
+  color: var(--glacier-blue);
+  font-family: var(--font-jetbrains-mono), monospace;
+  font-size: .78rem;
+  font-weight: 650;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+.playground-header h2 {
+  margin: 0;
+  font-family: var(--font-be-vietnam-pro), sans-serif;
+  font-size: clamp(4.25rem, 8vw, 8.5rem);
+  font-weight: 900;
+  letter-spacing: -.065em;
+  line-height: .82;
+}
+.playground-header h2 span { display: block; }
+.playground-introduction {
+  max-inline-size: 39ch;
+  margin: 0 0 .35rem;
+  color: var(--text-muted);
+  font-size: clamp(1.05rem, 1.25vw, 1.25rem);
+  line-height: 1.65;
+}
+.playground-runtime { margin-block-start: clamp(4rem, 7vw, 7rem); }
+.playground-toolbar {
+  display: flex;
+  min-block-size: 3.5rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  border-block-start: 1px solid rgb(48 67 77 / .78);
+}
+.playground-toolbar p {
+  margin: 0;
+  color: var(--text-muted);
+  font-family: var(--font-jetbrains-mono), monospace;
+  font-size: .72rem;
+  letter-spacing: .13em;
+}
+.playground-pause {
+  display: inline-flex;
+  min-block-size: 2.75rem;
+  align-items: center;
+  gap: .6rem;
+  border: 0;
+  padding: .3rem 0;
+  background: transparent;
+  color: var(--bone);
+  font: 650 .78rem/1.2 var(--font-jetbrains-mono), monospace;
+  letter-spacing: .04em;
+  cursor: pointer;
+}
+.playground-pause span { color: var(--glacier-blue); font-size: .72rem; }
+.playground-pause:hover { color: var(--glacier-blue); }
+.playground-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: clamp(3.5rem, 7vw, 7.5rem) clamp(1.5rem, 3vw, 3rem);
+}
+.playground-experiment { min-inline-size: 0; }
+.playground-experiment-matrix { grid-column: span 8; }
+.playground-experiment-geometry { grid-column: span 4; }
+.playground-experiment-kinetic { grid-column: 1 / -1; }
+.playground-experiment-heading {
+  display: grid;
+  grid-template-columns: 2.75rem minmax(0, 1fr);
+  align-items: baseline;
+  gap: 1rem;
+  padding-block: 1.35rem 1.6rem;
+}
+.playground-experiment-heading p {
+  margin: 0;
+  color: var(--glacier-blue);
+  font: 650 .78rem/1.3 var(--font-jetbrains-mono), monospace;
+  letter-spacing: .1em;
+}
+.playground-experiment-heading h3 {
+  margin: 0;
+  font-family: var(--font-space-grotesk), var(--font-be-vietnam-pro), sans-serif;
+  font-size: clamp(1.75rem, 2.7vw, 3.1rem);
+  font-weight: 650;
+  letter-spacing: -.045em;
+  line-height: 1;
+}
+.playground-stage {
+  position: relative;
+  display: block;
+  inline-size: 100%;
+  overflow: hidden;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  text-align: start;
+  touch-action: pan-y;
+  cursor: crosshair;
+}
+.playground-stage:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 5px;
+}
+.playground-stage::after {
+  content: "";
+  position: absolute;
+  inset: .75rem;
+  border-block-start: 1px solid rgb(232 243 246 / .2);
+  border-inline-end: 1px solid rgb(232 243 246 / .2);
+  pointer-events: none;
+}
+.playground-stage-action {
+  position: absolute;
+  z-index: 4;
+  inset-inline-end: 1rem;
+  inset-block-end: .9rem;
+  display: inline-flex;
+  min-block-size: 2.75rem;
+  align-items: center;
+  gap: .45rem;
+  color: var(--bone);
+  font: 650 .72rem/1.2 var(--font-jetbrains-mono), monospace;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+  transition: transform var(--motion-hover) var(--ease-standard), color var(--motion-hover) var(--ease-standard);
+}
+.playground-stage-action > span { color: var(--glacier-blue); }
+.playground-stage:hover .playground-stage-action,
+.playground-stage:focus-visible .playground-stage-action { color: var(--glacier-blue); transform: translate(-.2rem, -.2rem); }
+.playground-matrix-stage { block-size: clamp(24rem, 45vw, 39rem); background: #0b1013; }
+.playground-matrix-stage canvas { display: block; inline-size: 100%; block-size: 100%; }
+.playground-geometry-stage {
+  block-size: clamp(24rem, 45vw, 39rem);
+  background: var(--bone);
+  color: var(--black-basalt);
+}
+.playground-geometry-stage::after { border-color: rgb(11 16 19 / .22); }
+.playground-geometry-stage .playground-stage-action { color: var(--black-basalt); }
+.playground-geometry-stage .playground-stage-action > span,
+.playground-geometry-stage:hover .playground-stage-action,
+.playground-geometry-stage:focus-visible .playground-stage-action { color: #126c88; }
+.playground-geometry-stage svg {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  overflow: visible;
+}
+.playground-geometry-orbit,
+.playground-geometry-core { transform-box: fill-box; transform-origin: center; will-change: transform; }
+.playground-geometry-orbit polygon,
+.playground-geometry-orbit line,
+.playground-geometry-core polygon,
+.playground-geometry-core circle,
+.playground-geometry-core path {
+  fill: none;
+  stroke: var(--black-basalt);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+.playground-geometry-orbit polygon:nth-child(2) { stroke: var(--glacier-blue); stroke-width: 3; }
+.playground-geometry-core polygon:first-child { fill: var(--glacier-blue); stroke: var(--glacier-blue); }
+.playground-geometry-core circle { fill: var(--black-basalt); stroke: var(--black-basalt); }
+.playground-geometry-core path { stroke: var(--bone); stroke-width: 1.5; }
+.playground-geometry-node { fill: var(--glacier-blue); }
+.playground-experiment-copy {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(12rem, .65fr);
+  gap: 1.5rem;
+  padding-block-start: 1.4rem;
+}
+.playground-experiment-copy p { margin: 0; }
+.playground-experiment-copy p:first-child {
+  max-inline-size: 52ch;
+  color: var(--bone);
+  font-size: clamp(1rem, 1.15vw, 1.15rem);
+  line-height: 1.6;
+}
+.playground-experiment-copy p:last-child {
+  color: var(--text-muted);
+  font-family: var(--font-jetbrains-mono), monospace;
+  font-size: .75rem;
+  line-height: 1.6;
+}
+.playground-experiment-geometry .playground-experiment-copy { grid-template-columns: 1fr; }
+.playground-kinetic-stage {
+  block-size: clamp(27rem, 43vw, 38rem);
+  background: #101c22;
+}
+.playground-kinetic-words {
+  position: absolute;
+  inset: clamp(2rem, 5vw, 5rem);
+  display: grid;
+  align-content: center;
+}
+.playground-kinetic-word {
+  display: block;
+  inline-size: max-content;
+  color: var(--bone);
+  font-family: var(--font-space-grotesk), var(--font-be-vietnam-pro), sans-serif;
+  font-size: clamp(4.25rem, 11vw, 11rem);
+  font-weight: 700;
+  letter-spacing: -.07em;
+  line-height: .72;
+  will-change: transform;
+}
+.playground-kinetic-word-1 { justify-self: start; }
+.playground-kinetic-word-2 { justify-self: center; color: transparent; -webkit-text-stroke: 1px var(--glacier-blue); }
+.playground-kinetic-word-3 { justify-self: end; }
+.playground-disclosure {
+  max-inline-size: 70ch;
+  margin: clamp(4rem, 7vw, 7rem) 0 0;
+  padding-block-start: 1.5rem;
+  border-block-start: 1px solid rgb(48 67 77 / .72);
+  color: var(--text-muted);
+  font-family: var(--font-jetbrains-mono), monospace;
+  font-size: .72rem;
+  letter-spacing: .035em;
+  line-height: 1.7;
+}
+
+@media (max-width: 900px) {
+  .playground-header { grid-template-columns: 1fr; gap: 2rem; }
+  .playground-introduction { max-inline-size: 52ch; }
+  .playground-grid { display: block; }
+  .playground-experiment + .playground-experiment { margin-block-start: 4.5rem; }
+  .playground-experiment-matrix,
+  .playground-experiment-geometry { grid-column: 1 / -1; }
+  .playground-matrix-stage,
+  .playground-geometry-stage { block-size: min(68vw, 35rem); min-block-size: 23rem; }
+  .playground-experiment-geometry .playground-experiment-copy { grid-template-columns: minmax(0, 1.35fr) minmax(12rem, .65fr); }
+}
+@media (max-width: 700px) {
+  .identity-nav a:not(:last-child) { display: none; }
+  .playground { contain-intrinsic-size: auto 180rem; }
+  .playground-header h2 { font-size: clamp(3rem, 13vw, 4.6rem); line-height: .88; }
+  .playground-grid { gap: 4rem; }
+  .playground-experiment-heading { grid-template-columns: 2rem minmax(0, 1fr); gap: .7rem; }
+  .playground-experiment-heading h3 { font-size: clamp(1.8rem, 8vw, 2.6rem); }
+  .playground-matrix-stage,
+  .playground-geometry-stage { block-size: 26rem; min-block-size: 0; }
+  .playground-experiment-copy,
+  .playground-experiment-geometry .playground-experiment-copy { grid-template-columns: 1fr; gap: .85rem; }
+  .playground-kinetic-stage { block-size: 26rem; }
+  .playground-kinetic-words { inset: 2.5rem 1.5rem; }
+  .playground-kinetic-word { font-size: clamp(3.5rem, 20vw, 6.5rem); line-height: .8; }
+  .playground-stage-action { inset-inline-end: .75rem; inset-block-end: .5rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .playground-stage-action,
+  .playground-geometry-orbit,
+  .playground-geometry-core,
+  .playground-kinetic-word { transition: none; will-change: auto; }
+  .playground-stage:hover .playground-stage-action,
+  .playground-stage:focus-visible .playground-stage-action { transform: none; }
+}

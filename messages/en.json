@@ -13,6 +13,7 @@
     "sectionNavigation": "Page sections",
     "navAbout": "About",
     "navWork": "Projects",
+    "navPlayground": "Playground",
     "designSystem": "Design system",
     "developmentOnly": "Development preview"
   },
@@ -365,6 +366,35 @@
     "closingFirst": "ALWAYS LEARNING.",
     "closingSecond": "STILL BUILDING."
   },
+  "Playground": {
+    "label": "Original experiments / P7",
+    "headingFirst": "THE",
+    "headingSecond": "PLAYGROUND.",
+    "introduction": "A small exhibition of ideas made to be touched, tested and enjoyed — where code becomes a material for curiosity.",
+    "pause": "Pause experiments",
+    "resume": "Resume experiments",
+    "experiments": "EXPERIMENTS",
+    "interact": "Interact",
+    "disclosure": "These are original exploratory studies created for this portfolio, not client work or published personal projects.",
+    "matrix": {
+      "title": "Matrix Field",
+      "description": "A responsive geometric field that bends around input and remembers movement as a fading trail.",
+      "instruction": "Move, tap or activate to disturb the field."
+    },
+    "geometry": {
+      "title": "Generative Geometry",
+      "description": "A deterministic composition of nested systems, continually rebalanced by position and rhythm.",
+      "instruction": "Move or activate to recalibrate the structure."
+    },
+    "kinetic": {
+      "title": "Kinetic Typography",
+      "description": "Editorial type becomes an elastic surface, responding through scale, spacing and direction.",
+      "instruction": "Move or activate to change the typographic rhythm.",
+      "wordOne": "THINK",
+      "wordTwo": "MAKE",
+      "wordThree": "PLAY"
+    }
+  },
   "ProjectGlacier": {
     "label": "Project Glacier — cinematic mecha experience",
     "loading": "Preparing the character…",
@@ -395,7 +425,7 @@
     "projects": "Projects",
     "skillsResearch": "Skills and research",
     "journey": "Journey",
-    "playground": "Project Glacier",
+    "playground": "Playground",
     "contact": "Contact"
   },
   "DesignPreview": {

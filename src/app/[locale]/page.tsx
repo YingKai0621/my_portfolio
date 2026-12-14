@@ -4,6 +4,7 @@ import { ExperienceAchievements } from "@/components/sections/experience-achieve
 import { GlacialHero } from "@/components/sections/glacial-hero";
 import { SelectedWorks } from "@/components/sections/selected-works";
 import { EngineeringResearch } from "@/components/sections/engineering-research";
+import { Playground } from "@/components/sections/playground";
 import { FoundationHeader } from "@/components/navigation/foundation-header";
 
 export default async function HomePage() {
@@ -16,6 +17,7 @@ export default async function HomePage() {
         <SelectedWorks />
         <EngineeringResearch />
         <ExperienceAchievements />
+        <Playground />
         <Contact />
       </main>
     </>

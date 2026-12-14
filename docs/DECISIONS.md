@@ -275,6 +275,12 @@
 - The local provisional GLB remains excluded from Git and loads only in development. Its public distribution/modification rights are unresolved, so the production fallback intentionally keeps the complete editorial Hero without the character. No deployment or public asset publication is authorized.
 - The local reference protocol remains mandatory for changes to retained reference-inspired Hero elements. The protocol now supports focused comparison and preservation; it is not authorization to resume full MACACO recreation.
 
+## P7 lightweight Playground direction (2026-12-14; owner review pending)
+
+- The owner restored the original creative Playground intent without restoring PROJECT GLACIER. The active P7 is a native-scroll editorial exhibition placed between Experience & Achievements and Contact. The previous Project Glacier components, GLB boundary and documentation remain archived and recoverable, but are not mounted, modified or presented as the active P7 roadmap.
+- Matrix Field, Generative Geometry and Kinetic Typography are explicitly described as original exploratory studies made for this portfolio, not prior client work or published personal projects. The implementation uses one narrow client island and one shared frame loop across Canvas 2D, inline SVG and DOM transforms; no Three.js scene, GLB, GSAP pin, scroll interception or dependency was added.
+- Continuous motion has a localized pause/resume button and automatically stops offscreen and while the document is hidden. Reduced-motion users receive static compositions. All three stages are native buttons with visible interaction labels, focus indicators and tap/keyboard activation; pointer handling preserves vertical touch scrolling.
+
 ## Primary references
 - P2 Aceternity component references: https://ui.aceternity.com/components/background-cubes-grid ; https://ui.aceternity.com/components/encrypted-text ; https://ui.aceternity.com/components/layout-text-flip ; https://ui.aceternity.com/components/floating-dock . Free component usage/licensing guidance: https://ui.aceternity.com/components and https://ui.aceternity.com/licence .
 - Owner CV and personal discovery provided in conversation; facts reproduced in CONTENT.md. Original CV intentionally not bundled.
