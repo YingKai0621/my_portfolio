@@ -281,12 +281,19 @@
 - Matrix Field, Generative Geometry and Kinetic Typography are explicitly described as original exploratory studies made for this portfolio, not prior client work or published personal projects. The implementation uses one narrow client island and one shared frame loop across Canvas 2D, inline SVG and DOM transforms; no Three.js scene, GLB, GSAP pin, scroll interception or dependency was added.
 - Continuous motion has a localized pause/resume button and automatically stops offscreen and while the document is hidden. Reduced-motion users receive static compositions. All three stages are native buttons with visible interaction labels, focus indicators and tap/keyboard activation; pointer handling preserves vertical touch scrolling.
 
-## P7.1 LKD Engineering Lab direction (2026-12-14; owner review pending)
+## P7.1 LKD Engineering Lab direction (2026-12-14; rejected / historical)
 
 - The owner visually rejected the Matrix Field, Generative Geometry and Kinetic Typography composition as a collection of basic demos. That implementation remains recoverable at checkpoint `9cc6762c5048b0a0d1c3a316b7c7813f557ca1d6` and documented in `P7_PLAYGROUND_REVIEW.md`, but it is superseded as the rendered P7 direction.
 - The active Playground is one cohesive **LKD Engineering Lab — v1.0** workstation. P7.1 establishes only its bilingual responsive visual system: terminal, illustrative SVG backend architecture, node context, five scenario controls, status bar and deterministic READY/PROCESSING/COMPLETED review fixtures.
 - P7.2 is the explicit gate for an allowlisted command parser and shared client-side simulation state. P7.3 is the gate for synchronized packet/log motion, reduced-motion/offscreen behavior and final interaction validation. Neither later stage is authorized by the P7.1 implementation.
 - The architecture is visibly described as a conceptual learning model, not a verified diagram of Book Street or MoonCake. No real shell, backend, database, AI service, Three.js scene, GLB, pinning or new dependency is permitted. The permanent boundary is recorded in `P7_ENGINEERING_LAB_SPEC.md`.
+
+## P7.1 Midnight Workspace direction (2026-12-15; owner review pending)
+
+- The owner rejected the rendered LKD Engineering Lab dashboard and supplied approved A02/A03 artwork for **The Midnight Workspace**. Engineering Lab is preserved through Git history and its documents are marked historical; its SVG architecture, scenarios, status fixtures and dashboard layout are no longer active.
+- The active Playground uses the exact owner-supplied 1671×941 WebP without redrawing, recoloring or independently animating its character, cat or steam. Desktop places accessible HTML inside the painted monitor using the supplied percentage anchors. Mobile crops the room as atmosphere and reflows a full-width terminal rather than shrinking desktop text.
+- P7.1 is a representative terminal visual only. Command buttons populate the input but do not execute. A future allowlisted parser requires a separate owner approval; a real shell, backend, simulator, flowchart, Canvas/WebGL scene, pinned scroll and new dependency remain prohibited.
+- The only ambient motion is the terminal cursor. It is opt-in under `prefers-reduced-motion: no-preference` and pauses when the section is offscreen or the document is hidden. Source and review boundaries are recorded in `P7_MIDNIGHT_WORKSPACE_SPEC.md`.
 
 ## Primary references
 - P2 Aceternity component references: https://ui.aceternity.com/components/background-cubes-grid ; https://ui.aceternity.com/components/encrypted-text ; https://ui.aceternity.com/components/layout-text-flip ; https://ui.aceternity.com/components/floating-dock . Free component usage/licensing guidance: https://ui.aceternity.com/components and https://ui.aceternity.com/licence .

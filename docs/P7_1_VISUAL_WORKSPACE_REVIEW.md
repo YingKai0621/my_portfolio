@@ -1,6 +1,6 @@
 # P7.1 — LKD Engineering Lab visual workspace review
 
-Status: implementation complete; awaiting owner visual approval. P7.2 and P7.3 are not started.
+Status: **REJECTED / SUPERSEDED on 2026-12-15.** Retained as evidence for the removed Engineering Lab implementation. The active review is `P7_1_MIDNIGHT_WORKSPACE_REVIEW.md`.
 
 ## Final visual composition
 

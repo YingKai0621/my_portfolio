@@ -1,6 +1,6 @@
 # P7 — LKD Engineering Lab master specification
 
-Status: owner-approved product direction. Implementation is split into P7.1, P7.2 and P7.3. This document supersedes the three-experiment Playground as the active P7 roadmap while preserving its source history in Git and its prior review document.
+Status: **REJECTED / SUPERSEDED on 2026-12-15.** This document is retained as historical context only. The owner-approved active direction is The Midnight Workspace in `P7_MIDNIGHT_WORKSPACE_SPEC.md`; do not resume this dashboard without an explicit reversal.
 
 ## Product concept
 
