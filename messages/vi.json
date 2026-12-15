@@ -380,9 +380,13 @@
       "introduction": "Một không gian để trực tiếp khám phá dự án, công nghệ và hành trình kỹ thuật của mình.",
       "helpHint": "Gõ `help` để xem các câu lệnh có sẵn.",
       "commandsLabel": "Các câu lệnh terminal có sẵn",
-      "commandLabel": "Xem trước câu lệnh",
-      "commandHint": "Đây là nền tảng hình ảnh đã được duyệt. Chức năng chạy lệnh sẽ được bổ sung ở lượt tương tác tiếp theo.",
-      "previewOnly": "Chỉ xem trước",
+      "commandLabel": "Câu lệnh",
+      "commandHint": "Enter để chạy · ↑/↓ xem lịch sử · Tab hoàn thành tiền tố hợp lệ.",
+      "executeLabel": "Chạy câu lệnh",
+      "emptyCommand": "Hãy nhập một câu lệnh hoặc chọn một gợi ý phía trên.",
+      "unknownCommandPrefix": "Không tìm thấy câu lệnh: ",
+      "unknownCommandSuffix": ". Gõ `help` để xem danh sách cho phép.",
+      "clearAnnouncement": "Đã xóa nội dung terminal. Lịch sử câu lệnh vẫn được giữ lại.",
       "commands": {
         "help": "Hiển thị các câu lệnh",
         "whoami": "Giới thiệu về mình",
@@ -392,6 +396,23 @@
         "research": "Nghiên cứu và khám phá",
         "contact": "Kết nối với mình",
         "clear": "Xóa nội dung terminal"
+      },
+      "responses": {
+        "helpTitle": "CÁC CÂU LỆNH KHẢ DỤNG",
+        "hiddenHint": "Một vài câu lệnh lúc nửa đêm được cố ý để bạn tự khám phá.",
+        "whoamiTitle": "DANH TÍNH",
+        "projectsTitle": "DỰ ÁN & NGHIÊN CỨU NỔI BẬT",
+        "skillsTitle": "BỘ CÔNG NGHỆ",
+        "journeyTitle": "HỌC TẬP & CỘT MỐC",
+        "researchTools": "Công cụ nghiên cứu",
+        "contactTitle": "KÊNH LIÊN HỆ CÔNG KHAI",
+        "sudoTitle": "KIỂM TRA QUYỀN HẠN",
+        "sudoDenied": "Quyền truy cập bị từ chối. Thử hay đấy, đồng đội lập trình :)",
+        "coffeeTitle": "DỊCH VỤ CÀ PHÊ",
+        "coffeeReady": "Cà phê đã được khởi tạo thành công.",
+        "coffeeEnergy": "Năng lượng lập trình viên đã hồi phục. +100 HP",
+        "pingTitle": "NHỊP ĐẬP NỬA ĐÊM",
+        "pingReply": "PONG. Nửa đêm rồi mà vẫn còn thức."
       }
     }
   },

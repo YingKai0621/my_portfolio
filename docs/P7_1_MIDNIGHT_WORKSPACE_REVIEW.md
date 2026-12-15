@@ -1,6 +1,6 @@
 # P7.1 — The Midnight Workspace review
 
-Status: implementation complete; awaiting owner visual approval. The command engine is not started.
+Status: visual foundation approved by the owner and superseded by the P7.2 terminal completion pass.
 
 ## Approved visual integration
 
@@ -43,6 +43,6 @@ Ignored evidence is stored under `artifacts/p7-midnight-workspace/`:
 - `midnight-workspace-interaction.mp4`
 - `browser-evidence.json`
 
-## Known limitation
+## Historical limitation
 
-The terminal is intentionally representative in P7.1: it accepts and displays a draft command but does not execute, navigate, clear output or simulate a shell. Those behaviors require explicit approval for the next iteration.
+At this checkpoint the terminal was intentionally representative: it accepted and displayed a draft command but did not execute, navigate or clear output. The owner subsequently approved the allowlisted P7.2 implementation documented in `P7_2_TERMINAL_REVIEW.md`; a real shell remains permanently prohibited.

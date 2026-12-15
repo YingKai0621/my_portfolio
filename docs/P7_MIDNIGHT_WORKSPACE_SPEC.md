@@ -1,29 +1,36 @@
 # P7 — The Midnight Workspace specification
 
-Status: active owner-approved P7.1 direction; visual review pending.
+Status: P7.2 implementation complete; final owner review pending.
 
 ## Product concept
 
-`THE PLAYGROUND.` is a cozy nighttime pixel-art developer workspace with one embedded HTML terminal. The approved A03 artwork is the visual source of truth. It includes the room, moonlit window, monitor bezel, lamp, books, developer, cat, steam and plants as one flattened image. The interface must not reconstruct, recolor or animate those elements.
+`THE PLAYGROUND.` is a cozy nighttime pixel-art developer workspace with one embedded HTML terminal. The approved A03 artwork is the visual source of truth. It includes the room, moonlit window, monitor bezel, lamp, books, developer, cat, steam and plants as one flattened image. The interface does not reconstruct, recolor or animate those elements.
 
-## P7.1 visual foundation
+## Visual foundation
 
 - Runtime artwork: `public/assets/playground/midnight-workspace.webp`, 1671×941.
 - Visual reference: `docs/reference/midnight-workspace-approved.png`.
 - Desktop uses a 1671:941 aspect-ratio wrapper. The title bar starts at approximately `46% / 21.3% / 41.8% / 3.1%`; terminal content starts at `41.5% / 27.4% / 46.1% / 44.7%`.
-- The painted monitor remains the only bezel. HTML surfaces are transparent or restrained dark overlays and must not cover the lamp, books, plant or foreground.
-- The terminal shows identity, welcome copy, a short introduction, the canonical command inventory and a stable editable prompt. Command selection only prepares the input and is explicitly labeled preview-only.
-- Mobile uses the same artwork as a cropped atmospheric illustration, followed by a separate full-width terminal. Desktop text is never simply scaled down.
-- English and Vietnamese are implemented together.
+- The painted monitor remains the only bezel. HTML surfaces are transparent or restrained dark overlays and do not cover the lamp, books, plant or foreground.
+- At widths up to 1100px the interface changes to the standalone terminal before embedded monitor text becomes too small. Narrow mobile screens use the same artwork as a cropped atmospheric illustration followed by that terminal.
+- English and Vietnamese share the same command identifiers with localized descriptions, responses, errors and hints.
 
-## Command boundary
+## Command engine
 
-P7.1 displays `help`, `whoami`, `projects`, `skills`, `journey`, `research`, `contact` and `clear`. It does not parse or execute them. A future iteration may add only an explicit allowlisted client-side parser after owner approval. It must never evaluate arbitrary input, invoke a shell or contact a backend service.
+P7.2 uses an explicit client-side allowlist. Public commands are `help`, `whoami`, `projects`, `skills`, `journey`, `research`, `contact` and `clear`; `sudo`, `coffee` and `ping` are undocumented Easter eggs. Responses reuse verified project, education, achievement, research, technology and public-contact content already present in the portfolio. Project case-study routes, the Research anchor, the Contact anchor, LinkedIn and GitHub are functional destinations.
 
-## Motion and accessibility
+The parser normalizes surrounding whitespace and letter case, but it never evaluates input, invokes a shell, performs an arbitrary request or treats visitor text as HTML. React renders unknown input as escaped text. Output is bounded to 24 exchanges and command recall to 40 entries. `clear` removes rendered output while preserving recall history.
 
-The room, developer, cat and steam are static. A CSS cursor is the only ambient motion. It runs only when reduced motion is not requested, the section is near the viewport and the document is visible. The terminal output is independently scrollable, the input retains a visible label and hint, command choices use native buttons, focus indicators remain visible and page scrolling stays native.
+## Interaction and accessibility
+
+- A native labeled form provides Enter submission and a visible submit control. The native input caret remains immediately after the draft command.
+- Up/down arrows recall command history. Tab completes a recognized allowlisted prefix only when it can make progress; otherwise native Tab navigation is preserved.
+- The eight visible suggestions are native buttons and execute directly. The terminal never steals focus on section entry.
+- One shared state owner feeds the desktop and standalone surfaces, so draft text, output and recall history survive responsive breakpoint changes.
+- Output scrolls independently from the stable prompt. A thin, low-chroma scrollbar uses standard `scrollbar-color` and `scrollbar-width` with a guarded WebKit fallback.
+- One centralized polite live region announces new output without duplicating announcements across the two responsive surfaces.
+- The artwork is static. No custom animation loop was added; the browser-managed native caret replaces the earlier decorative CSS cursor. Reduced-motion and normal document scrolling remain intact.
 
 ## Prohibited scope
 
-No Engineering Lab dashboard, backend diagram, request visualizer, scenario/status panels, Canvas, Three.js, WebGL, GLB, new animation engine, dependency, pinned scroll, real shell or fake execution state. Historical implementations remain recoverable through Git and must not be remounted silently.
+No Engineering Lab dashboard, backend diagram, request simulator, Canvas, Three.js, WebGL, GLB, new animation engine, dependency, pinned scroll, real shell, backend service, arbitrary JavaScript execution or arbitrary network request. Historical implementations remain recoverable through Git and are not remounted.

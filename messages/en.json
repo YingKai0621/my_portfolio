@@ -380,9 +380,13 @@
       "introduction": "A hands-on space to explore my projects, tech stack and engineering journey.",
       "helpHint": "Type `help` to see available commands.",
       "commandsLabel": "Available terminal commands",
-      "commandLabel": "Command preview",
-      "commandHint": "This is the approved visual foundation. Command execution will be added in the next interaction pass.",
-      "previewOnly": "Preview only",
+      "commandLabel": "Command",
+      "commandHint": "Enter runs a command · ↑/↓ recalls history · Tab completes a recognized prefix.",
+      "executeLabel": "Run command",
+      "emptyCommand": "Enter a command or choose one of the suggestions above.",
+      "unknownCommandPrefix": "Command not found: ",
+      "unknownCommandSuffix": ". Type `help` to see the allowlist.",
+      "clearAnnouncement": "Terminal output cleared. Command history is still available.",
       "commands": {
         "help": "Show available commands",
         "whoami": "About me",
@@ -392,6 +396,23 @@
         "research": "Research and exploration",
         "contact": "Get in touch",
         "clear": "Clear the terminal"
+      },
+      "responses": {
+        "helpTitle": "AVAILABLE COMMANDS",
+        "hiddenHint": "A few midnight commands are intentionally left undocumented.",
+        "whoamiTitle": "IDENTITY",
+        "projectsTitle": "SELECTED WORK & RESEARCH",
+        "skillsTitle": "TECHNOLOGY STACK",
+        "journeyTitle": "LEARNING & MILESTONES",
+        "researchTools": "Research tools",
+        "contactTitle": "PUBLIC CONTACTS",
+        "sudoTitle": "PERMISSION CHECK",
+        "sudoDenied": "Permission denied. Nice try, fellow developer :)",
+        "coffeeTitle": "COFFEE SERVICE",
+        "coffeeReady": "Coffee initialized successfully.",
+        "coffeeEnergy": "Developer energy restored. +100 HP",
+        "pingTitle": "MIDNIGHT HEARTBEAT",
+        "pingReply": "PONG. Still awake at midnight."
       }
     }
   },
