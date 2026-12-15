@@ -11,6 +11,7 @@ Status: implementation and scoped validation complete; awaiting final owner appr
 - Kept one state owner above desktop and standalone surfaces so draft, output and recall survive breakpoint changes.
 - Replaced the right-edge decorative cursor with the native input caret; added a stable labeled form, visible submit control, independent output scrolling, centralized polite announcements and a thin low-chroma scrollbar.
 - Moved the standalone terminal breakpoint to 1100px after tablet inspection; artwork registration remains unchanged on wider desktop layouts.
+- Closed a client-hydration submission gap discovered during owner testing. Terminal controls now remain disabled in server-rendered HTML until React is ready, and the input handles physical Enter explicitly with IME-safe guards before native implicit submission can occur.
 
 ## Validation evidence
 
@@ -21,6 +22,8 @@ Clean-profile Chrome/CDP results are stored in ignored `artifacts/p7-2-terminal/
 - `terminal-interaction.mp4`
 - `browser-evidence.json`
 
+The blocking submission regression and fix are additionally documented by ignored evidence in `artifacts/p7-2-terminal-submit-bug/`.
+
 Observed results:
 
 - All public commands (`help`, `whoami`, `projects`, `skills`, `journey`, `research`, `contact`, `clear`) and Easter eggs (`sudo`, `coffee`, `ping`) returned the intended localized response.
@@ -30,6 +33,10 @@ Observed results:
 - A `jour` draft and existing output survived the live desktop-to-800px responsive switch.
 - At 1920×1200 EN, 1024×900 EN, 390×844 VI and 1440×1000 reduced motion, exactly one terminal surface/input was visible, the prompt stayed outside the independently scrolling output and no document-level horizontal overflow appeared.
 - The Next development badge reported `data-error=false`. No application exception or hydration error occurred. Directly jumping to the below-fold P7 artwork produced Next's development-only image LCP advisory; reduced-motion emulation produced Motion's expected informational warning.
+- Before the fix, a clean Chrome profile with client chunks blocked reproduced native GET submission: Enter changed `/en?probe=unhydrated#playground` to `/en?command=help#playground`, created a second document request and reset the document time origin. The fully hydrated route did call React's submit handler and set `defaultPrevented=true`, isolating the cause to the pre-hydration/stale-chunk window rather than the command parser.
+- After the fix, physical CDP keyboard Enter, a real pointer click on the visible submit button and a real pointer click on the `projects` suggestion all execute without a document request or frame navigation on desktop EN and mobile VI. URL, document marker and time origin remain stable; Enter retains the page scroll position and appends output without erasing earlier entries.
+- Chrome IME composition was exercised through the browser input domain on both layouts: the composing Enter event reported `isComposing=true`, was prevented, preserved the draft and did not append an output entry.
+- With all Next client chunks deliberately blocked, the server-rendered input and command buttons remain disabled and Enter cannot trigger a native `?command=` navigation. Once hydration completes, the controls enable normally.
 - `npm.cmd run typecheck`: passed.
 - `npm.cmd run lint`: passed.
 - `git diff --check`: passed.

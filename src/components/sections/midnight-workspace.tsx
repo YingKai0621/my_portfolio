@@ -84,6 +84,7 @@ type TerminalRun = {
 
 type TerminalSurfaceProps = {
   copy: MidnightWorkspaceCopy;
+  interactiveReady: boolean;
   commandDraft: string;
   entries: TerminalRun[];
   showWelcome: boolean;
@@ -158,6 +159,7 @@ function TerminalResponseView({ response }: { response: TerminalResponse }) {
 
 function TerminalSurface({
   copy,
+  interactiveReady,
   commandDraft,
   entries,
   showWelcome,
@@ -210,6 +212,7 @@ function TerminalSurface({
                     <dt>
                       <button
                         type="button"
+                        disabled={!interactiveReady}
                         onClick={() => onSuggestionExecute(item.command)}
                       >
                         {item.command}
@@ -243,7 +246,11 @@ function TerminalSurface({
           ))}
         </div>
 
-        <form className="midnight-command-entry" onSubmit={onCommandSubmit}>
+        <form
+          className="midnight-command-entry"
+          aria-busy={!interactiveReady}
+          onSubmit={onCommandSubmit}
+        >
           <label className="midnight-command-label" htmlFor={inputId}>
             {copy.commandLabel}
           </label>
@@ -252,6 +259,7 @@ function TerminalSurface({
             <input
               id={inputId}
               name="command"
+              disabled={!interactiveReady}
               value={commandDraft}
               onChange={(event) => onCommandDraftChange(event.target.value)}
               onKeyDown={onCommandKeyDown}
@@ -263,7 +271,11 @@ function TerminalSurface({
               enterKeyHint="send"
               maxLength={80}
             />
-            <button type="submit" aria-label={copy.executeLabel}>
+            <button
+              type="submit"
+              aria-label={copy.executeLabel}
+              disabled={!interactiveReady}
+            >
               ↵
             </button>
           </div>
@@ -298,6 +310,12 @@ export function MidnightWorkspace({ copy }: MidnightWorkspaceProps) {
   const [outputRevision, setOutputRevision] = useState(0);
   const [announcement, setAnnouncement] = useState("");
   const [ambientActive, setAmbientActive] = useState(false);
+  const [interactiveReady, setInteractiveReady] = useState(false);
+
+  useEffect(() => {
+    const frame = window.requestAnimationFrame(() => setInteractiveReady(true));
+    return () => window.cancelAnimationFrame(frame);
+  }, []);
 
   useEffect(() => {
     const root = rootRef.current;
@@ -401,6 +419,15 @@ export function MidnightWorkspace({ copy }: MidnightWorkspaceProps) {
   };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+
+      if (event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229) return;
+
+      executeCommand(commandDraft);
+      return;
+    }
+
     if (event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229) return;
 
     if (event.key === "ArrowUp" && !event.altKey && !event.ctrlKey && !event.metaKey) {
@@ -453,6 +480,7 @@ export function MidnightWorkspace({ copy }: MidnightWorkspaceProps) {
 
   const sharedSurfaceProps = {
     copy,
+    interactiveReady,
     commandDraft,
     entries,
     showWelcome,
