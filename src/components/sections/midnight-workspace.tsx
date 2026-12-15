@@ -2,7 +2,6 @@
 
 import Image from "next/image";
 import {
-  type FormEvent,
   type KeyboardEvent,
   useEffect,
   useId,
@@ -84,13 +83,12 @@ type TerminalRun = {
 
 type TerminalSurfaceProps = {
   copy: MidnightWorkspaceCopy;
-  interactiveReady: boolean;
   commandDraft: string;
   entries: TerminalRun[];
   showWelcome: boolean;
   outputRevision: number;
   onCommandDraftChange: (value: string) => void;
-  onCommandSubmit: (event: FormEvent<HTMLFormElement>) => void;
+  onCommandExecute: (value: string) => void;
   onCommandKeyDown: (event: KeyboardEvent<HTMLInputElement>) => void;
   onSuggestionExecute: (command: (typeof PUBLIC_COMMANDS)[number]) => void;
   mobile?: boolean;
@@ -159,13 +157,12 @@ function TerminalResponseView({ response }: { response: TerminalResponse }) {
 
 function TerminalSurface({
   copy,
-  interactiveReady,
   commandDraft,
   entries,
   showWelcome,
   outputRevision,
   onCommandDraftChange,
-  onCommandSubmit,
+  onCommandExecute,
   onCommandKeyDown,
   onSuggestionExecute,
   mobile = false,
@@ -212,7 +209,6 @@ function TerminalSurface({
                     <dt>
                       <button
                         type="button"
-                        disabled={!interactiveReady}
                         onClick={() => onSuggestionExecute(item.command)}
                       >
                         {item.command}
@@ -246,11 +242,7 @@ function TerminalSurface({
           ))}
         </div>
 
-        <form
-          className="midnight-command-entry"
-          aria-busy={!interactiveReady}
-          onSubmit={onCommandSubmit}
-        >
+        <div className="midnight-command-entry">
           <label className="midnight-command-label" htmlFor={inputId}>
             {copy.commandLabel}
           </label>
@@ -259,7 +251,6 @@ function TerminalSurface({
             <input
               id={inputId}
               name="command"
-              disabled={!interactiveReady}
               value={commandDraft}
               onChange={(event) => onCommandDraftChange(event.target.value)}
               onKeyDown={onCommandKeyDown}
@@ -272,9 +263,9 @@ function TerminalSurface({
               maxLength={80}
             />
             <button
-              type="submit"
+              type="button"
               aria-label={copy.executeLabel}
-              disabled={!interactiveReady}
+              onClick={() => onCommandExecute(commandDraft)}
             >
               ↵
             </button>
@@ -282,7 +273,7 @@ function TerminalSurface({
           <p id={hintId} className="midnight-command-hint">
             {copy.commandHint}
           </p>
-        </form>
+        </div>
       </div>
     </div>
   );
@@ -310,12 +301,6 @@ export function MidnightWorkspace({ copy }: MidnightWorkspaceProps) {
   const [outputRevision, setOutputRevision] = useState(0);
   const [announcement, setAnnouncement] = useState("");
   const [ambientActive, setAmbientActive] = useState(false);
-  const [interactiveReady, setInteractiveReady] = useState(false);
-
-  useEffect(() => {
-    const frame = window.requestAnimationFrame(() => setInteractiveReady(true));
-    return () => window.cancelAnimationFrame(frame);
-  }, []);
 
   useEffect(() => {
     const root = rootRef.current;
@@ -413,11 +398,6 @@ export function MidnightWorkspace({ copy }: MidnightWorkspaceProps) {
     setOutputRevision((revision) => revision + 1);
   };
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    executeCommand(commandDraft);
-  };
-
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     if (event.key === "Enter") {
       event.preventDefault();
@@ -480,13 +460,12 @@ export function MidnightWorkspace({ copy }: MidnightWorkspaceProps) {
 
   const sharedSurfaceProps = {
     copy,
-    interactiveReady,
     commandDraft,
     entries,
     showWelcome,
     outputRevision,
     onCommandDraftChange: updateDraft,
-    onCommandSubmit: handleSubmit,
+    onCommandExecute: executeCommand,
     onCommandKeyDown: handleKeyDown,
     onSuggestionExecute: executeCommand,
   };
