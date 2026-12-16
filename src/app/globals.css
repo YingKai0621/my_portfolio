@@ -4663,3 +4663,393 @@ html.has-s01-background-only .identity-bar { visibility: hidden; }
     grid-template-columns: 5.4rem minmax(0, 1fr);
   }
 }
+
+/* P8 — Beyond the Horizon / static composition foundation */
+.beyond-horizon {
+  position: relative;
+  overflow: clip;
+  background: #060a11;
+  color: var(--bone);
+}
+
+.beyond-horizon-stage {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  min-block-size: 46rem;
+  block-size: clamp(46rem, 56.35vw, 68rem);
+  align-items: center;
+  overflow: hidden;
+}
+
+.beyond-horizon-art,
+.beyond-horizon-scene {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.beyond-horizon-art {
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.beyond-horizon-scene { display: block; }
+.beyond-horizon-scene--mobile { display: none; }
+.beyond-horizon-scene--static,
+.beyond-horizon-scene--dynamic {
+  transition: opacity 700ms ease;
+}
+.beyond-horizon-scene--dynamic { opacity: 0; }
+.beyond-horizon-art[data-ready="true"] .beyond-horizon-scene--static { opacity: 0; }
+.beyond-horizon-art[data-ready="true"] .beyond-horizon-scene--dynamic { opacity: 1; }
+
+.beyond-horizon-art::after {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    linear-gradient(90deg, rgb(3 7 13 / .05) 0 38%, rgb(3 7 13 / .18) 53%, rgb(3 7 13 / .54) 100%),
+    linear-gradient(180deg, rgb(2 5 10 / .12), transparent 35%, rgb(2 5 10 / .16));
+  content: "";
+}
+
+.beyond-horizon-copy {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  justify-items: center;
+  inline-size: min(48vw, 50rem);
+  margin-inline: auto clamp(2rem, 6vw, 8rem);
+  padding-block: 2rem;
+  text-align: center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .beyond-horizon[data-motion="no-preference"] .beyond-horizon-copy {
+    transition: opacity 900ms ease, transform 900ms cubic-bezier(.22, 1, .36, 1);
+  }
+
+  .beyond-horizon[data-motion="no-preference"][data-entered="false"] .beyond-horizon-copy {
+    opacity: .72;
+    transform: translateY(.55rem);
+  }
+}
+
+.beyond-horizon-label {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin: 0;
+  color: rgb(232 243 246 / .82);
+  font-family: var(--font-jetbrains-mono), monospace;
+  font-size: clamp(.68rem, .75vw, .82rem);
+  letter-spacing: .34em;
+  text-transform: uppercase;
+}
+
+.beyond-horizon-label::before,
+.beyond-horizon-label::after {
+  inline-size: clamp(2.5rem, 4vw, 4rem);
+  block-size: 1px;
+  background: rgb(232 243 246 / .42);
+  content: "";
+}
+
+.beyond-horizon-copy h2 {
+  margin: clamp(1.1rem, 2vw, 1.8rem) 0 0;
+  font-family: var(--font-cormorant-garamond), Georgia, serif;
+  font-size: clamp(4.4rem, 7.1vw, 8.5rem);
+  font-weight: 500;
+  letter-spacing: -.055em;
+  line-height: .82;
+  text-wrap: balance;
+}
+
+.beyond-horizon-copy h2 span,
+.beyond-horizon-copy h2 em { font-style: italic; }
+
+.beyond-horizon-copy h2 em {
+  color: #b9e8f5;
+  text-shadow: 0 0 2.5rem rgb(27 166 205 / .14);
+}
+
+.beyond-horizon-description {
+  max-inline-size: 38ch;
+  margin: clamp(1.5rem, 2.25vw, 2.4rem) 0 0;
+  color: rgb(232 243 246 / .88);
+  font-size: clamp(1rem, 1.35vw, 1.28rem);
+  letter-spacing: .08em;
+  line-height: 1.7;
+  text-wrap: balance;
+}
+
+.beyond-horizon-links {
+  display: flex;
+  gap: clamp(1.25rem, 2.4vw, 2.4rem);
+  margin-block-start: clamp(1.5rem, 2.25vw, 2.3rem);
+}
+
+.beyond-horizon-links a {
+  display: inline-grid;
+  min-inline-size: 2.75rem;
+  min-block-size: 2.75rem;
+  place-items: center;
+  color: rgb(232 243 246 / .88);
+  text-decoration: none;
+  transition: color 180ms ease, filter 180ms ease, transform 180ms ease;
+}
+
+.beyond-horizon-links a:hover {
+  color: #fff;
+  filter: brightness(1.16);
+  transform: translateY(-.2rem);
+}
+
+.beyond-horizon-links a:focus-visible {
+  border-radius: .25rem;
+  outline: 2px solid var(--focus);
+  outline-offset: .35rem;
+}
+
+.beyond-horizon-motion-control {
+  display: inline-flex;
+  min-block-size: 2.75rem;
+  align-items: center;
+  gap: .45rem;
+  margin-block-start: 1.1rem;
+  border: 0;
+  padding: .35rem .2rem;
+  background: transparent;
+  color: rgb(232 243 246 / .64);
+  font: 500 .72rem/1.35 var(--font-jetbrains-mono), monospace;
+  letter-spacing: .06em;
+  cursor: pointer;
+  transition: color 180ms ease, transform 180ms ease;
+}
+
+.beyond-horizon-motion-control:hover {
+  color: var(--bone);
+  transform: translateY(-.1rem);
+}
+
+.beyond-horizon-motion-control:focus-visible {
+  border-radius: .2rem;
+  outline: 2px solid var(--focus);
+  outline-offset: .25rem;
+}
+
+.beyond-horizon-water-strip,
+.beyond-horizon-reflection,
+.beyond-horizon-ripples,
+.beyond-horizon-star {
+  animation-play-state: paused;
+}
+
+.beyond-horizon-water-strip {
+  opacity: .18;
+  transform-box: fill-box;
+  transform-origin: center;
+  will-change: transform, opacity;
+}
+
+.beyond-horizon-water-strip--far {
+  animation: beyond-horizon-water-far 11s ease-in-out infinite alternate;
+  opacity: .13;
+}
+
+.beyond-horizon-water-strip--middle {
+  animation: beyond-horizon-water-middle 8.5s ease-in-out infinite alternate;
+  opacity: .16;
+}
+
+.beyond-horizon-water-strip--near {
+  animation: beyond-horizon-water-near 6.8s ease-in-out infinite alternate;
+  opacity: .2;
+}
+
+.beyond-horizon-reflection {
+  animation: beyond-horizon-reflection 7.2s ease-in-out infinite alternate;
+  transform-box: fill-box;
+  transform-origin: center top;
+  will-change: transform, opacity;
+}
+
+.beyond-horizon-ripples {
+  animation: beyond-horizon-ripples 6.5s ease-out infinite;
+  fill: none;
+  opacity: 0;
+  stroke: rgb(171 229 244 / .5);
+  stroke-dasharray: 170 44 88 56;
+  stroke-linecap: round;
+  stroke-width: 1.1;
+  transform-box: fill-box;
+  transform-origin: center;
+  will-change: transform, opacity;
+}
+
+.beyond-horizon-ripples path:last-child { opacity: .52; }
+
+.beyond-horizon-star {
+  fill: #eaf8ff;
+  opacity: .35;
+  animation: beyond-horizon-star var(--star-duration) ease-in-out var(--star-delay) infinite alternate;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.beyond-horizon-star--1 { fill: #bfdff5; }
+.beyond-horizon-star--2 { fill: #fff8e8; }
+.beyond-horizon-star--3 { opacity: .25; }
+
+.beyond-horizon[data-ambient="paused"] .beyond-horizon-water-strip,
+.beyond-horizon[data-ambient="paused"] .beyond-horizon-reflection,
+.beyond-horizon[data-ambient="paused"] .beyond-horizon-ripples,
+.beyond-horizon[data-ambient="paused"] .beyond-horizon-star {
+  animation-play-state: paused;
+}
+
+.beyond-horizon[data-ambient="running"] .beyond-horizon-water-strip,
+.beyond-horizon[data-ambient="running"] .beyond-horizon-reflection,
+.beyond-horizon[data-ambient="running"] .beyond-horizon-ripples,
+.beyond-horizon[data-ambient="running"] .beyond-horizon-star {
+  animation-play-state: running;
+}
+
+.beyond-horizon-meteor {
+  --meteor-left: 13%;
+  --meteor-top: 15%;
+  --meteor-angle: 145deg;
+  position: absolute;
+  inset-block-start: var(--meteor-top);
+  inset-inline-start: var(--meteor-left);
+  z-index: 2;
+  display: block;
+  inline-size: clamp(5rem, 9vw, 9rem);
+  block-size: 1px;
+  border-radius: 100%;
+  background: linear-gradient(90deg, transparent, rgb(191 229 246 / .28) 45%, rgb(255 248 226 / .92));
+  box-shadow: .2rem 0 .5rem rgb(188 229 247 / .28);
+  opacity: 0;
+  pointer-events: none;
+  transform: rotate(var(--meteor-angle));
+  transform-origin: right center;
+  will-change: opacity, transform;
+}
+
+.beyond-horizon-meteor::after {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-end: -.12rem;
+  inline-size: .24rem;
+  block-size: .24rem;
+  border-radius: 50%;
+  background: #fff9e9;
+  box-shadow: 0 0 .75rem .2rem rgb(255 236 198 / .62);
+  content: "";
+  transform: translateY(-50%);
+}
+
+.beyond-horizon-meteor[data-active="true"] {
+  animation: beyond-horizon-meteor 1.35s cubic-bezier(.2, .65, .3, 1) both;
+}
+
+@keyframes beyond-horizon-water-far {
+  from { transform: translate3d(-2px, 0, 0) scaleX(1.003); filter: brightness(.98); }
+  to { transform: translate3d(3px, .4px, 0) scaleX(1.006); filter: brightness(1.035); }
+}
+
+@keyframes beyond-horizon-water-middle {
+  from { transform: translate3d(3px, 0, 0) scaleX(1.005); filter: brightness(.97); }
+  to { transform: translate3d(-4px, .7px, 0) scaleX(1.009); filter: brightness(1.04); }
+}
+
+@keyframes beyond-horizon-water-near {
+  from { transform: translate3d(-5px, 0, 0) scaleX(1.008); filter: brightness(.96); }
+  to { transform: translate3d(5px, 1px, 0) scaleX(1.014); filter: brightness(1.045); }
+}
+
+@keyframes beyond-horizon-reflection {
+  from { opacity: .92; transform: translate3d(-1.5px, 0, 0) scaleX(1.004); }
+  to { opacity: .78; transform: translate3d(2px, .8px, 0) scaleX(.994); }
+}
+
+@keyframes beyond-horizon-ripples {
+  0% { opacity: 0; transform: scaleX(.84) translateY(-1px); }
+  24% { opacity: .3; }
+  78% { opacity: .11; }
+  100% { opacity: 0; transform: scaleX(1.16) translateY(2px); }
+}
+
+@keyframes beyond-horizon-star {
+  from { opacity: .18; transform: scale(.78); }
+  54% { opacity: .46; }
+  to { opacity: .82; transform: scale(1.22); }
+}
+
+@keyframes beyond-horizon-meteor {
+  0% { opacity: 0; transform: rotate(var(--meteor-angle)) translate3d(-1.5rem, 0, 0) scaleX(.55); }
+  18% { opacity: .95; }
+  72% { opacity: .72; }
+  100% { opacity: 0; transform: rotate(var(--meteor-angle)) translate3d(8rem, 0, 0) scaleX(1.08); }
+}
+
+@media (max-width: 767px) {
+  .beyond-horizon-stage {
+    display: flex;
+    min-block-size: 0;
+    block-size: auto;
+    flex-direction: column;
+    overflow: visible;
+  }
+
+  .beyond-horizon-copy {
+    order: 1;
+    inline-size: 100%;
+    margin: 0;
+    padding: clamp(3.5rem, 14vw, 5rem) 1.25rem clamp(2rem, 8vw, 3rem);
+    background: #060a11;
+  }
+
+  .beyond-horizon-copy h2 {
+    font-size: clamp(3.75rem, 17vw, 6.25rem);
+    line-height: .88;
+  }
+
+  .beyond-horizon-copy h2 span,
+  .beyond-horizon-copy h2 em { display: block; }
+
+  .beyond-horizon-description {
+    max-inline-size: 34ch;
+    font-size: 1rem;
+    letter-spacing: .025em;
+    line-height: 1.7;
+  }
+
+  .beyond-horizon-art {
+    position: relative;
+    inset: auto;
+    z-index: 0;
+    order: 2;
+    inline-size: 100%;
+    aspect-ratio: 650 / 826;
+    max-block-size: 90svh;
+  }
+
+  .beyond-horizon-art::after {
+    background: linear-gradient(180deg, #060a11 0, transparent 10%, transparent 88%, rgb(2 5 10 / .25));
+  }
+
+  .beyond-horizon-scene--desktop { display: none; }
+  .beyond-horizon-scene--mobile { display: block; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .beyond-horizon-scene--static,
+  .beyond-horizon-scene--dynamic { transition: none; }
+  .beyond-horizon-links a { transition: color 180ms ease, filter 180ms ease; }
+  .beyond-horizon-links a:hover { transform: none; }
+  .beyond-horizon-motion-control { display: none; }
+}

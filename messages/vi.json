@@ -456,10 +456,16 @@
     }
   },
   "Contact": {
-    "label": "Liên hệ",
-    "heading": "CÙNG TẠO RA NHỮNG ĐIỀU CÓ Ý NGHĨA.",
-    "description": "Nếu bạn muốn trao đổi về cơ hội thực tập hoặc một dự án hợp tác phù hợp, hãy kết nối với mình qua các hồ sơ nghề nghiệp đã xác thực.",
-    "linksLabel": "Liên kết liên hệ nghề nghiệp"
+    "label": "LIÊN HỆ",
+    "heading": "Cùng kết nối.",
+    "headingLead": "Cùng",
+    "headingAccent": "kết nối.",
+    "description": "Mình luôn sẵn sàng đón nhận cơ hội thực tập, hợp tác hoặc đơn giản là một cuộc trò chuyện về công nghệ.",
+    "linksLabel": "Liên kết liên hệ nghề nghiệp",
+    "githubLabel": "Truy cập hồ sơ GitHub của Lương Khương Duy",
+    "linkedinLabel": "Truy cập hồ sơ LinkedIn của Lương Khương Duy",
+    "pauseMotion": "Tạm dừng chuyển động nền",
+    "resumeMotion": "Tiếp tục chuyển động nền"
   },
   "Dock": {
     "label": "Điều hướng chính",

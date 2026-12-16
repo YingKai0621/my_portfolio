@@ -456,10 +456,16 @@
     }
   },
   "Contact": {
-    "label": "Contact",
-    "heading": "LET'S BUILD SOMETHING MEANINGFUL.",
-    "description": "For internship opportunities and thoughtful collaborations, connect with me through my verified professional profiles.",
-    "linksLabel": "Professional contact links"
+    "label": "CONTACT",
+    "heading": "Let's Connect.",
+    "headingLead": "Let's",
+    "headingAccent": "Connect.",
+    "description": "Open to internship opportunities, collaborations or just a tech chat.",
+    "linksLabel": "Professional contact links",
+    "githubLabel": "Visit Luong Khuong Duy's GitHub profile",
+    "linkedinLabel": "Visit Luong Khuong Duy's LinkedIn profile",
+    "pauseMotion": "Pause ambient animation",
+    "resumeMotion": "Resume ambient animation"
   },
   "Dock": {
     "label": "Main navigation",

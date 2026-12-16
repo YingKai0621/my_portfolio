@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import {
   Be_Vietnam_Pro,
+  Cormorant_Garamond,
   JetBrains_Mono,
   Space_Grotesk,
 } from "next/font/google";
@@ -24,6 +25,14 @@ const displayFont = Space_Grotesk({
   subsets: ["latin", "vietnamese"],
   display: "swap",
   variable: "--font-space-grotesk",
+});
+
+const editorialFont = Cormorant_Garamond({
+  subsets: ["latin", "vietnamese"],
+  weight: ["500", "600"],
+  style: ["normal", "italic"],
+  display: "swap",
+  variable: "--font-cormorant-garamond",
 });
 
 const monoFont = JetBrains_Mono({
@@ -86,6 +95,7 @@ export default async function LocaleLayout({
       className={cn(
         bodyFont.variable,
         displayFont.variable,
+        editorialFont.variable,
         monoFont.variable,
       )}
       data-scroll-behavior="smooth"
