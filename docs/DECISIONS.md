@@ -310,6 +310,13 @@
 - `boot`, `cat`, `robot`, `moon`, `sunrise`, `midnight` and `time` extend the hidden localized command set. They remain allowlisted client responses and scene controls—not a shell, backend or arbitrary evaluator.
 - A clean Chrome comparison confirmed a development-only host difference: `localhost` hydrated, while `127.0.0.1` showed static HTML without mounted handlers because Next blocked the unapproved dev origin. `allowedDevOrigins` now includes the loopback IP; both hosts execute typing, Enter, the button and suggestions without navigation. This fixes client initialization without modifying the accepted Enter handler or adding readiness gates.
 
+## P7.3.1 True Living Workspace (2026-12-16; owner review pending)
+
+- Runtime inspection confirmed that the P7.3 assets decoded, React hydrated, `data-ambient` was running, reduced motion was false and CSS animations had advancing computed values. The perceived failure was visual: movement used very small sprites with roughly 1–2% local displacement/low contrast, while daybreak did not begin until 60 seconds. There was no production console, chunk or image-load error behind the static appearance.
+- The visible-time timeline now holds Midnight for 25 seconds, crossfades for 20 seconds and remains in Morning after 45 seconds. The observer starts timing only after at least 8% of the workspace is visible; the document visibility state, user pause and reduced-motion preference stop both time accumulation and ambient animation.
+- Existing steam/cat assets and hardware masks remain the factual visual foundation. Original CSS pixel layers add irregular blinking, localized leaf highlights, independent star/city timings, clipped cloud drift and Morning bird flight. Painted birds are visually replaced inside localized sky patches before animated birds appear, avoiding simultaneous static/animated duplicates. No room regeneration, WebGL, dependency or whole-character transform is used.
+- A persistent localized pause/resume control is retained because the ambience runs longer than five seconds. The accepted P7.2 input, Enter/IME guard, suggestions, history and output architecture remain unchanged; every decorative layer remains pointer-inert.
+
 ## Primary references
 - P2 Aceternity component references: https://ui.aceternity.com/components/background-cubes-grid ; https://ui.aceternity.com/components/encrypted-text ; https://ui.aceternity.com/components/layout-text-flip ; https://ui.aceternity.com/components/floating-dock . Free component usage/licensing guidance: https://ui.aceternity.com/components and https://ui.aceternity.com/licence .
 - Owner CV and personal discovery provided in conversation; facts reproduced in CONTENT.md. Original CV intentionally not bundled.

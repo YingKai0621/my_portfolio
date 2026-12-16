@@ -84,6 +84,8 @@ type MidnightWorkspaceCopy = {
   unknownCommandPrefix: string;
   unknownCommandSuffix: string;
   clearAnnouncement: string;
+  pauseAmbient: string;
+  resumeAmbient: string;
   sceneLabels: Record<ScenePhase, string>;
   commands: CommandCopy[];
   responses: Record<Exclude<TerminalCommand, "clear">, TerminalResponse>;
@@ -354,7 +356,8 @@ export function MidnightWorkspace({ copy }: MidnightWorkspaceProps) {
   const [showWelcome, setShowWelcome] = useState(true);
   const [outputRevision, setOutputRevision] = useState(0);
   const [announcement, setAnnouncement] = useState("");
-  const [ambientActive, setAmbientActive] = useState(false);
+  const [ambientEligible, setAmbientEligible] = useState(false);
+  const [ambientPausedByUser, setAmbientPausedByUser] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
   const [ambientAssetsReady, setAmbientAssetsReady] = useState(false);
   const [automaticElapsed, setAutomaticElapsed] = useState(0);
@@ -363,6 +366,7 @@ export function MidnightWorkspace({ copy }: MidnightWorkspaceProps) {
   const [catReaction, setCatReaction] = useState(false);
   const coffeeTimer = useRef<number | null>(null);
   const catTimer = useRef<number | null>(null);
+  const ambientActive = ambientEligible && !ambientPausedByUser;
 
   useEffect(() => {
     const root = rootRef.current;
@@ -373,17 +377,17 @@ export function MidnightWorkspace({ copy }: MidnightWorkspaceProps) {
 
     const updateAmbientState = () => {
       setReducedMotion(motionQuery.matches);
-      setAmbientActive(
+      setAmbientEligible(
         inView && document.visibilityState === "visible" && !motionQuery.matches,
       );
     };
 
     const observer = new IntersectionObserver(
       ([entry]) => {
-        inView = entry.isIntersecting;
+        inView = entry.isIntersecting && entry.intersectionRatio >= 0.08;
         updateAmbientState();
       },
-      { rootMargin: "160px 0px" },
+      { threshold: [0, 0.08] },
     );
 
     observer.observe(root);
@@ -408,6 +412,17 @@ export function MidnightWorkspace({ copy }: MidnightWorkspaceProps) {
     const sources = [
       "/assets/playground/living/midnight-ambient.webp",
       "/assets/playground/living/morning-ambient.webp",
+      "/assets/playground/living/midnight-cat-rest.webp",
+      "/assets/playground/living/midnight-cat-inhale.webp",
+      "/assets/playground/living/morning-cat-rest.webp",
+      "/assets/playground/living/morning-cat-inhale.webp",
+      ...(["midnight", "morning"] as const).flatMap((scene) =>
+        [0, 1, 2, 3].map((frame) =>
+          `/assets/playground/living/${scene}-steam-${frame}.png`
+        )
+      ),
+      "/assets/playground/living/keyboard-rgb-mask.png",
+      "/assets/playground/living/mouse-rgb-mask.png",
     ];
 
     Promise.all(
@@ -438,11 +453,11 @@ export function MidnightWorkspace({ copy }: MidnightWorkspaceProps) {
       const delta = now - lastTick;
       lastTick = now;
       setAutomaticElapsed((elapsed) => {
-        if (elapsed >= 90_000) {
+        if (elapsed >= 45_000) {
           window.clearInterval(interval);
           return elapsed;
         }
-        return Math.min(90_000, elapsed + delta);
+        return Math.min(45_000, elapsed + delta);
       });
     }, 500);
 
@@ -457,7 +472,7 @@ export function MidnightWorkspace({ copy }: MidnightWorkspaceProps) {
     [],
   );
 
-  const automaticProgress = Math.max(0, Math.min(1, (automaticElapsed - 60_000) / 30_000));
+  const automaticProgress = Math.max(0, Math.min(1, (automaticElapsed - 25_000) / 20_000));
   const sceneProgress = manualScene === "morning"
     ? 1
     : manualScene === "midnight"
@@ -649,11 +664,14 @@ export function MidnightWorkspace({ copy }: MidnightWorkspaceProps) {
       ref={rootRef}
       className="midnight-workspace"
       data-ambient={ambientActive ? "running" : "paused"}
+      data-assets-ready={ambientAssetsReady ? "true" : "false"}
       data-coffee-reaction={coffeeReaction ? "active" : "idle"}
       data-cat-reaction={catReaction ? "active" : "idle"}
       data-scene={scenePhase}
       data-visible-seconds={Math.floor(automaticElapsed / 1_000)}
       data-reduced-motion={reducedMotion ? "true" : "false"}
+      data-manual-scene={manualScene ?? "automatic"}
+      data-user-paused={ambientPausedByUser ? "true" : "false"}
       style={sceneStyle}
     >
       <div className="midnight-scene">
@@ -728,10 +746,33 @@ export function MidnightWorkspace({ copy }: MidnightWorkspaceProps) {
 
             <div className="midnight-keyboard-rgb" />
             <div className="midnight-mouse-rgb" />
-            <div className="midnight-window-accents">
+            <div className="midnight-character-idle">
+              <span className="midnight-character-eyelid" />
+            </div>
+            <div className="midnight-plant-motion">
+              <span className="is-canopy-left" />
+              <span className="is-vine-left" />
+              <span className="is-canopy-center" />
+              <span className="is-plant-desk" />
+              <span className="is-canopy-right" />
+            </div>
+            <div className="midnight-window-accents is-midnight">
+              <span className="midnight-cloud-drift" />
               <span className="is-star-one" />
               <span className="is-star-two" />
               <span className="is-star-three" />
+              <span className="is-star-four" />
+              <span className="is-star-five" />
+              <span className="is-city-one" />
+              <span className="is-city-two" />
+              <span className="is-city-three" />
+            </div>
+            <div className="midnight-window-accents is-morning">
+              <span className="morning-cloud-drift" />
+              <span className="morning-bird-cover is-bird-one" />
+              <span className="morning-bird-cover is-bird-two" />
+              <span className="morning-bird is-bird-one" />
+              <span className="morning-bird is-bird-two" />
             </div>
           </div>
         ) : null}
@@ -741,6 +782,19 @@ export function MidnightWorkspace({ copy }: MidnightWorkspaceProps) {
           <TerminalSurface {...sharedSurfaceProps} />
         </div>
       </div>
+
+        {ambientAssetsReady && !reducedMotion ? (
+          <div className="midnight-ambient-toolbar">
+            <button
+              type="button"
+              className="midnight-ambient-control"
+              onClick={() => setAmbientPausedByUser((paused) => !paused)}
+            >
+              <span aria-hidden="true">{ambientPausedByUser ? "▶" : "Ⅱ"}</span>
+              {ambientPausedByUser ? copy.resumeAmbient : copy.pauseAmbient}
+            </button>
+          </div>
+        ) : null}
 
       <TerminalSurface {...sharedSurfaceProps} mobile />
 

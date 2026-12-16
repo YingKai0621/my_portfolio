@@ -387,6 +387,8 @@
       "unknownCommandPrefix": "Command not found: ",
       "unknownCommandSuffix": ". Type `help` to see the allowlist.",
       "clearAnnouncement": "Terminal output cleared. Command history is still available.",
+      "pauseAmbient": "Pause ambient motion",
+      "resumeAmbient": "Resume ambient motion",
       "sceneLabels": {
         "midnight": "Midnight",
         "transition": "First light",

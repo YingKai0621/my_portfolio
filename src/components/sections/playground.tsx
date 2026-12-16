@@ -263,6 +263,8 @@ export async function Playground() {
             unknownCommandPrefix: t("workspace.unknownCommandPrefix"),
             unknownCommandSuffix: t("workspace.unknownCommandSuffix"),
             clearAnnouncement: t("workspace.clearAnnouncement"),
+            pauseAmbient: t("workspace.pauseAmbient"),
+            resumeAmbient: t("workspace.resumeAmbient"),
             sceneLabels: {
               midnight: t("workspace.sceneLabels.midnight"),
               transition: t("workspace.sceneLabels.transition"),

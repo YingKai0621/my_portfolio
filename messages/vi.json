@@ -387,6 +387,8 @@
       "unknownCommandPrefix": "Không tìm thấy câu lệnh: ",
       "unknownCommandSuffix": ". Gõ `help` để xem danh sách cho phép.",
       "clearAnnouncement": "Đã xóa nội dung terminal. Lịch sử câu lệnh vẫn được giữ lại.",
+      "pauseAmbient": "Tạm dừng chuyển động không gian",
+      "resumeAmbient": "Tiếp tục chuyển động không gian",
       "sceneLabels": {
         "midnight": "Nửa đêm",
         "transition": "Rạng sáng",
