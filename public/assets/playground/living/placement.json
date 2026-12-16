@@ -1,0 +1,105 @@
+{
+  "canvas": {
+    "width": 1671,
+    "height": 941
+  },
+  "coordinates": "pixels, top-left origin; percent = coordinate / canvas dimension * 100",
+  "terminal": {
+    "title": [
+      760,
+      196,
+      710,
+      34
+    ],
+    "output": [
+      690,
+      253,
+      773,
+      285
+    ],
+    "prompt": [
+      690,
+      550,
+      530,
+      110
+    ],
+    "safeSingleRectangle": [
+      690,
+      253,
+      530,
+      407
+    ]
+  },
+  "steam": {
+    "rect": [
+      535,
+      625,
+      66,
+      128
+    ],
+    "frames": 4
+  },
+  "cat": {
+    "rect": [
+      870,
+      716,
+      127,
+      86
+    ]
+  },
+  "rgb": {
+    "keyboard": {
+      "rect": [
+        626,
+        802,
+        360,
+        75
+      ],
+      "mask": "keyboard-rgb-mask.png"
+    },
+    "mouse": {
+      "rect": [
+        1010,
+        843,
+        127,
+        59
+      ],
+      "mask": "mouse-rgb-mask.png"
+    }
+  },
+  "window": {
+    "nightTwinkleCandidates": [
+      [
+        269,
+        126
+      ],
+      [
+        342,
+        134
+      ],
+      [
+        490,
+        153
+      ]
+    ],
+    "upperRightGlassCandidatePolygon": [
+      [
+        323,
+        114
+      ],
+      [
+        478,
+        130
+      ],
+      [
+        478,
+        329
+      ],
+      [
+        323,
+        316
+      ]
+    ],
+    "notes": "Candidate coordinates only: inspect and keep effects away from vines, moon, painted clouds and frames; do not add duplicate birds over painted morning birds."
+  }
+}

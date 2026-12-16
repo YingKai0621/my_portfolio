@@ -369,9 +369,9 @@
   "Playground": {
     "label": "Một góc nhỏ cho sự tò mò / P7",
     "heading": "THE PLAYGROUND.",
-    "introduction": "Không gian làm việc lúc nửa đêm để khám phá dự án, công nghệ và những ý tưởng phía sau dòng code.",
+    "introduction": "Một không gian sống động chuyển từ phiên làm việc yên tĩnh lúc nửa đêm sang ánh sáng đầu ngày.",
     "workspace": {
-      "artworkAlt": "Không gian làm việc pixel-art lúc nửa đêm với cửa sổ trăng sáng, đèn bàn, sách, chú mèo đang ngủ và màn hình terminal tương tác.",
+      "artworkAlt": "Không gian làm việc cá nhân pixel-art với laptop Lenovo Legion màu trắng, bàn phím cơ trắng, chuột RGB, mèo đang ngủ, cà phê, cây xanh và khung cảnh núi.",
       "terminalTitle": "LKD WORKSPACE",
       "version": "v1.0",
       "ready": "Sẵn sàng",
@@ -387,6 +387,11 @@
       "unknownCommandPrefix": "Không tìm thấy câu lệnh: ",
       "unknownCommandSuffix": ". Gõ `help` để xem danh sách cho phép.",
       "clearAnnouncement": "Đã xóa nội dung terminal. Lịch sử câu lệnh vẫn được giữ lại.",
+      "sceneLabels": {
+        "midnight": "Nửa đêm",
+        "transition": "Rạng sáng",
+        "morning": "Buổi sáng"
+      },
       "commands": {
         "help": "Hiển thị các câu lệnh",
         "whoami": "Giới thiệu về mình",
@@ -412,7 +417,26 @@
         "coffeeReady": "Cà phê đã được khởi tạo thành công.",
         "coffeeEnergy": "Năng lượng lập trình viên đã hồi phục. +100 HP",
         "pingTitle": "NHỊP ĐẬP NỬA ĐÊM",
-        "pingReply": "PONG. Nửa đêm rồi mà vẫn còn thức."
+        "pingReply": "PONG. Nửa đêm rồi mà vẫn còn thức.",
+        "bootTitle": "KHỞI ĐỘNG LKD WORKSPACE",
+        "bootTagline": "Tĩnh lặng chính xác. Tò mò táo bạo.",
+        "bootSystem": "[01/03] Đã đăng ký artwork không gian cá nhân.",
+        "bootTerminal": "[02/03] Bộ lệnh terminal song ngữ đã hoạt động.",
+        "bootAmbient": "[03/03] Môi trường sống động đã sẵn sàng.",
+        "catTitle": "TIẾN TRÌNH MÈO",
+        "catReply": "Giám sát viên xác nhận yêu cầu rồi tiếp tục ngủ.",
+        "robotTitle": "NGƯỜI BẠN TRÊN BÀN",
+        "robotReply": "Một quan sát viên cơ khí tí hon đang chờ lệnh.",
+        "moonTitle": "CHẾ ĐỘ BAN ĐÊM",
+        "moonReply": "Đã trở lại nửa đêm. Khung cửa núi lại yên tĩnh.",
+        "sunriseTitle": "CHUYỂN SANG BÌNH MINH",
+        "sunriseReply": "Ánh sáng buổi sáng đã được bật.",
+        "midnightTitle": "CHUYỂN SANG NỬA ĐÊM",
+        "midnightReply": "Ánh sáng nửa đêm đã được bật.",
+        "timeTitle": "ĐỒNG HỒ WORKSPACE",
+        "timeLabel": "Thời gian mô phỏng",
+        "sceneLabel": "Môi trường",
+        "timeNote": "Đồng hồ này mô tả dòng thời gian của artwork, không phải giờ trên thiết bị."
       }
     }
   },

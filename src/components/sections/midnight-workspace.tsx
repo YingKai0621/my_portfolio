@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import {
+  type CSSProperties,
   type KeyboardEvent,
   useEffect,
   useId,
@@ -20,7 +21,18 @@ const PUBLIC_COMMANDS = [
   "clear",
 ] as const;
 
-const HIDDEN_COMMANDS = ["sudo", "coffee", "ping"] as const;
+const HIDDEN_COMMANDS = [
+  "sudo",
+  "coffee",
+  "ping",
+  "boot",
+  "cat",
+  "robot",
+  "moon",
+  "sunrise",
+  "midnight",
+  "time",
+] as const;
 const ALL_COMMANDS = [...PUBLIC_COMMANDS, ...HIDDEN_COMMANDS] as const;
 const MAX_OUTPUT_ENTRIES = 24;
 const MAX_COMMAND_HISTORY = 40;
@@ -42,7 +54,13 @@ export type TerminalResponseLine =
       description?: string;
       external?: boolean;
     }
-  | { kind: "ascii"; text: string };
+  | { kind: "ascii"; text: string }
+  | {
+      kind: "environment";
+      timeLabel: string;
+      sceneLabel: string;
+      note: string;
+    };
 
 export type TerminalResponse = {
   title: string;
@@ -66,6 +84,7 @@ type MidnightWorkspaceCopy = {
   unknownCommandPrefix: string;
   unknownCommandSuffix: string;
   clearAnnouncement: string;
+  sceneLabels: Record<ScenePhase, string>;
   commands: CommandCopy[];
   responses: Record<Exclude<TerminalCommand, "clear">, TerminalResponse>;
 };
@@ -81,6 +100,14 @@ type TerminalRun = {
   error?: "empty" | "unknown";
 };
 
+type ScenePhase = "midnight" | "transition" | "morning";
+
+type SceneSnapshot = {
+  phase: ScenePhase;
+  phaseLabel: string;
+  time: string;
+};
+
 type TerminalSurfaceProps = {
   copy: MidnightWorkspaceCopy;
   commandDraft: string;
@@ -91,6 +118,7 @@ type TerminalSurfaceProps = {
   onCommandExecute: (value: string) => void;
   onCommandKeyDown: (event: KeyboardEvent<HTMLInputElement>) => void;
   onSuggestionExecute: (command: (typeof PUBLIC_COMMANDS)[number]) => void;
+  sceneSnapshot: SceneSnapshot;
   mobile?: boolean;
 };
 
@@ -108,7 +136,13 @@ function TerminalTitlebar({ copy, mobile = false }: Pick<TerminalSurfaceProps, "
   );
 }
 
-function TerminalResponseView({ response }: { response: TerminalResponse }) {
+function TerminalResponseView({
+  response,
+  sceneSnapshot,
+}: {
+  response: TerminalResponse;
+  sceneSnapshot: SceneSnapshot;
+}) {
   return (
     <div className="midnight-response">
       <p className="midnight-response-title">{response.title}</p>
@@ -118,6 +152,22 @@ function TerminalResponseView({ response }: { response: TerminalResponse }) {
 
           if (line.kind === "ascii") {
             return <pre key={key}>{line.text}</pre>;
+          }
+
+          if (line.kind === "environment") {
+            return (
+              <div className="midnight-environment-status" key={key}>
+                <p className="midnight-response-label">
+                  <strong>{line.timeLabel}</strong>
+                  <span>{sceneSnapshot.time}</span>
+                </p>
+                <p className="midnight-response-label">
+                  <strong>{line.sceneLabel}</strong>
+                  <span>{sceneSnapshot.phaseLabel}</span>
+                </p>
+                <p className="is-muted">{line.note}</p>
+              </div>
+            );
           }
 
           if (line.kind === "label") {
@@ -165,6 +215,7 @@ function TerminalSurface({
   onCommandExecute,
   onCommandKeyDown,
   onSuggestionExecute,
+  sceneSnapshot,
   mobile = false,
 }: TerminalSurfaceProps) {
   const inputId = useId();
@@ -236,7 +287,10 @@ function TerminalSurface({
                 </p>
               ) : null}
               {entry.command ? (
-                <TerminalResponseView response={copy.responses[entry.command]} />
+                <TerminalResponseView
+                  response={copy.responses[entry.command]}
+                  sceneSnapshot={sceneSnapshot}
+                />
               ) : null}
             </div>
           ))}
@@ -301,6 +355,14 @@ export function MidnightWorkspace({ copy }: MidnightWorkspaceProps) {
   const [outputRevision, setOutputRevision] = useState(0);
   const [announcement, setAnnouncement] = useState("");
   const [ambientActive, setAmbientActive] = useState(false);
+  const [reducedMotion, setReducedMotion] = useState(false);
+  const [ambientAssetsReady, setAmbientAssetsReady] = useState(false);
+  const [automaticElapsed, setAutomaticElapsed] = useState(0);
+  const [manualScene, setManualScene] = useState<"midnight" | "morning" | null>(null);
+  const [coffeeReaction, setCoffeeReaction] = useState(false);
+  const [catReaction, setCatReaction] = useState(false);
+  const coffeeTimer = useRef<number | null>(null);
+  const catTimer = useRef<number | null>(null);
 
   useEffect(() => {
     const root = rootRef.current;
@@ -310,6 +372,7 @@ export function MidnightWorkspace({ copy }: MidnightWorkspaceProps) {
     let inView = false;
 
     const updateAmbientState = () => {
+      setReducedMotion(motionQuery.matches);
       setAmbientActive(
         inView && document.visibilityState === "visible" && !motionQuery.matches,
       );
@@ -333,6 +396,107 @@ export function MidnightWorkspace({ copy }: MidnightWorkspaceProps) {
       motionQuery.removeEventListener("change", updateAmbientState);
     };
   }, []);
+
+  useEffect(() => {
+    if (
+      reducedMotion
+      || ambientAssetsReady
+      || window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) return;
+
+    let cancelled = false;
+    const sources = [
+      "/assets/playground/living/midnight-ambient.webp",
+      "/assets/playground/living/morning-ambient.webp",
+    ];
+
+    Promise.all(
+      sources.map(async (source) => {
+        const image = new window.Image();
+        image.src = source;
+        await image.decode();
+      }),
+    )
+      .then(() => {
+        if (!cancelled) setAmbientAssetsReady(true);
+      })
+      .catch(() => {
+        // The approved static Midnight artwork remains the no-JavaScript/error fallback.
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [ambientAssetsReady, reducedMotion]);
+
+  useEffect(() => {
+    if (!ambientActive || manualScene) return;
+
+    let lastTick = performance.now();
+    const interval = window.setInterval(() => {
+      const now = performance.now();
+      const delta = now - lastTick;
+      lastTick = now;
+      setAutomaticElapsed((elapsed) => {
+        if (elapsed >= 90_000) {
+          window.clearInterval(interval);
+          return elapsed;
+        }
+        return Math.min(90_000, elapsed + delta);
+      });
+    }, 500);
+
+    return () => window.clearInterval(interval);
+  }, [ambientActive, manualScene]);
+
+  useEffect(
+    () => () => {
+      if (coffeeTimer.current) window.clearTimeout(coffeeTimer.current);
+      if (catTimer.current) window.clearTimeout(catTimer.current);
+    },
+    [],
+  );
+
+  const automaticProgress = Math.max(0, Math.min(1, (automaticElapsed - 60_000) / 30_000));
+  const sceneProgress = manualScene === "morning"
+    ? 1
+    : manualScene === "midnight"
+      ? 0
+      : automaticProgress;
+  const scenePhase: ScenePhase = sceneProgress <= 0
+    ? "midnight"
+    : sceneProgress >= 1
+      ? "morning"
+      : "transition";
+  const transitionMinutes = Math.round(330 + sceneProgress * 45);
+  const sceneTime = scenePhase === "midnight"
+    ? "00:42"
+    : scenePhase === "morning"
+      ? "07:10"
+      : `${String(Math.floor(transitionMinutes / 60)).padStart(2, "0")}:${String(transitionMinutes % 60).padStart(2, "0")}`;
+  const sceneSnapshot: SceneSnapshot = {
+    phase: scenePhase,
+    phaseLabel: copy.sceneLabels[scenePhase],
+    time: sceneTime,
+  };
+
+  const triggerCoffeeReaction = () => {
+    if (coffeeTimer.current) window.clearTimeout(coffeeTimer.current);
+    setCoffeeReaction(true);
+    coffeeTimer.current = window.setTimeout(() => {
+      setCoffeeReaction(false);
+      coffeeTimer.current = null;
+    }, 5_000);
+  };
+
+  const triggerCatReaction = () => {
+    if (catTimer.current) window.clearTimeout(catTimer.current);
+    setCatReaction(true);
+    catTimer.current = window.setTimeout(() => {
+      setCatReaction(false);
+      catTimer.current = null;
+    }, 2_800);
+  };
 
   const updateDraft = (value: string) => {
     setCommandDraft(value);
@@ -389,6 +553,11 @@ export function MidnightWorkspace({ copy }: MidnightWorkspaceProps) {
       setOutputRevision((revision) => revision + 1);
       return;
     }
+
+    if (command === "coffee") triggerCoffeeReaction();
+    if (command === "cat") triggerCatReaction();
+    if (command === "sunrise") setManualScene("morning");
+    if (command === "midnight" || command === "moon") setManualScene("midnight");
 
     setEntries((current) => [
       ...current,
@@ -468,24 +637,104 @@ export function MidnightWorkspace({ copy }: MidnightWorkspaceProps) {
     onCommandExecute: executeCommand,
     onCommandKeyDown: handleKeyDown,
     onSuggestionExecute: executeCommand,
+    sceneSnapshot,
   };
+
+  const sceneStyle = {
+    "--morning-progress": sceneProgress,
+  } as CSSProperties;
 
   return (
     <div
       ref={rootRef}
       className="midnight-workspace"
       data-ambient={ambientActive ? "running" : "paused"}
+      data-coffee-reaction={coffeeReaction ? "active" : "idle"}
+      data-cat-reaction={catReaction ? "active" : "idle"}
+      data-scene={scenePhase}
+      data-visible-seconds={Math.floor(automaticElapsed / 1_000)}
+      data-reduced-motion={reducedMotion ? "true" : "false"}
+      style={sceneStyle}
     >
       <div className="midnight-scene">
         <Image
-          className="midnight-artwork"
-          src="/assets/playground/midnight-workspace.webp"
+          className="midnight-artwork midnight-static-artwork"
+          src={manualScene === "morning" && reducedMotion
+            ? "/assets/playground/living/morning-approved.webp"
+            : "/assets/playground/living/midnight-approved.webp"}
           alt={copy.artworkAlt}
           width={1671}
           height={941}
           sizes="(max-width: 1100px) 100vw, min(100vw, 1671px)"
           unoptimized
         />
+
+        {ambientAssetsReady ? (
+          <div className="midnight-ambient-stage" aria-hidden="true">
+            <Image
+              className="midnight-artwork midnight-environment-image is-midnight"
+              src="/assets/playground/living/midnight-ambient.webp"
+              alt=""
+              fill
+              sizes="(max-width: 1100px) 100vw, min(100vw, 1671px)"
+              unoptimized
+            />
+            <Image
+              className="midnight-artwork midnight-environment-image is-morning"
+              src="/assets/playground/living/morning-ambient.webp"
+              alt=""
+              fill
+              sizes="(max-width: 1100px) 100vw, min(100vw, 1671px)"
+              unoptimized
+            />
+
+            {(["midnight", "morning"] as const).map((scene) => (
+              <div className={`midnight-steam is-${scene}`} key={scene}>
+                {[0, 1, 2, 3].map((frame) => (
+                  <Image
+                    key={frame}
+                    className="midnight-steam-frame"
+                    src={`/assets/playground/living/${scene}-steam-${frame}.png`}
+                    alt=""
+                    width={66}
+                    height={128}
+                    style={{ "--steam-frame": frame } as CSSProperties}
+                    unoptimized
+                  />
+                ))}
+              </div>
+            ))}
+
+            {(["midnight", "morning"] as const).map((scene) => (
+              <div className={`midnight-cat is-${scene}`} key={scene}>
+                <Image
+                  className="midnight-cat-rest"
+                  src={`/assets/playground/living/${scene}-cat-rest.webp`}
+                  alt=""
+                  width={127}
+                  height={86}
+                  unoptimized
+                />
+                <Image
+                  className="midnight-cat-inhale"
+                  src={`/assets/playground/living/${scene}-cat-inhale.webp`}
+                  alt=""
+                  width={127}
+                  height={86}
+                  unoptimized
+                />
+              </div>
+            ))}
+
+            <div className="midnight-keyboard-rgb" />
+            <div className="midnight-mouse-rgb" />
+            <div className="midnight-window-accents">
+              <span className="is-star-one" />
+              <span className="is-star-two" />
+              <span className="is-star-three" />
+            </div>
+          </div>
+        ) : null}
 
         <div className="midnight-desktop-overlay">
           <TerminalTitlebar copy={copy} />

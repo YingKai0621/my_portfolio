@@ -175,6 +175,59 @@ export async function Playground() {
       title: t("workspace.responses.pingTitle"),
       lines: [{ kind: "text", text: t("workspace.responses.pingReply"), tone: "success" }],
     },
+    boot: {
+      title: t("workspace.responses.bootTitle"),
+      lines: [
+        {
+          kind: "ascii",
+          text: "██╗     ██╗  ██╗██████╗\n██║     ██║ ██╔╝██╔══██╗\n██║     █████╔╝ ██║  ██║\n██║     ██╔═██╗ ██║  ██║\n███████╗██║  ██╗██████╔╝\n╚══════╝╚═╝  ╚═╝╚═════╝",
+        },
+        { kind: "text", text: t("workspace.responses.bootTagline"), tone: "accent" },
+        { kind: "text", text: t("workspace.responses.bootSystem") },
+        { kind: "text", text: t("workspace.responses.bootTerminal") },
+        { kind: "text", text: t("workspace.responses.bootAmbient"), tone: "success" },
+      ],
+    },
+    cat: {
+      title: t("workspace.responses.catTitle"),
+      lines: [
+        { kind: "ascii", text: " /\_/\\\n( o.o )\n > ^ <" },
+        { kind: "text", text: t("workspace.responses.catReply") },
+      ],
+    },
+    robot: {
+      title: t("workspace.responses.robotTitle"),
+      lines: [
+        { kind: "ascii", text: "  [::]\n /|__|\\\n  /  \\" },
+        { kind: "text", text: t("workspace.responses.robotReply") },
+      ],
+    },
+    moon: {
+      title: t("workspace.responses.moonTitle"),
+      lines: [
+        { kind: "ascii", text: "    _..._\n  .:::::::.\n :::::::::::\n `:::::::::'\n   `':::''" },
+        { kind: "text", text: t("workspace.responses.moonReply") },
+      ],
+    },
+    sunrise: {
+      title: t("workspace.responses.sunriseTitle"),
+      lines: [{ kind: "text", text: t("workspace.responses.sunriseReply"), tone: "success" }],
+    },
+    midnight: {
+      title: t("workspace.responses.midnightTitle"),
+      lines: [{ kind: "text", text: t("workspace.responses.midnightReply"), tone: "accent" }],
+    },
+    time: {
+      title: t("workspace.responses.timeTitle"),
+      lines: [
+        {
+          kind: "environment",
+          timeLabel: t("workspace.responses.timeLabel"),
+          sceneLabel: t("workspace.responses.sceneLabel"),
+          note: t("workspace.responses.timeNote"),
+        },
+      ],
+    },
   } satisfies Record<Exclude<TerminalCommand, "clear">, TerminalResponse>;
 
   return (
@@ -210,6 +263,11 @@ export async function Playground() {
             unknownCommandPrefix: t("workspace.unknownCommandPrefix"),
             unknownCommandSuffix: t("workspace.unknownCommandSuffix"),
             clearAnnouncement: t("workspace.clearAnnouncement"),
+            sceneLabels: {
+              midnight: t("workspace.sceneLabels.midnight"),
+              transition: t("workspace.sceneLabels.transition"),
+              morning: t("workspace.sceneLabels.morning"),
+            },
             commands: commands.map((command) => ({
               command,
               description: t(`workspace.commands.${command}`),

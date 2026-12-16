@@ -1,36 +1,44 @@
-# P7 — The Midnight Workspace specification
+# P7 — The Living Workspace specification
 
-Status: P7.2 implementation complete; final owner review pending.
+Status: P7.3 Personal Edition implemented; owner visual review pending.
 
 ## Product concept
 
-`THE PLAYGROUND.` is a cozy nighttime pixel-art developer workspace with one embedded HTML terminal. The approved A03 artwork is the visual source of truth. It includes the room, moonlit window, monitor bezel, lamp, books, developer, cat, steam and plants as one flattened image. The interface does not reconstruct, recolor or animate those elements.
+`THE PLAYGROUND.` is a living pixel-art workspace that moves from a quiet midnight build session into morning. The owner-approved Personal Edition artwork is the visual source of truth. It preserves the white Lenovo Legion 5 Pro with Black Myth: Wukong wallpaper, white AULA F75 keyboard, RGB mouse, sleeping cat, coffee, lamp, plants and mountain scenery.
 
-## Visual foundation
+The approved package supersedes every earlier Midnight Workspace ambient asset and placement coordinate. Runtime assets live under `public/assets/playground/living/` and share a 1671×941 coordinate system.
 
-- Runtime artwork: `public/assets/playground/midnight-workspace.webp`, 1671×941.
-- Visual reference: `docs/reference/midnight-workspace-approved.png`.
-- Desktop uses a 1671:941 aspect-ratio wrapper. The title bar starts at approximately `46% / 21.3% / 41.8% / 3.1%`; terminal content starts at `41.5% / 27.4% / 46.1% / 44.7%`.
-- The painted monitor remains the only bezel. HTML surfaces are transparent or restrained dark overlays and do not cover the lamp, books, plant or foreground.
-- At widths up to 1100px the interface changes to the standalone terminal before embedded monitor text becomes too small. Narrow mobile screens use the same artwork as a cropped atmospheric illustration followed by that terminal.
-- English and Vietnamese share the same command identifiers with localized descriptions, responses, errors and hints.
+## Artwork and registration
+
+- `midnight-approved.webp` is the server-rendered and no-JavaScript fallback.
+- `midnight-ambient.webp` and `morning-ambient.webp` remove only the localized steam needed for runtime layering. They are decoded before the animated stage is mounted.
+- `morning-approved.webp` is loaded only when a reduced-motion visitor explicitly requests morning; it is not fetched as an additional normal-runtime fallback.
+- Desktop title, output and prompt use the supplied placement rectangles. The output may use the wide upper monitor; the prompt ends at the laptop boundary and never renders over the laptop.
+- Up to 1100px the shared terminal state is presented in a standalone readable surface beneath the complete 1671:941 artwork. Mobile does not crop away the personal hardware.
+- Every decorative artwork layer has `pointer-events: none`.
+
+## Living environment
+
+- The automatic timeline counts visible time only: Midnight holds for 60 seconds, crossfades during the next 30 seconds, and then remains Morning. It never cycles back automatically.
+- Intersection Observer and document visibility pause elapsed time and all continuous CSS animation when the section is offscreen or the tab is hidden.
+- Four supplied steam frames per scene cycle above the mug. `coffee` temporarily increases the movement for five seconds without stacking timers.
+- Supplied rest/inhale cat patches produce a restrained breathing cycle. `cat` briefly increases that cycle.
+- Keyboard and mouse alpha masks confine low-opacity cyan/violet/pink/blue movement to the approved hardware. The white hardware bodies and surrounding desk remain unchanged.
+- Three supplied star candidates twinkle only at night. No extra birds, clouds or vines are drawn because those details already belong to the approved scenes.
+- Reduced-motion receives a static composition. `sunrise`, `midnight` and `moon` can still select an approved static scene without continuous animation.
 
 ## Command engine
 
-P7.2 uses an explicit client-side allowlist. Public commands are `help`, `whoami`, `projects`, `skills`, `journey`, `research`, `contact` and `clear`; `sudo`, `coffee` and `ping` are undocumented Easter eggs. Responses reuse verified project, education, achievement, research, technology and public-contact content already present in the portfolio. Project case-study routes, the Research anchor, the Contact anchor, LinkedIn and GitHub are functional destinations.
+The explicit allowlist retains the eight public commands: `help`, `whoami`, `projects`, `skills`, `journey`, `research`, `contact` and `clear`. Existing hidden commands `sudo`, `coffee` and `ping` remain. P7.3 adds `boot`, `cat`, `robot`, `moon`, `sunrise`, `midnight` and `time` as localized Easter eggs and environment controls.
 
-The parser normalizes surrounding whitespace and letter case, but it never evaluates input, invokes a shell, performs an arbitrary request or treats visitor text as HTML. React renders unknown input as escaped text. Output is bounded to 24 exchanges and command recall to 40 entries. `clear` removes rendered output while preserving recall history.
+The parser normalizes whitespace and case but never evaluates input, invokes a shell, performs arbitrary requests or treats visitor text as HTML. Output is bounded to 24 exchanges and recall to 40 entries. One state owner serves desktop and standalone terminals, so draft, output and history survive breakpoint changes.
 
-## Interaction and accessibility
+Basic input uses no native form submission, hydration gate, disabled state or initialization timer. Enter is intercepted by the existing IME-aware key handler; the execute control and suggestions are `type="button"`. This keeps navigation impossible at the HTML layer while preserving normal typing and composition behavior.
 
-- A native labeled form provides Enter submission and a visible submit control. The native input caret remains immediately after the draft command.
-- Up/down arrows recall command history. Tab completes a recognized allowlisted prefix only when it can make progress; otherwise native Tab navigation is preserved.
-- The eight visible suggestions are native buttons and execute directly. The terminal never steals focus on section entry.
-- One shared state owner feeds the desktop and standalone surfaces, so draft text, output and recall history survive responsive breakpoint changes.
-- Output scrolls independently from the stable prompt. A thin, low-chroma scrollbar uses standard `scrollbar-color` and `scrollbar-width` with a guarded WebKit fallback.
-- One centralized polite live region announces new output without duplicating announcements across the two responsive surfaces.
-- The artwork is static. No custom animation loop was added; the browser-managed native caret replaces the earlier decorative CSS cursor. Reduced-motion and normal document scrolling remain intact.
+## Development-origin requirement
 
-## Prohibited scope
+Next.js development resources are origin-sensitive. `next.config.ts` explicitly allows the loopback host `127.0.0.1` because IDE previews may open that host instead of `localhost`. Without this setting, the page's static HTML can appear and accept native text while the client island remains unmounted. Both hosts must be exercised during terminal validation.
 
-No Engineering Lab dashboard, backend diagram, request simulator, Canvas, Three.js, WebGL, GLB, new animation engine, dependency, pinned scroll, real shell, backend service, arbitrary JavaScript execution or arbitrary network request. Historical implementations remain recoverable through Git and are not remounted.
+## Boundaries
+
+No real shell, backend service, arbitrary JavaScript, arbitrary network request, Canvas, WebGL, Three.js scene, GLB, pinned scrolling, scroll interception or new dependency is introduced. The previous Engineering Lab, three-demo Playground and PROJECT GLACIER remain historical checkpoints only.

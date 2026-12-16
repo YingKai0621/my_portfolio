@@ -369,9 +369,9 @@
   "Playground": {
     "label": "A quiet corner for curiosity / P7",
     "heading": "THE PLAYGROUND.",
-    "introduction": "A midnight workspace for exploring projects, technology and the ideas behind the code.",
+    "introduction": "A living workspace that moves from a quiet midnight build session into the first light of morning.",
     "workspace": {
-      "artworkAlt": "Pixel-art midnight developer workspace with a moonlit window, desk lamp, books, sleeping cat and an interactive terminal monitor.",
+      "artworkAlt": "Pixel-art personal workspace with a white Lenovo Legion laptop, white mechanical keyboard, RGB mouse, sleeping cat, coffee, plants and mountain scenery.",
       "terminalTitle": "LKD WORKSPACE",
       "version": "v1.0",
       "ready": "Ready",
@@ -387,6 +387,11 @@
       "unknownCommandPrefix": "Command not found: ",
       "unknownCommandSuffix": ". Type `help` to see the allowlist.",
       "clearAnnouncement": "Terminal output cleared. Command history is still available.",
+      "sceneLabels": {
+        "midnight": "Midnight",
+        "transition": "First light",
+        "morning": "Morning"
+      },
       "commands": {
         "help": "Show available commands",
         "whoami": "About me",
@@ -412,7 +417,26 @@
         "coffeeReady": "Coffee initialized successfully.",
         "coffeeEnergy": "Developer energy restored. +100 HP",
         "pingTitle": "MIDNIGHT HEARTBEAT",
-        "pingReply": "PONG. Still awake at midnight."
+        "pingReply": "PONG. Still awake at midnight.",
+        "bootTitle": "LKD WORKSPACE BOOT",
+        "bootTagline": "Quiet precision. Bold curiosity.",
+        "bootSystem": "[01/03] Personal workspace artwork registered.",
+        "bootTerminal": "[02/03] Localized terminal command engine online.",
+        "bootAmbient": "[03/03] Living environment ready.",
+        "catTitle": "CAT PROCESS",
+        "catReply": "The supervisor acknowledges the request, then returns to sleep.",
+        "robotTitle": "DESK COMPANION",
+        "robotReply": "A tiny mechanical observer is standing by.",
+        "moonTitle": "NIGHT MODE",
+        "moonReply": "Midnight restored. The mountain window is quiet again.",
+        "sunriseTitle": "SUNRISE OVERRIDE",
+        "sunriseReply": "Morning light is now active.",
+        "midnightTitle": "MIDNIGHT OVERRIDE",
+        "midnightReply": "Midnight light is now active.",
+        "timeTitle": "WORKSPACE CLOCK",
+        "timeLabel": "Simulated time",
+        "sceneLabel": "Environment",
+        "timeNote": "This clock describes the artwork timeline, not your device time."
       }
     }
   },
