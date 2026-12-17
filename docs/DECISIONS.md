@@ -341,6 +341,13 @@
 - Keep progress native-scroll driven over 1.4 viewport-heights with one passive dirty-frame loop, cached geometry and transform/opacity updates. Widths up to 1100px, reduced motion, direct Contact anchors, printing and unsupported conditions use immediate normal document flow.
 - The lower 8.75–11.5× runtime magnification intentionally diverges from the animatic's 28–56× study to preserve source detail. The two measured light centers remain under one CSS pixel apart at the representative 1440×900 overlap. Owner judgment on physical hardware remains the gate; no P8.2B, push, deployment, P9, P10 or P11 is authorized by this checkpoint. See `P8_2A_THROUGH_STARLIGHT_REVIEW.md`.
 
+## P8.2A-R1 Through the Starlight refinement (2026-12-17; owner visual review pending)
+
+- Owner review rejected the first visual transition because its conservative 8.75–11.5× approach retained recognizable window geography and therefore read as a conventional room-to-sky crossfade. Preserve the architecture but supersede that visual calibration.
+- Derive the source maximum from actual rendered source scale and the clear radius around the approved landmark, bounded to 42–56× Midnight and 34–44× Morning. At 1440×900 this produced 50.945× and 41.609×, sufficient to remove every mullion before blend.
+- Use one rounded logarithmic approach/retreat with a single reversal at `.49`, equal-power opacity across `.462–.518`, and a fixed common optical axis throughout that match interval. Begin target pan only after the blend, reach exact P8 cover geometry by `.955`, and reveal the real Contact during `.975–1`.
+- Retain the preview flag, 1.4-viewport native scroll corridor, branch snapshot, direct/mobile/reduced-motion fallbacks and deferred P8 dynamic preload. No P7/P8 content or ambient algorithm, asset, dependency or production default changed. Owner physical-browser review remains required before P8.2B. See `P8_2A_R1_THROUGH_STARLIGHT_REVIEW.md`.
+
 ## Primary references
 - P2 Aceternity component references: https://ui.aceternity.com/components/background-cubes-grid ; https://ui.aceternity.com/components/encrypted-text ; https://ui.aceternity.com/components/layout-text-flip ; https://ui.aceternity.com/components/floating-dock . Free component usage/licensing guidance: https://ui.aceternity.com/components and https://ui.aceternity.com/licence .
 - Owner CV and personal discovery provided in conversation; facts reproduced in CONTENT.md. Original CV intentionally not bundled.

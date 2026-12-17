@@ -792,7 +792,7 @@ a:active {
     display: none;
     opacity: var(--starlight-glint-opacity, 0);
     background:
-      radial-gradient(circle at var(--starlight-focus-x) var(--starlight-focus-y), rgb(241 249 255 / .82) 0 .16rem, rgb(74 179 229 / .28) .55rem, transparent 5.5rem);
+      radial-gradient(circle at var(--starlight-focus-x) var(--starlight-focus-y), rgb(241 249 255 / .48) 0 .12rem, rgb(74 179 229 / .16) .46rem, transparent 4.5rem);
     mix-blend-mode: screen;
     pointer-events: none;
   }
@@ -801,7 +801,7 @@ a:active {
 
   .starlight-preview[data-branch="morning"] .starlight-glint {
     background:
-      radial-gradient(circle at var(--starlight-focus-x) var(--starlight-focus-y), rgb(255 249 221 / .9) 0 .18rem, rgb(244 179 85 / .3) .65rem, transparent 6.5rem);
+      radial-gradient(circle at var(--starlight-focus-x) var(--starlight-focus-y), rgb(255 249 221 / .5) 0 .14rem, rgb(244 179 85 / .17) .5rem, transparent 5rem);
   }
 
   .starlight-preview .beyond-horizon-stage {

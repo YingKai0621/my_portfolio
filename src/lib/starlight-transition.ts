@@ -10,6 +10,11 @@ export type StarlightSample = {
   handoffOpacity: number;
 };
 
+export type StarlightZoomProfile = {
+  sourceMaximum: number;
+  targetMaximum: number;
+};
+
 function clamp(value: number, minimum = 0, maximum = 1) {
   return Math.min(maximum, Math.max(minimum, value));
 }
@@ -19,6 +24,17 @@ function smoothstep(start: number, end: number, value: number) {
   return normalized * normalized * (3 - 2 * normalized);
 }
 
+function smootherstep(start: number, end: number, value: number) {
+  const normalized = clamp((value - start) / (end - start));
+  return normalized * normalized * normalized * (normalized * (normalized * 6 - 15) + 10);
+}
+
+function roundedLinear(start: number, end: number, value: number, softness = 0.035) {
+  const normalized = clamp((value - start) / (end - start));
+  const denominator = Math.sqrt(1 + softness * softness) - softness;
+  return (Math.sqrt(normalized * normalized + softness * softness) - softness) / denominator;
+}
+
 function exponentialLerp(from: number, to: number, amount: number) {
   return from * Math.pow(to / from, amount);
 }
@@ -26,24 +42,24 @@ function exponentialLerp(from: number, to: number, amount: number) {
 export function sampleStarlightProgress(
   rawProgress: number,
   branch: StarlightBranch,
+  zoomProfile?: StarlightZoomProfile,
 ): StarlightSample {
   const progress = clamp(rawProgress);
-  const sourceMaximum = branch === "midnight" ? 11.5 : 9.5;
-  const targetMaximum = branch === "midnight" ? 10.75 : 8.75;
-  const sourceApproach = smoothstep(0.04, 0.43, progress);
-  const targetRetreat = smoothstep(0.45, 0.92, progress);
-  const overlapIn = smoothstep(0.39, 0.53, progress);
-  const overlapOut = smoothstep(0.44, 0.58, progress);
-  const glintIn = smoothstep(0.36, 0.47, progress);
-  const glintOut = 1 - smoothstep(0.5, 0.64, progress);
+  const sourceMaximum = zoomProfile?.sourceMaximum ?? (branch === "midnight" ? 46 : 35);
+  const targetMaximum = zoomProfile?.targetMaximum ?? (branch === "midnight" ? 41 : 28);
+  const matchPoint = 0.49;
+  const sourceApproach = 1 - roundedLinear(0.015, matchPoint, matchPoint - progress + 0.015);
+  const targetRetreat = roundedLinear(matchPoint, 0.955, progress);
+  const blend = smootherstep(0.462, 0.518, progress);
+  const glint = Math.sin(Math.PI * blend) * 0.2;
 
   return {
     progress,
     sourceZoom: exponentialLerp(1, sourceMaximum, sourceApproach),
-    sourceOpacity: 1 - overlapOut,
+    sourceOpacity: Math.sqrt(1 - blend),
     targetZoom: exponentialLerp(targetMaximum, 1, targetRetreat),
-    targetOpacity: overlapIn,
-    glintOpacity: glintIn * glintOut,
-    handoffOpacity: 1 - smoothstep(0.965, 1, progress),
+    targetOpacity: Math.sqrt(blend),
+    glintOpacity: glint,
+    handoffOpacity: 1 - smoothstep(0.975, 1, progress),
   };
 }

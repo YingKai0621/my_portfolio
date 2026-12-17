@@ -7,6 +7,7 @@ import { useEffect, useRef } from "react";
 import {
   sampleStarlightProgress,
   type StarlightBranch,
+  type StarlightZoomProfile,
 } from "@/lib/starlight-transition";
 
 const SOURCE_SIZE = { width: 1671, height: 941 } as const;
@@ -22,6 +23,18 @@ const TARGET_LANDMARK = {
 const FOCUS = {
   midnight: { x: 0.5, y: 0.46 },
   morning: { x: 0.52, y: 0.53 },
+} as const;
+const SOURCE_CLEAR_RADIUS = {
+  midnight: 18.5,
+  morning: 23.5,
+} as const;
+const SOURCE_ZOOM_LIMITS = {
+  midnight: { minimum: 42, maximum: 56 },
+  morning: { minimum: 34, maximum: 44 },
+} as const;
+const TARGET_ZOOM_RATIO = {
+  midnight: 1,
+  morning: 0.9,
 } as const;
 
 type StarlightTransitionProps = {
@@ -40,8 +53,8 @@ type Measurements = {
   viewportHeight: number;
 };
 
-function clamp(value: number) {
-  return Math.min(1, Math.max(0, value));
+function clamp(value: number, minimum = 0, maximum = 1) {
+  return Math.min(maximum, Math.max(minimum, value));
 }
 
 function mix(from: number, to: number, amount: number) {
@@ -51,6 +64,24 @@ function mix(from: number, to: number, amount: number) {
 function smoothstep(start: number, end: number, value: number) {
   const normalized = clamp((value - start) / (end - start));
   return normalized * normalized * (3 - 2 * normalized);
+}
+
+function deriveZoomProfile(
+  branch: StarlightBranch,
+  measurements: Measurements,
+  focusX: number,
+): StarlightZoomProfile {
+  const sourcePixelsPerCssPixel = measurements.sourceWidth / SOURCE_SIZE.width;
+  const clearRadius = SOURCE_CLEAR_RADIUS[branch] * sourcePixelsPerCssPixel;
+  const farthestHorizontalEdge = Math.max(focusX, measurements.viewportWidth - focusX) + 48;
+  const geometryMinimum = farthestHorizontalEdge / Math.max(clearRadius, 1);
+  const limits = SOURCE_ZOOM_LIMITS[branch];
+  const sourceMaximum = clamp(geometryMinimum, limits.minimum, limits.maximum);
+
+  return {
+    sourceMaximum,
+    targetMaximum: sourceMaximum * TARGET_ZOOM_RATIO[branch],
+  };
 }
 
 function getCoverPlacement(
@@ -194,10 +225,11 @@ export function StarlightTransition({ playground, contact }: StarlightTransition
       }
 
       const selectedBranch = lockBranch();
-      const sample = sampleStarlightProgress(rawProgress, selectedBranch);
       const focus = FOCUS[selectedBranch];
       const focusX = measurements.viewportWidth * focus.x;
       const focusY = measurements.viewportHeight * focus.y;
+      const zoomProfile = deriveZoomProfile(selectedBranch, measurements, focusX);
+      const sample = sampleStarlightProgress(rawProgress, selectedBranch, zoomProfile);
       const sourceLandmark = SOURCE_LANDMARK[selectedBranch];
       const targetLandmark = TARGET_LANDMARK[selectedBranch];
       const sourceAnchorX = measurements.sourceWidth * sourceLandmark.x / SOURCE_SIZE.width;
@@ -211,7 +243,7 @@ export function StarlightTransition({ playground, contact }: StarlightTransition
       const targetAnchorFinalX = targetCover.left + targetLandmark.x * targetCover.scale;
       const targetAnchorFinalY = targetCover.top + targetLandmark.y * targetCover.scale;
       const sourceFocusAmount = smoothstep(0.04, 0.43, rawProgress);
-      const targetReleaseAmount = smoothstep(0.45, 0.92, rawProgress);
+      const targetReleaseAmount = smoothstep(0.518, 0.955, rawProgress);
       const sourceAnchorScreenX = mix(
         measurements.sourceLeft + sourceAnchorX,
         focusX,
@@ -260,6 +292,8 @@ export function StarlightTransition({ playground, contact }: StarlightTransition
       root.dataset.progress = rawProgress.toFixed(3);
       root.dataset.sourceAnchor = `${sourceAnchorScreenX.toFixed(2)},${sourceAnchorScreenY.toFixed(2)}`;
       root.dataset.targetAnchor = `${targetAnchorScreenX.toFixed(2)},${targetAnchorScreenY.toFixed(2)}`;
+      root.dataset.sourceMaximum = zoomProfile.sourceMaximum.toFixed(3);
+      root.dataset.targetMaximum = zoomProfile.targetMaximum.toFixed(3);
       dispatchSettled(false);
     };
 
