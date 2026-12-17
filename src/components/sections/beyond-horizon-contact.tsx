@@ -36,19 +36,22 @@ const WAVE_SEQUENCE = [
 ] as const;
 
 const STAR_POINTS = [
-  [78, 75, 1.4], [171, 157, 1.1], [249, 81, 1.7], [353, 180, 1.2],
-  [476, 48, 1.3], [573, 127, 1.05], [722, 72, 1.45], [837, 164, 1.1],
-  [1007, 61, 1.25], [1135, 141, 1.55], [1278, 73, 1.1], [1415, 176, 1.35],
-  [1543, 103, 1.05], [115, 290, 1.25], [636, 278, 1.15], [1481, 305, 1.5],
+  [72, 72, 1.55], [142, 202, 1.05], [204, 118, 1.35], [278, 47, 1.15],
+  [336, 243, 1.7], [408, 92, 1.2], [488, 194, 1.05], [548, 54, 1.65],
+  [622, 252, 1.25], [704, 113, 1.1], [782, 43, 1.45], [846, 214, 1.35],
+  [928, 87, 1.15], [1005, 272, 1.55], [1084, 42, 1.1], [1158, 168, 1.4],
+  [1236, 89, 1.75], [1304, 238, 1.05], [1372, 52, 1.3], [1458, 192, 1.6],
+  [1538, 102, 1.15], [1602, 286, 1.4],
 ] as const;
 
 const METEOR_PATHS = [
-  { left: "13%", top: "15%", angle: "145deg" },
-  { left: "37%", top: "7%", angle: "151deg" },
-  { left: "8%", top: "31%", angle: "142deg" },
+  { left: "10%", top: "13%", angle: "143deg", travel: "10rem", duration: 1_380, length: "8.5rem", brightness: ".9" },
+  { left: "38%", top: "8%", angle: "151deg", travel: "7.5rem", duration: 1_080, length: "6.5rem", brightness: ".72" },
+  { left: "7%", top: "29%", angle: "139deg", travel: "12rem", duration: 1_620, length: "10rem", brightness: ".82" },
+  { left: "56%", top: "12%", angle: "146deg", travel: "8.5rem", duration: 1_240, length: "7.25rem", brightness: ".66" },
 ] as const;
 
-const METEOR_INTERVALS = [11_500, 14_200, 12_800] as const;
+const METEOR_INTERVALS = [13_500, 17_800, 11_200, 15_400] as const;
 
 type MotionPreference = "unknown" | "reduce" | "no-preference";
 type AssetState = "idle" | "ready" | "error";
@@ -73,7 +76,7 @@ type BeyondHorizonContactProps = {
 type SceneProps = {
   mobile?: boolean;
   setAstronautRef?: RefCallback<SVGImageElement>;
-  setReflectionRef?: RefCallback<SVGImageElement>;
+  setReflectionRef?: (slot: number, element: SVGImageElement | null) => void;
 };
 
 function posePath(id: string) {
@@ -113,9 +116,30 @@ function StaticScene({ mobile = false }: SceneProps) {
 function DynamicScene({ mobile = false, setAstronautRef, setReflectionRef }: SceneProps) {
   const suffix = mobile ? "mobile" : "desktop";
   const waterClip = `horizon-water-${suffix}`;
-  const farClip = `horizon-water-far-${suffix}`;
-  const middleClip = `horizon-water-middle-${suffix}`;
-  const nearClip = `horizon-water-near-${suffix}`;
+  const farFade = `horizon-water-far-fade-${suffix}`;
+  const middleFade = `horizon-water-middle-fade-${suffix}`;
+  const nearFade = `horizon-water-near-fade-${suffix}`;
+  const farMask = `horizon-water-far-mask-${suffix}`;
+  const middleMask = `horizon-water-middle-mask-${suffix}`;
+  const nearMask = `horizon-water-near-mask-${suffix}`;
+  const reflectionContactFade = `horizon-reflection-contact-fade-${suffix}`;
+  const reflectionMiddleFade = `horizon-reflection-middle-fade-${suffix}`;
+  const reflectionDeepFade = `horizon-reflection-deep-fade-${suffix}`;
+  const reflectionContactMask = `horizon-reflection-contact-mask-${suffix}`;
+  const reflectionMiddleMask = `horizon-reflection-middle-mask-${suffix}`;
+  const reflectionDeepMask = `horizon-reflection-deep-mask-${suffix}`;
+  const galaxyWideGlow = `horizon-galaxy-wide-glow-${suffix}`;
+  const galaxyCoreGlow = `horizon-galaxy-core-glow-${suffix}`;
+  const galaxyWideMask = `horizon-galaxy-wide-mask-${suffix}`;
+  const galaxyCoreMask = `horizon-galaxy-core-mask-${suffix}`;
+  const cloudLeftGlow = `horizon-cloud-left-glow-${suffix}`;
+  const cloudRightGlow = `horizon-cloud-right-glow-${suffix}`;
+  const cloudLeftMask = `horizon-cloud-left-mask-${suffix}`;
+  const cloudRightMask = `horizon-cloud-right-mask-${suffix}`;
+  const warmGlow = `horizon-warm-glow-${suffix}`;
+  const warmMask = `horizon-warm-mask-${suffix}`;
+  const wakeGlow = `horizon-wake-glow-${suffix}`;
+  const wakeMask = `horizon-wake-mask-${suffix}`;
 
   return (
     <svg
@@ -127,17 +151,103 @@ function DynamicScene({ mobile = false, setAstronautRef, setReflectionRef }: Sce
     >
       <defs>
         <clipPath id={waterClip}><rect height="283" width="1670" x="0" y="658" /></clipPath>
-        <clipPath id={farClip}><rect height="76" width="1670" x="0" y="658" /></clipPath>
-        <clipPath id={middleClip}><rect height="108" width="1670" x="0" y="726" /></clipPath>
-        <clipPath id={nearClip}><rect height="115" width="1670" x="0" y="826" /></clipPath>
+
+        <linearGradient id={farFade} x1="0" x2="0" y1="0" y2="1">
+          <stop offset="0" stopColor="white" />
+          <stop offset=".58" stopColor="white" />
+          <stop offset="1" stopColor="black" />
+        </linearGradient>
+        <linearGradient id={middleFade} x1="0" x2="0" y1="0" y2="1">
+          <stop offset="0" stopColor="black" />
+          <stop offset=".2" stopColor="white" />
+          <stop offset=".72" stopColor="white" />
+          <stop offset="1" stopColor="black" />
+        </linearGradient>
+        <linearGradient id={nearFade} x1="0" x2="0" y1="0" y2="1">
+          <stop offset="0" stopColor="black" />
+          <stop offset=".25" stopColor="white" />
+          <stop offset="1" stopColor="white" />
+        </linearGradient>
+        <mask id={farMask} maskUnits="userSpaceOnUse"><rect fill={`url(#${farFade})`} height="124" width="1670" x="0" y="658" /></mask>
+        <mask id={middleMask} maskUnits="userSpaceOnUse"><rect fill={`url(#${middleFade})`} height="180" width="1670" x="0" y="700" /></mask>
+        <mask id={nearMask} maskUnits="userSpaceOnUse"><rect fill={`url(#${nearFade})`} height="169" width="1670" x="0" y="772" /></mask>
+
+        <linearGradient id={reflectionContactFade} x1="0" x2="0" y1="0" y2="1">
+          <stop offset="0" stopColor="white" />
+          <stop offset=".34" stopColor="white" />
+          <stop offset=".62" stopColor="#555" />
+          <stop offset="1" stopColor="black" />
+        </linearGradient>
+        <linearGradient id={reflectionMiddleFade} x1="0" x2="0" y1="0" y2="1">
+          <stop offset="0" stopColor="black" />
+          <stop offset=".23" stopColor="white" />
+          <stop offset=".72" stopColor="white" />
+          <stop offset="1" stopColor="black" />
+        </linearGradient>
+        <linearGradient id={reflectionDeepFade} x1="0" x2="0" y1="0" y2="1">
+          <stop offset="0" stopColor="black" />
+          <stop offset=".28" stopColor="white" />
+          <stop offset="1" stopColor="#222" />
+        </linearGradient>
+        <mask id={reflectionContactMask} maskUnits="userSpaceOnUse"><rect fill={`url(#${reflectionContactFade})`} height="132" width="432" x="256" y="709" /></mask>
+        <mask id={reflectionMiddleMask} maskUnits="userSpaceOnUse"><rect fill={`url(#${reflectionMiddleFade})`} height="148" width="432" x="256" y="756" /></mask>
+        <mask id={reflectionDeepMask} maskUnits="userSpaceOnUse"><rect fill={`url(#${reflectionDeepFade})`} height="121" width="432" x="256" y="820" /></mask>
+
+        <radialGradient cx="420" cy="135" gradientUnits="userSpaceOnUse" id={galaxyWideGlow} r="430">
+          <stop offset="0" stopColor="white" />
+          <stop offset=".55" stopColor="#999" />
+          <stop offset="1" stopColor="black" />
+        </radialGradient>
+        <radialGradient cx="630" cy="70" gradientUnits="userSpaceOnUse" id={galaxyCoreGlow} r="260">
+          <stop offset="0" stopColor="white" />
+          <stop offset=".48" stopColor="#777" />
+          <stop offset="1" stopColor="black" />
+        </radialGradient>
+        <mask id={galaxyWideMask} maskUnits="userSpaceOnUse"><rect fill={`url(#${galaxyWideGlow})`} height="650" width="960" x="0" y="0" /></mask>
+        <mask id={galaxyCoreMask} maskUnits="userSpaceOnUse"><rect fill={`url(#${galaxyCoreGlow})`} height="460" width="800" x="180" y="0" /></mask>
+
+        <radialGradient cx="265" cy="565" gradientUnits="userSpaceOnUse" id={cloudLeftGlow} r="390">
+          <stop offset="0" stopColor="white" />
+          <stop offset=".7" stopColor="#666" />
+          <stop offset="1" stopColor="black" />
+        </radialGradient>
+        <radialGradient cx="1470" cy="555" gradientUnits="userSpaceOnUse" id={cloudRightGlow} r="360">
+          <stop offset="0" stopColor="white" />
+          <stop offset=".7" stopColor="#666" />
+          <stop offset="1" stopColor="black" />
+        </radialGradient>
+        <mask id={cloudLeftMask} maskUnits="userSpaceOnUse"><rect fill={`url(#${cloudLeftGlow})`} height="320" width="780" x="0" y="410" /></mask>
+        <mask id={cloudRightMask} maskUnits="userSpaceOnUse"><rect fill={`url(#${cloudRightGlow})`} height="320" width="680" x="990" y="410" /></mask>
+
+        <radialGradient cx="1260" cy="760" gradientTransform="translate(1260 760) scale(1 1.13) translate(-1260 -760)" gradientUnits="userSpaceOnUse" id={warmGlow} r="230">
+          <stop offset="0" stopColor="white" />
+          <stop offset=".52" stopColor="#777" />
+          <stop offset="1" stopColor="black" />
+        </radialGradient>
+        <mask id={warmMask} maskUnits="userSpaceOnUse"><rect fill={`url(#${warmGlow})`} height="283" width="620" x="950" y="658" /></mask>
+
+        <radialGradient cx="470" cy="725" gradientTransform="translate(470 725) scale(1 .24) translate(-470 -725)" gradientUnits="userSpaceOnUse" id={wakeGlow} r="310">
+          <stop offset="0" stopColor="white" />
+          <stop offset=".58" stopColor="#777" />
+          <stop offset="1" stopColor="black" />
+        </radialGradient>
+        <mask id={wakeMask} maskUnits="userSpaceOnUse"><rect fill={`url(#${wakeGlow})`} height="148" width="720" x="110" y="658" /></mask>
       </defs>
 
       <image height="941" href={OCEAN_SKY} width="1670" x="0" y="0" />
 
+      <g className="beyond-horizon-sky-ambience">
+        <image className="beyond-horizon-galaxy beyond-horizon-galaxy--wide" height="941" href={OCEAN_SKY} mask={`url(#${galaxyWideMask})`} width="1670" x="0" y="0" />
+        <image className="beyond-horizon-galaxy beyond-horizon-galaxy--core" height="941" href={OCEAN_SKY} mask={`url(#${galaxyCoreMask})`} width="1670" x="0" y="0" />
+        <image className="beyond-horizon-cloud beyond-horizon-cloud--left" height="941" href={OCEAN_SKY} mask={`url(#${cloudLeftMask})`} width="1670" x="0" y="0" />
+        <image className="beyond-horizon-cloud beyond-horizon-cloud--right" height="941" href={OCEAN_SKY} mask={`url(#${cloudRightMask})`} width="1670" x="0" y="0" />
+      </g>
+
       <g className="beyond-horizon-water" clipPath={`url(#${waterClip})`}>
-        <image className="beyond-horizon-water-strip beyond-horizon-water-strip--far" clipPath={`url(#${farClip})`} height="283" href={WATER_SOURCE} preserveAspectRatio="none" width="1690" x="-10" y="658" />
-        <image className="beyond-horizon-water-strip beyond-horizon-water-strip--middle" clipPath={`url(#${middleClip})`} height="283" href={WATER_SOURCE} preserveAspectRatio="none" width="1690" x="-10" y="658" />
-        <image className="beyond-horizon-water-strip beyond-horizon-water-strip--near" clipPath={`url(#${nearClip})`} height="283" href={WATER_SOURCE} preserveAspectRatio="none" width="1690" x="-10" y="658" />
+        <image className="beyond-horizon-water-strip beyond-horizon-water-strip--far" height="283" href={WATER_SOURCE} mask={`url(#${farMask})`} preserveAspectRatio="none" width="1718" x="-24" y="658" />
+        <image className="beyond-horizon-water-strip beyond-horizon-water-strip--middle" height="283" href={WATER_SOURCE} mask={`url(#${middleMask})`} preserveAspectRatio="none" width="1718" x="-24" y="658" />
+        <image className="beyond-horizon-water-strip beyond-horizon-water-strip--near" height="283" href={WATER_SOURCE} mask={`url(#${nearMask})`} preserveAspectRatio="none" width="1718" x="-24" y="658" />
+        <image className="beyond-horizon-sun-glint" height="283" href={WATER_SOURCE} mask={`url(#${warmMask})`} preserveAspectRatio="none" width="1718" x="-24" y="658" />
       </g>
 
       <g className="beyond-horizon-stars">
@@ -149,19 +259,20 @@ function DynamicScene({ mobile = false, setAstronautRef, setReflectionRef }: Sce
             key={`${cx}-${cy}`}
             r={radius}
             style={{
-              "--star-delay": `${(index * 0.73) % 4.2}s`,
-              "--star-duration": `${3.2 + (index % 5) * 0.64}s`,
+              "--star-delay": `-${(index * 0.79) % 6.4}s`,
+              "--star-duration": `${3.4 + (index % 7) * 0.72}s`,
+              "--star-peak": `${0.54 + (index % 5) * 0.09}`,
             } as CSSProperties}
           />
         ))}
       </g>
 
       <g clipPath={`url(#${waterClip})`}>
-        <image className="beyond-horizon-reflection" height="222" href={reflectionPath("00")} preserveAspectRatio="none" ref={setReflectionRef} width="360" x="292" y="709" />
-        <g className="beyond-horizon-ripples">
-          <path d="M 242 720 C 342 699 598 699 720 720" />
-          <path d="M 190 734 C 330 704 650 704 795 734" />
-        </g>
+        <image className="beyond-horizon-reflection beyond-horizon-reflection--contact" height="222" href={reflectionPath("00")} mask={`url(#${reflectionContactMask})`} preserveAspectRatio="none" ref={(element) => setReflectionRef?.(0, element)} width="360" x="292" y="709" />
+        <image className="beyond-horizon-reflection beyond-horizon-reflection--middle" height="222" href={reflectionPath("00")} mask={`url(#${reflectionMiddleMask})`} preserveAspectRatio="none" ref={(element) => setReflectionRef?.(1, element)} width="360" x="292" y="709" />
+        <image className="beyond-horizon-reflection beyond-horizon-reflection--deep" height="222" href={reflectionPath("00")} mask={`url(#${reflectionDeepMask})`} preserveAspectRatio="none" ref={(element) => setReflectionRef?.(2, element)} width="360" x="292" y="709" />
+        <image className="beyond-horizon-contact-wake beyond-horizon-contact-wake--one" height="283" href={WATER_SOURCE} mask={`url(#${wakeMask})`} preserveAspectRatio="none" width="1718" x="-24" y="658" />
+        <image className="beyond-horizon-contact-wake beyond-horizon-contact-wake--two" height="283" href={WATER_SOURCE} mask={`url(#${wakeMask})`} preserveAspectRatio="none" width="1718" x="-24" y="658" />
       </g>
 
       <image className="beyond-horizon-astronaut" height="310" href={posePath("00")} ref={setAstronautRef} width="360" x="292" y="399" />
@@ -197,6 +308,17 @@ export function BeyondHorizonContact({ copy }: BeyondHorizonContactProps) {
   useEffect(() => {
     const section = sectionRef.current;
     if (!section) return;
+
+    const initialRect = section.getBoundingClientRect();
+    const initialVisibleHeight = Math.max(0, Math.min(initialRect.bottom, window.innerHeight) - Math.max(initialRect.top, 0));
+    const initialVisibleRatio = initialRect.height > 0 ? initialVisibleHeight / initialRect.height : 0;
+    const initiallyNearViewport = initialRect.bottom >= -600 && initialRect.top <= window.innerHeight + 600;
+
+    if (initiallyNearViewport) setShouldLoad(true);
+    if (initialVisibleRatio >= 0.08) {
+      setIsInView(true);
+      setHasEntered(true);
+    }
 
     const loadObserver = new IntersectionObserver(([entry]) => {
       if (!entry.isIntersecting) return;
@@ -301,6 +423,10 @@ export function BeyondHorizonContact({ copy }: BeyondHorizonContactProps) {
         meteor.style.setProperty("--meteor-left", path.left);
         meteor.style.setProperty("--meteor-top", path.top);
         meteor.style.setProperty("--meteor-angle", path.angle);
+        meteor.style.setProperty("--meteor-travel", path.travel);
+        meteor.style.setProperty("--meteor-duration", `${path.duration}ms`);
+        meteor.style.setProperty("--meteor-length", path.length);
+        meteor.style.setProperty("--meteor-brightness", path.brightness);
         meteor.dataset.active = "true";
 
         finishTimer = window.setTimeout(() => {
@@ -308,7 +434,7 @@ export function BeyondHorizonContact({ copy }: BeyondHorizonContactProps) {
           const interval = METEOR_INTERVALS[index % METEOR_INTERVALS.length];
           index += 1;
           schedule(interval);
-        }, 1_450);
+        }, path.duration + 180);
       }, delay);
     };
 
@@ -341,12 +467,12 @@ export function BeyondHorizonContact({ copy }: BeyondHorizonContactProps) {
             <>
               <DynamicScene
                 setAstronautRef={(element) => { astronautRefs.current[0] = element; }}
-                setReflectionRef={(element) => { reflectionRefs.current[0] = element; }}
+                setReflectionRef={(slot, element) => { reflectionRefs.current[slot] = element; }}
               />
               <DynamicScene
                 mobile
                 setAstronautRef={(element) => { astronautRefs.current[1] = element; }}
-                setReflectionRef={(element) => { reflectionRefs.current[1] = element; }}
+                setReflectionRef={(slot, element) => { reflectionRefs.current[slot + 3] = element; }}
               />
               <span className="beyond-horizon-meteor" data-active="false" ref={meteorRef} />
             </>

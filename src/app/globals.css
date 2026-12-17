@@ -4843,58 +4843,113 @@ html.has-s01-background-only .identity-bar { visibility: hidden; }
 
 .beyond-horizon-water-strip,
 .beyond-horizon-reflection,
-.beyond-horizon-ripples,
-.beyond-horizon-star {
+.beyond-horizon-contact-wake,
+.beyond-horizon-sun-glint,
+.beyond-horizon-galaxy,
+.beyond-horizon-cloud,
+.beyond-horizon-star,
+.beyond-horizon-meteor {
   animation-play-state: paused;
 }
 
-.beyond-horizon-water-strip {
-  opacity: .18;
+.beyond-horizon-water-strip,
+.beyond-horizon-reflection,
+.beyond-horizon-contact-wake,
+.beyond-horizon-sun-glint,
+.beyond-horizon-galaxy,
+.beyond-horizon-cloud {
   transform-box: fill-box;
   transform-origin: center;
-  will-change: transform, opacity;
 }
 
 .beyond-horizon-water-strip--far {
-  animation: beyond-horizon-water-far 11s ease-in-out infinite alternate;
-  opacity: .13;
+  animation: beyond-horizon-water-far 13.8s ease-in-out infinite alternate;
+  opacity: .24;
 }
 
 .beyond-horizon-water-strip--middle {
-  animation: beyond-horizon-water-middle 8.5s ease-in-out infinite alternate;
-  opacity: .16;
+  animation: beyond-horizon-water-middle 9.6s ease-in-out infinite alternate;
+  opacity: .31;
 }
 
 .beyond-horizon-water-strip--near {
-  animation: beyond-horizon-water-near 6.8s ease-in-out infinite alternate;
+  animation: beyond-horizon-water-near 7.4s ease-in-out infinite alternate;
+  opacity: .4;
+}
+
+.beyond-horizon-sun-glint {
+  animation: beyond-horizon-sun-glint 6.6s ease-in-out infinite alternate;
+  mix-blend-mode: screen;
+  opacity: .22;
+  transform-origin: 74% 30%;
+}
+
+.beyond-horizon-reflection { transform-origin: center top; }
+
+.beyond-horizon-reflection--contact {
+  animation: beyond-horizon-reflection-contact 13.8s ease-in-out infinite alternate;
+  opacity: .9;
+}
+
+.beyond-horizon-reflection--middle {
+  animation: beyond-horizon-reflection-middle 9.6s ease-in-out infinite alternate;
+  opacity: .62;
+}
+
+.beyond-horizon-reflection--deep {
+  animation: beyond-horizon-reflection-deep 7.4s ease-in-out infinite alternate;
+  opacity: .32;
+}
+
+.beyond-horizon-contact-wake {
+  mix-blend-mode: screen;
+  transform-origin: 28% 24%;
+}
+
+.beyond-horizon-contact-wake--one {
+  animation: beyond-horizon-wake-one 8.2s ease-in-out infinite alternate;
   opacity: .2;
 }
 
-.beyond-horizon-reflection {
-  animation: beyond-horizon-reflection 7.2s ease-in-out infinite alternate;
-  transform-box: fill-box;
-  transform-origin: center top;
-  will-change: transform, opacity;
+.beyond-horizon-contact-wake--two {
+  animation: beyond-horizon-wake-two 11.4s ease-in-out -3.8s infinite alternate;
+  opacity: .13;
 }
 
-.beyond-horizon-ripples {
-  animation: beyond-horizon-ripples 6.5s ease-out infinite;
-  fill: none;
-  opacity: 0;
-  stroke: rgb(171 229 244 / .5);
-  stroke-dasharray: 170 44 88 56;
-  stroke-linecap: round;
-  stroke-width: 1.1;
-  transform-box: fill-box;
+.beyond-horizon-galaxy {
+  mix-blend-mode: screen;
+  transform-origin: 31% 15%;
+}
+
+.beyond-horizon-galaxy--wide {
+  animation: beyond-horizon-galaxy-wide 11.8s ease-in-out -4.3s infinite alternate;
+  opacity: .1;
+}
+
+.beyond-horizon-galaxy--core {
+  animation: beyond-horizon-galaxy-core 8.6s ease-in-out -1.7s infinite alternate;
+  opacity: .13;
+}
+
+.beyond-horizon-cloud {
+  mix-blend-mode: screen;
+  opacity: .18;
   transform-origin: center;
-  will-change: transform, opacity;
 }
 
-.beyond-horizon-ripples path:last-child { opacity: .52; }
+.beyond-horizon-cloud--left {
+  animation: beyond-horizon-cloud-left 20s ease-in-out -7s infinite alternate;
+}
+
+.beyond-horizon-cloud--right {
+  animation: beyond-horizon-cloud-right 24s ease-in-out -13s infinite alternate;
+  opacity: .15;
+}
 
 .beyond-horizon-star {
+  --star-peak: .72;
   fill: #eaf8ff;
-  opacity: .35;
+  opacity: .24;
   animation: beyond-horizon-star var(--star-duration) ease-in-out var(--star-delay) infinite alternate;
   transform-box: fill-box;
   transform-origin: center;
@@ -4906,15 +4961,23 @@ html.has-s01-background-only .identity-bar { visibility: hidden; }
 
 .beyond-horizon[data-ambient="paused"] .beyond-horizon-water-strip,
 .beyond-horizon[data-ambient="paused"] .beyond-horizon-reflection,
-.beyond-horizon[data-ambient="paused"] .beyond-horizon-ripples,
-.beyond-horizon[data-ambient="paused"] .beyond-horizon-star {
+.beyond-horizon[data-ambient="paused"] .beyond-horizon-contact-wake,
+.beyond-horizon[data-ambient="paused"] .beyond-horizon-sun-glint,
+.beyond-horizon[data-ambient="paused"] .beyond-horizon-galaxy,
+.beyond-horizon[data-ambient="paused"] .beyond-horizon-cloud,
+.beyond-horizon[data-ambient="paused"] .beyond-horizon-star,
+.beyond-horizon[data-ambient="paused"] .beyond-horizon-meteor {
   animation-play-state: paused;
 }
 
 .beyond-horizon[data-ambient="running"] .beyond-horizon-water-strip,
 .beyond-horizon[data-ambient="running"] .beyond-horizon-reflection,
-.beyond-horizon[data-ambient="running"] .beyond-horizon-ripples,
-.beyond-horizon[data-ambient="running"] .beyond-horizon-star {
+.beyond-horizon[data-ambient="running"] .beyond-horizon-contact-wake,
+.beyond-horizon[data-ambient="running"] .beyond-horizon-sun-glint,
+.beyond-horizon[data-ambient="running"] .beyond-horizon-galaxy,
+.beyond-horizon[data-ambient="running"] .beyond-horizon-cloud,
+.beyond-horizon[data-ambient="running"] .beyond-horizon-star,
+.beyond-horizon[data-ambient="running"] .beyond-horizon-meteor {
   animation-play-state: running;
 }
 
@@ -4922,21 +4985,24 @@ html.has-s01-background-only .identity-bar { visibility: hidden; }
   --meteor-left: 13%;
   --meteor-top: 15%;
   --meteor-angle: 145deg;
+  --meteor-brightness: .9;
+  --meteor-duration: 1380ms;
+  --meteor-length: 8.5rem;
+  --meteor-travel: 10rem;
   position: absolute;
   inset-block-start: var(--meteor-top);
   inset-inline-start: var(--meteor-left);
   z-index: 2;
   display: block;
-  inline-size: clamp(5rem, 9vw, 9rem);
+  inline-size: var(--meteor-length);
   block-size: 1px;
   border-radius: 100%;
-  background: linear-gradient(90deg, transparent, rgb(191 229 246 / .28) 45%, rgb(255 248 226 / .92));
-  box-shadow: .2rem 0 .5rem rgb(188 229 247 / .28);
+  background: linear-gradient(90deg, transparent 0, rgb(170 215 238 / .08) 36%, rgb(202 235 249 / .32) 72%, rgb(255 248 226 / .94) 100%);
+  box-shadow: .15rem 0 .42rem rgb(188 229 247 / .2);
   opacity: 0;
   pointer-events: none;
   transform: rotate(var(--meteor-angle));
   transform-origin: right center;
-  will-change: opacity, transform;
 }
 
 .beyond-horizon-meteor::after {
@@ -4953,47 +5019,88 @@ html.has-s01-background-only .identity-bar { visibility: hidden; }
 }
 
 .beyond-horizon-meteor[data-active="true"] {
-  animation: beyond-horizon-meteor 1.35s cubic-bezier(.2, .65, .3, 1) both;
+  animation: beyond-horizon-meteor var(--meteor-duration) cubic-bezier(.18, .58, .28, 1) both;
 }
 
 @keyframes beyond-horizon-water-far {
-  from { transform: translate3d(-2px, 0, 0) scaleX(1.003); filter: brightness(.98); }
-  to { transform: translate3d(3px, .4px, 0) scaleX(1.006); filter: brightness(1.035); }
+  from { opacity: .2; transform: translate3d(-4px, 0, 0) scale(1.006, 1.001); }
+  to { opacity: .28; transform: translate3d(5px, .35px, 0) scale(1.011, 1.003); }
 }
 
 @keyframes beyond-horizon-water-middle {
-  from { transform: translate3d(3px, 0, 0) scaleX(1.005); filter: brightness(.97); }
-  to { transform: translate3d(-4px, .7px, 0) scaleX(1.009); filter: brightness(1.04); }
+  from { opacity: .25; transform: translate3d(7px, -.2px, 0) scale(1.012, 1.002); }
+  to { opacity: .36; transform: translate3d(-8px, 1px, 0) scale(1.021, 1.006); }
 }
 
 @keyframes beyond-horizon-water-near {
-  from { transform: translate3d(-5px, 0, 0) scaleX(1.008); filter: brightness(.96); }
-  to { transform: translate3d(5px, 1px, 0) scaleX(1.014); filter: brightness(1.045); }
+  from { opacity: .32; transform: translate3d(-13px, -.4px, 0) scale(1.022, 1.004); }
+  to { opacity: .46; transform: translate3d(14px, 2px, 0) scale(1.038, 1.012); }
 }
 
-@keyframes beyond-horizon-reflection {
-  from { opacity: .92; transform: translate3d(-1.5px, 0, 0) scaleX(1.004); }
-  to { opacity: .78; transform: translate3d(2px, .8px, 0) scaleX(.994); }
+@keyframes beyond-horizon-sun-glint {
+  from { opacity: .14; transform: translate3d(-5px, 0, 0) scaleX(.9); }
+  42% { opacity: .3; }
+  to { opacity: .2; transform: translate3d(7px, 1px, 0) scaleX(1.16); }
 }
 
-@keyframes beyond-horizon-ripples {
-  0% { opacity: 0; transform: scaleX(.84) translateY(-1px); }
-  24% { opacity: .3; }
-  78% { opacity: .11; }
-  100% { opacity: 0; transform: scaleX(1.16) translateY(2px); }
+@keyframes beyond-horizon-reflection-contact {
+  from { opacity: .94; transform: translate3d(-1px, 0, 0) scaleX(1.002); }
+  to { opacity: .82; transform: translate3d(1.5px, .25px, 0) scaleX(.998); }
+}
+
+@keyframes beyond-horizon-reflection-middle {
+  from { opacity: .66; transform: translate3d(5px, 0, 0) scaleX(1.018); }
+  to { opacity: .48; transform: translate3d(-7px, .8px, 0) scaleX(.982); }
+}
+
+@keyframes beyond-horizon-reflection-deep {
+  from { opacity: .38; transform: translate3d(-11px, 0, 0) scaleX(1.045); }
+  to { opacity: .2; transform: translate3d(13px, 1.6px, 0) scaleX(.955); }
+}
+
+@keyframes beyond-horizon-wake-one {
+  from { opacity: .12; transform: translate3d(-8px, 0, 0) scale(1.01, 1); }
+  to { opacity: .27; transform: translate3d(9px, 1px, 0) scale(1.035, 1.008); }
+}
+
+@keyframes beyond-horizon-wake-two {
+  from { opacity: .19; transform: translate3d(6px, .5px, 0) scale(1.025, 1.004); }
+  to { opacity: .08; transform: translate3d(-7px, 1.6px, 0) scale(.99, 1.011); }
+}
+
+@keyframes beyond-horizon-galaxy-wide {
+  from { opacity: .07; }
+  46% { opacity: .16; }
+  to { opacity: .1; }
+}
+
+@keyframes beyond-horizon-galaxy-core {
+  from { opacity: .08; transform: scale(1); }
+  58% { opacity: .2; }
+  to { opacity: .12; transform: scale(1.003); }
+}
+
+@keyframes beyond-horizon-cloud-left {
+  from { opacity: .12; transform: translate3d(-7px, 0, 0); }
+  to { opacity: .22; transform: translate3d(8px, .5px, 0); }
+}
+
+@keyframes beyond-horizon-cloud-right {
+  from { opacity: .1; transform: translate3d(6px, 0, 0); }
+  to { opacity: .19; transform: translate3d(-8px, .4px, 0); }
 }
 
 @keyframes beyond-horizon-star {
-  from { opacity: .18; transform: scale(.78); }
-  54% { opacity: .46; }
-  to { opacity: .82; transform: scale(1.22); }
+  from { opacity: .14; transform: scale(.72); }
+  46% { opacity: var(--star-peak); transform: scale(1.12); }
+  to { opacity: .3; transform: scale(.88); }
 }
 
 @keyframes beyond-horizon-meteor {
-  0% { opacity: 0; transform: rotate(var(--meteor-angle)) translate3d(-1.5rem, 0, 0) scaleX(.55); }
-  18% { opacity: .95; }
-  72% { opacity: .72; }
-  100% { opacity: 0; transform: rotate(var(--meteor-angle)) translate3d(8rem, 0, 0) scaleX(1.08); }
+  0% { opacity: 0; transform: rotate(var(--meteor-angle)) translate3d(-1.5rem, 0, 0) scaleX(.48); }
+  16% { opacity: var(--meteor-brightness); }
+  64% { opacity: .52; }
+  100% { opacity: 0; transform: rotate(var(--meteor-angle)) translate3d(var(--meteor-travel), 0, 0) scaleX(1.04); }
 }
 
 @media (max-width: 767px) {
