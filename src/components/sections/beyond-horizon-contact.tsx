@@ -71,6 +71,7 @@ export type BeyondHorizonCopy = {
 
 type BeyondHorizonContactProps = {
   copy: BeyondHorizonCopy;
+  deferAmbientUntilStarlightSettled?: boolean;
 };
 
 type SceneProps = {
@@ -280,7 +281,10 @@ function DynamicScene({ mobile = false, setAstronautRef, setReflectionRef }: Sce
   );
 }
 
-export function BeyondHorizonContact({ copy }: BeyondHorizonContactProps) {
+export function BeyondHorizonContact({
+  copy,
+  deferAmbientUntilStarlightSettled = false,
+}: BeyondHorizonContactProps) {
   const sectionRef = useRef<HTMLElement>(null);
   const astronautRefs = useRef<Array<SVGImageElement | null>>([]);
   const reflectionRefs = useRef<Array<SVGImageElement | null>>([]);
@@ -293,9 +297,31 @@ export function BeyondHorizonContact({ copy }: BeyondHorizonContactProps) {
   const [hasEntered, setHasEntered] = useState(false);
   const [pageVisible, setPageVisible] = useState(false);
   const [userPaused, setUserPaused] = useState(false);
+  const [starlightSettled, setStarlightSettled] = useState(!deferAmbientUntilStarlightSettled);
 
   const dynamicReady = assetState === "ready" && motionPreference === "no-preference";
-  const ambientRunning = dynamicReady && isInView && pageVisible && !userPaused;
+  const ambientRunning = dynamicReady && isInView && pageVisible && !userPaused && starlightSettled;
+
+  useEffect(() => {
+    if (!deferAmbientUntilStarlightSettled) return;
+    const directEntryFrame = window.location.hash === "#contact"
+      ? window.requestAnimationFrame(() => setStarlightSettled(true))
+      : 0;
+    const update = (event: Event) => {
+      setStarlightSettled(Boolean((event as CustomEvent<boolean>).detail));
+    };
+    window.addEventListener("starlight:settled", update);
+    return () => {
+      if (directEntryFrame) window.cancelAnimationFrame(directEntryFrame);
+      window.removeEventListener("starlight:settled", update);
+    };
+  }, [deferAmbientUntilStarlightSettled]);
+
+  useEffect(() => {
+    if (!deferAmbientUntilStarlightSettled || starlightSettled || !dynamicReady) return;
+    astronautRefs.current.forEach((element) => element?.setAttribute("href", posePath("00")));
+    reflectionRefs.current.forEach((element) => element?.setAttribute("href", reflectionPath("00")));
+  }, [deferAmbientUntilStarlightSettled, dynamicReady, starlightSettled]);
 
   useEffect(() => {
     const query = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -331,14 +357,21 @@ export function BeyondHorizonContact({ copy }: BeyondHorizonContactProps) {
       setIsInView(visible);
       if (visible) setHasEntered(true);
     }, { threshold: [0, 0.08, 0.25] });
-
     const updatePageVisibility = () => setPageVisible(document.visibilityState === "visible");
     updatePageVisibility();
     loadObserver.observe(section);
     visibilityObserver.observe(section);
     document.addEventListener("visibilitychange", updatePageVisibility);
+    const directEntryFrame = window.location.hash === "#contact"
+      ? window.requestAnimationFrame(() => {
+          setShouldLoad(true);
+          setIsInView(true);
+          setHasEntered(true);
+        })
+      : 0;
 
     return () => {
+      if (directEntryFrame) window.cancelAnimationFrame(directEntryFrame);
       loadObserver.disconnect();
       visibilityObserver.disconnect();
       document.removeEventListener("visibilitychange", updatePageVisibility);
@@ -346,7 +379,12 @@ export function BeyondHorizonContact({ copy }: BeyondHorizonContactProps) {
   }, []);
 
   useEffect(() => {
-    if (!shouldLoad || motionPreference !== "no-preference" || loadStartedRef.current) return;
+    if (
+      !shouldLoad
+      || motionPreference !== "no-preference"
+      || loadStartedRef.current
+      || (deferAmbientUntilStarlightSettled && !starlightSettled)
+    ) return;
 
     let cancelled = false;
     const sources = [OCEAN_SKY, WATER_SOURCE, ...POSE_IDS.map(posePath), ...POSE_IDS.map(reflectionPath)];
@@ -363,7 +401,7 @@ export function BeyondHorizonContact({ copy }: BeyondHorizonContactProps) {
     return () => {
       cancelled = true;
     };
-  }, [motionPreference, shouldLoad]);
+  }, [deferAmbientUntilStarlightSettled, motionPreference, shouldLoad, starlightSettled]);
 
   useEffect(() => {
     if (!ambientRunning) return;
@@ -455,6 +493,7 @@ export function BeyondHorizonContact({ copy }: BeyondHorizonContactProps) {
       data-asset-state={assetState}
       data-entered={hasEntered ? "true" : "false"}
       data-motion={motionPreference}
+      data-starlight-settled={starlightSettled ? "true" : "false"}
       id="contact"
       aria-labelledby="contact-title"
       ref={sectionRef}

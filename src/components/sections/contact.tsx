@@ -2,11 +2,16 @@ import { getTranslations } from "next-intl/server";
 
 import { BeyondHorizonContact } from "@/components/sections/beyond-horizon-contact";
 
-export async function Contact() {
+type ContactProps = {
+  starlightPreview?: boolean;
+};
+
+export async function Contact({ starlightPreview = false }: ContactProps = {}) {
   const t = await getTranslations("Contact");
 
   return (
     <BeyondHorizonContact
+      deferAmbientUntilStarlightSettled={starlightPreview}
       copy={{
         label: t("label"),
         heading: t("heading"),

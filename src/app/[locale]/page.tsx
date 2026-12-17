@@ -6,8 +6,16 @@ import { SelectedWorks } from "@/components/sections/selected-works";
 import { EngineeringResearch } from "@/components/sections/engineering-research";
 import { Playground } from "@/components/sections/playground";
 import { FoundationHeader } from "@/components/navigation/foundation-header";
+import { StarlightTransition } from "@/components/motion/starlight-transition";
 
-export default async function HomePage() {
+type HomePageProps = {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+};
+
+export default async function HomePage({ searchParams }: HomePageProps) {
+  const query = await searchParams;
+  const starlightPreview = query.starlightPreview === "1";
+
   return (
     <>
       <FoundationHeader />
@@ -17,8 +25,17 @@ export default async function HomePage() {
         <SelectedWorks />
         <EngineeringResearch />
         <ExperienceAchievements />
-        <Playground />
-        <Contact />
+        {starlightPreview ? (
+          <StarlightTransition
+            playground={<Playground />}
+            contact={<Contact starlightPreview />}
+          />
+        ) : (
+          <>
+            <Playground />
+            <Contact />
+          </>
+        )}
       </main>
     </>
   );

@@ -333,6 +333,14 @@
 - Preserve one lifecycle: near-viewport preload, visible-section animation, document-visibility pause, localized user pause and a static reduced-motion fallback. No new dependency, Canvas/WebGL scene, scroll interception or React frame-render loop was introduced.
 - The 60-second evidence contains 360 samples, zero astronaut/reflection mismatches, 256 resting/no-meteor samples with environmental values still changing and no runtime error. P95/P99 frame intervals stayed at 6.2/6.6ms with zero long tasks in the matched Chrome/CDP sample; real-device visual, GPU/battery and native hidden-tab behavior remain owner review gates. See `P8_1_LIVING_OCEAN_REVIEW.md`.
 
+## P8.2A Through the Starlight (2026-12-17; owner visual review pending)
+
+- Implement the owner-approved Midnight and Morning light-match narrative only as an opt-in development preview at `?starlightPreview=1`. Original URLs retain direct P7 → P8 flow until P8.2B receives explicit visual approval.
+- Use the real P7 `.midnight-scene`, its current blended exposure and live terminal as the source. Never remount, fake or blank the terminal. Snapshot the nearest visible branch at seam entry, keep it deterministic during reverse travel, and release it only after returning to P7.
+- Use one approved resting P8 plate during the visual bridge, then hand off to the existing P8.1 renderer at identical final geometry. Defer P8 dynamic asset loading and ambience until settle so the bridge does not create a second active environment or repeat the initial long-task regression.
+- Keep progress native-scroll driven over 1.4 viewport-heights with one passive dirty-frame loop, cached geometry and transform/opacity updates. Widths up to 1100px, reduced motion, direct Contact anchors, printing and unsupported conditions use immediate normal document flow.
+- The lower 8.75–11.5× runtime magnification intentionally diverges from the animatic's 28–56× study to preserve source detail. The two measured light centers remain under one CSS pixel apart at the representative 1440×900 overlap. Owner judgment on physical hardware remains the gate; no P8.2B, push, deployment, P9, P10 or P11 is authorized by this checkpoint. See `P8_2A_THROUGH_STARLIGHT_REVIEW.md`.
+
 ## Primary references
 - P2 Aceternity component references: https://ui.aceternity.com/components/background-cubes-grid ; https://ui.aceternity.com/components/encrypted-text ; https://ui.aceternity.com/components/layout-text-flip ; https://ui.aceternity.com/components/floating-dock . Free component usage/licensing guidance: https://ui.aceternity.com/components and https://ui.aceternity.com/licence .
 - Owner CV and personal discovery provided in conversation; facts reproduced in CONTENT.md. Original CV intentionally not bundled.

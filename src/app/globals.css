@@ -727,6 +727,101 @@ a:active {
 @media (prefers-reduced-motion: reduce) {
   .awakening-render canvas, .awakening-links a span { transition: none; }
 }
+
+/* P8.2A — development-only Through the Starlight preview. */
+.starlight-track,
+.starlight-stage { display: none; }
+
+@media (min-width: 1101px) and (prefers-reduced-motion: no-preference) {
+  .starlight-preview[data-enabled="true"] .playground {
+    overflow: visible;
+    content-visibility: visible;
+  }
+
+  .starlight-preview[data-enabled="true"] .starlight-track {
+    display: block;
+    block-size: 40svh;
+    background: #02050a;
+  }
+
+  .starlight-preview[data-active="true"] .starlight-stage {
+    position: fixed;
+    z-index: 90;
+    inset: 0;
+    display: block;
+    overflow: hidden;
+    background: #02050a;
+    contain: strict;
+    pointer-events: none;
+  }
+
+  .starlight-preview[data-active="true"] .playground {
+    z-index: 92;
+    background: transparent;
+  }
+
+  .starlight-preview[data-active="true"] .playground-header,
+  .starlight-preview[data-active="true"] .midnight-ambient-toolbar,
+  .starlight-preview[data-active="true"] .midnight-mobile-terminal {
+    visibility: hidden;
+  }
+
+  .starlight-preview[data-active="true"] .midnight-workspace[data-starlight-fixed="true"]::before {
+    display: block;
+    block-size: var(--starlight-source-height);
+    content: "";
+  }
+
+  .midnight-workspace[data-starlight-locked="true"] {
+    --morning-progress: var(--starlight-locked-progress) !important;
+  }
+
+  .starlight-target-plate {
+    position: absolute;
+    inset: 0 auto auto 0;
+    display: block;
+    max-inline-size: none;
+    transform-origin: 0 0;
+    will-change: transform, opacity;
+  }
+
+  .starlight-glint {
+    position: fixed;
+    z-index: 94;
+    inset: 0;
+    display: none;
+    opacity: var(--starlight-glint-opacity, 0);
+    background:
+      radial-gradient(circle at var(--starlight-focus-x) var(--starlight-focus-y), rgb(241 249 255 / .82) 0 .16rem, rgb(74 179 229 / .28) .55rem, transparent 5.5rem);
+    mix-blend-mode: screen;
+    pointer-events: none;
+  }
+
+  .starlight-preview[data-active="true"] .starlight-glint { display: block; }
+
+  .starlight-preview[data-branch="morning"] .starlight-glint {
+    background:
+      radial-gradient(circle at var(--starlight-focus-x) var(--starlight-focus-y), rgb(255 249 221 / .9) 0 .18rem, rgb(244 179 85 / .3) .65rem, transparent 6.5rem);
+  }
+
+  .starlight-preview .beyond-horizon-stage {
+    min-block-size: 100svh;
+    block-size: 100svh;
+  }
+
+  .starlight-preview[data-active="true"] .beyond-horizon-art[data-ready="true"] .beyond-horizon-scene--static {
+    opacity: 1;
+  }
+
+  .starlight-preview[data-active="true"] .beyond-horizon-art[data-ready="true"] .beyond-horizon-scene--dynamic {
+    opacity: 0;
+  }
+}
+
+@media print {
+  .starlight-track,
+  .starlight-stage { display: none !important; }
+}
 @media (max-width: 767px) {
   .awakening-hero, .awakening-frame { min-block-size: calc(100svh - 5rem); }
   .awakening-hero::after { background: linear-gradient(180deg, rgb(11 16 19 / .55), rgb(11 16 19 / .08) 35%, transparent 61%, rgb(11 16 19 / .93) 100%), linear-gradient(90deg, rgb(11 16 19 / .32), transparent 74%); }
