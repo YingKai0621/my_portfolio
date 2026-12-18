@@ -26,6 +26,7 @@ export function GlacialHeroStage({ pauseLabel, resumeLabel }: Props) {
     let disposed = false;
     let controller: GlacialHeroController | null = null;
     let visible = true;
+    let lastFrame = { progress: "", power: "", hudResponse: "", awakening: "" };
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const finePointer = window.matchMedia("(pointer: fine)");
 
@@ -39,10 +40,25 @@ export function GlacialHeroStage({ pauseLabel, resumeLabel }: Props) {
           onFrame: ({ progress, power, hudResponse, awake }) => {
             const section = host.closest<HTMLElement>(".simplified-hero");
             if (!section) return;
-            section.style.setProperty("--hero-awakening", progress.toFixed(4));
-            section.style.setProperty("--hero-power", power.toFixed(4));
-            section.style.setProperty("--hero-hud-response", hudResponse.toFixed(4));
-            section.dataset.awakening = awake ? "awake" : "starting";
+            const nextFrame = {
+              progress: progress.toFixed(4),
+              power: power.toFixed(4),
+              hudResponse: hudResponse.toFixed(4),
+              awakening: awake ? "awake" : "starting",
+            };
+            if (nextFrame.progress !== lastFrame.progress) {
+              section.style.setProperty("--hero-awakening", nextFrame.progress);
+            }
+            if (nextFrame.power !== lastFrame.power) {
+              section.style.setProperty("--hero-power", nextFrame.power);
+            }
+            if (nextFrame.hudResponse !== lastFrame.hudResponse) {
+              section.style.setProperty("--hero-hud-response", nextFrame.hudResponse);
+            }
+            if (nextFrame.awakening !== lastFrame.awakening) {
+              section.dataset.awakening = nextFrame.awakening;
+            }
+            lastFrame = nextFrame;
           },
         });
         if (disposed) { next.dispose(); return; }

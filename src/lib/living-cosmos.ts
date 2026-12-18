@@ -341,6 +341,8 @@ export async function createLivingCosmosRenderer({
   let lastNow = 0;
   let frameCount = 0;
   let renderScale = 1;
+  let sizeDirty = true;
+  let lastPoseId = "";
   const frameIntervals: number[] = [];
   const dprCap = resolvedTier === "6144" ? 1.5 : resolvedTier === "4096" ? 1.3 : 1;
 
@@ -355,6 +357,10 @@ export async function createLivingCosmosRenderer({
       canvas.height = nextHeight;
       gl.viewport(0, 0, nextWidth, nextHeight);
     }
+    gl.uniform2f(resolutionLocation, canvas.width, canvas.height);
+    canvas.dataset.cosmosResolution = `${canvas.width}x${canvas.height}`;
+    canvas.dataset.cosmosRenderScale = renderScale.toFixed(3);
+    sizeDirty = false;
   };
 
   const bindTexture = (unit: number, texture: WebGLTexture) => {
@@ -364,7 +370,7 @@ export async function createLivingCosmosRenderer({
 
   const draw = (now: number, advance: boolean) => {
     if (disposed || gl.isContextLost()) return;
-    resize();
+    if (sizeDirty) resize();
     if (advance && lastNow) {
       const delta = Math.min(.1, Math.max(0, (now - lastNow) / 1_000));
       activeTime += delta;
@@ -380,23 +386,25 @@ export async function createLivingCosmosRenderer({
     bindTexture(2, textures[2]);
     bindTexture(3, poseTextures[poseIndex]);
     bindTexture(4, reflectionTextures[poseIndex]);
-    gl.uniform2f(resolutionLocation, canvas.width, canvas.height);
     gl.uniform1f(timeLocation, activeTime % FULL_ROTATION_SECONDS);
     gl.uniform1f(rampLocation, initialTime > 0 ? 1 : Math.min(1, activeTime / 1.8));
     gl.drawArrays(gl.TRIANGLES, 0, 3);
 
     frameCount += 1;
-    canvas.dataset.cosmosTime = activeTime.toFixed(3);
-    canvas.dataset.cosmosPose = poseId;
-    canvas.dataset.cosmosReflection = poseId;
-    canvas.dataset.cosmosTier = resolvedTier;
-    canvas.dataset.cosmosResolution = `${canvas.width}x${canvas.height}`;
-    canvas.dataset.cosmosRenderScale = renderScale.toFixed(3);
+    if (frameCount === 1 || frameCount % 15 === 0) {
+      canvas.dataset.cosmosTime = activeTime.toFixed(3);
+    }
+    if (poseId !== lastPoseId) {
+      canvas.dataset.cosmosPose = poseId;
+      canvas.dataset.cosmosReflection = poseId;
+      lastPoseId = poseId;
+    }
     if (frameCount % 60 === 0) {
       const p95 = percentile(frameIntervals, .95);
       canvas.dataset.cosmosFrameP95 = p95.toFixed(2);
       if (p95 > 26 && renderScale > .7) {
         renderScale = Math.max(.7, renderScale - .1);
+        sizeDirty = true;
       }
     }
   };
@@ -418,12 +426,14 @@ export async function createLivingCosmosRenderer({
   canvas.addEventListener("webglcontextlost", handleContextLost);
 
   const resizeObserver = new ResizeObserver(() => {
+    sizeDirty = true;
     if (paused && !disposed) draw(performance.now(), false);
   });
   resizeObserver.observe(canvas);
 
   draw(performance.now(), false);
   canvas.dataset.cosmosState = "ready";
+  canvas.dataset.cosmosTier = resolvedTier;
   canvas.dataset.cosmosMaximumTextureSize = String(maximumTextureSize);
   onReady?.(resolvedTier);
 

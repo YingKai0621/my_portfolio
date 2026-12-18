@@ -360,6 +360,7 @@ export function MidnightWorkspace({ copy }: MidnightWorkspaceProps) {
   const [ambientEligible, setAmbientEligible] = useState(false);
   const [ambientPausedByUser, setAmbientPausedByUser] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
+  const [ambientAssetsRequested, setAmbientAssetsRequested] = useState(false);
   const [ambientAssetsReady, setAmbientAssetsReady] = useState(false);
   const [automaticElapsed, setAutomaticElapsed] = useState(0);
   const [manualScene, setManualScene] = useState<"midnight" | "morning" | null>(null);
@@ -403,8 +404,21 @@ export function MidnightWorkspace({ copy }: MidnightWorkspaceProps) {
   }, []);
 
   useEffect(() => {
+    const root = rootRef.current;
+    if (!root || ambientAssetsRequested) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      setAmbientAssetsRequested(true);
+      observer.disconnect();
+    }, { rootMargin: "800px 0px", threshold: 0 });
+    observer.observe(root);
+    return () => observer.disconnect();
+  }, [ambientAssetsRequested]);
+
+  useEffect(() => {
     if (
-      reducedMotion
+      !ambientAssetsRequested
+      || reducedMotion
       || ambientAssetsReady
       || window.matchMedia("(prefers-reduced-motion: reduce)").matches
     ) return;
@@ -443,7 +457,7 @@ export function MidnightWorkspace({ copy }: MidnightWorkspaceProps) {
     return () => {
       cancelled = true;
     };
-  }, [ambientAssetsReady, reducedMotion]);
+  }, [ambientAssetsReady, ambientAssetsRequested, reducedMotion]);
 
   useEffect(() => {
     if (!ambientActive || manualScene) return;

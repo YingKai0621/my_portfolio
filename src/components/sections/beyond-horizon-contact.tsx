@@ -321,6 +321,7 @@ export function BeyondHorizonContact({
   const [starlightSettled, setStarlightSettled] = useState(!deferAmbientUntilStarlightSettled);
   const [cosmosTier, setCosmosTier] = useState<LivingCosmosTier>("4096");
   const [rendererEligible, setRendererEligible] = useState(false);
+  const [rendererGeneration, setRendererGeneration] = useState(0);
   const [renderingSkipped, setRenderingSkipped] = useState(false);
 
   const dynamicReady = assetState === "ready" && motionPreference === "no-preference";
@@ -337,6 +338,14 @@ export function BeyondHorizonContact({
     update();
     desktopRenderer.addEventListener("change", update);
     return () => desktopRenderer.removeEventListener("change", update);
+  }, [livingCosmosPreview]);
+
+  useEffect(() => {
+    const canvas = cosmosCanvasRef.current;
+    if (!livingCosmosPreview || !canvas) return;
+    const recover = () => setRendererGeneration((generation) => generation + 1);
+    canvas.addEventListener("webglcontextrestored", recover);
+    return () => canvas.removeEventListener("webglcontextrestored", recover);
   }, [livingCosmosPreview]);
 
   useEffect(() => {
@@ -504,6 +513,7 @@ export function BeyondHorizonContact({
     livingCosmosPreview,
     motionPreference,
     rendererEligible,
+    rendererGeneration,
     shouldLoad,
     starlightSettled,
   ]);

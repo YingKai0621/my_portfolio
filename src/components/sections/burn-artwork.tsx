@@ -130,6 +130,7 @@ export function BurnArtwork({
   const runtimeRef = useRef<BurnRuntime | null>(null);
   const activeSlugRef = useRef(activeSlug);
   const [ready, setReady] = useState(false);
+  const [shouldInitialize, setShouldInitialize] = useState(false);
   const reducedMotion = useReducedMotion();
 
   useEffect(() => {
@@ -137,7 +138,19 @@ export function BurnArtwork({
   }, [activeSlug]);
 
   useEffect(() => {
-    if (reducedMotion || !canvasRef.current || !sourcesRef.current) return;
+    const canvas = canvasRef.current;
+    if (!canvas || reducedMotion || shouldInitialize) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      setShouldInitialize(true);
+      observer.disconnect();
+    }, { rootMargin: "800px 0px", threshold: 0 });
+    observer.observe(canvas);
+    return () => observer.disconnect();
+  }, [reducedMotion, shouldInitialize]);
+
+  useEffect(() => {
+    if (!shouldInitialize || reducedMotion || !canvasRef.current || !sourcesRef.current) return;
     const canvas = canvasRef.current;
     const source = sourcesRef.current;
     let cancelled = false;
@@ -229,7 +242,7 @@ export function BurnArtwork({
       runtime?.renderer.dispose();
       if (runtimeRef.current === runtime) runtimeRef.current = null;
     };
-  }, [slugs, reducedMotion, direction, edgeColor, noiseIntensity]);
+  }, [slugs, reducedMotion, direction, edgeColor, noiseIntensity, shouldInitialize]);
 
   useEffect(() => {
     const runtime = runtimeRef.current;

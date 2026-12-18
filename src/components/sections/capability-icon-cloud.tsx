@@ -39,6 +39,7 @@ export function CapabilityIconCloud({
   const activeMarksRef = useRef(activeMarks);
   const instructionId = useId();
   const [ready, setReady] = useState(false);
+  const [shouldInitialize, setShouldInitialize] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
   const [inView, setInView] = useState(false);
   const [pageVisible, setPageVisible] = useState(true);
@@ -53,6 +54,19 @@ export function CapabilityIconCloud({
   }, [activeMarks]);
 
   useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas || shouldInitialize) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      setShouldInitialize(true);
+      observer.disconnect();
+    }, { rootMargin: "800px 0px", threshold: 0 });
+    observer.observe(canvas);
+    return () => observer.disconnect();
+  }, [shouldInitialize]);
+
+  useEffect(() => {
+    if (!shouldInitialize) return;
     const canvas = canvasRef.current;
     const context = canvas?.getContext("2d");
     if (!canvas || !context) return;
@@ -129,7 +143,7 @@ export function CapabilityIconCloud({
       paintRef.current = () => {};
       hitTargetsRef.current = [];
     };
-  }, [marks]);
+  }, [marks, shouldInitialize]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
