@@ -1,6 +1,6 @@
 # P8.1 — Living Ocean review
 
-Status: **implemented / owner visual review gate**
+Status: **implemented / owner-approved / complete**
 
 Date: 2026-12-17
 
@@ -97,4 +97,4 @@ The added CSS layers increase style work, but sampled frame timing remained stab
 - This is a layered SVG/CSS perspective simulation built from the supplied texture, not a fluid solver. It intentionally favors coherent, low-cost motion over physically exact water.
 - The approved source image already contains dense static stars; added twinkles are deliberately sparse and localized rather than attempting to animate every visible point.
 - A still before/after sheet can show the richer sampled surface but cannot prove motion; the 60-second full and close-up recordings are the authoritative motion evidence.
-- Owner visual approval and real-device hidden-tab/performance review are required before closing P8.1. Stop here; do not proceed to P8.2 or P9.
+- The owner approved P8.1 as part of the completed P8 experience on 2026-12-18. Real-device hidden-tab, GPU, thermal and battery review remains deferred validation rather than an open visual-approval gate.

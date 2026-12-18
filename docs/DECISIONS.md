@@ -317,7 +317,7 @@
 - Existing steam/cat assets and hardware masks remain the factual visual foundation. Original CSS pixel layers add irregular blinking, localized leaf highlights, independent star/city timings, clipped cloud drift and Morning bird flight. Painted birds are visually replaced inside localized sky patches before animated birds appear, avoiding simultaneous static/animated duplicates. No room regeneration, WebGL, dependency or whole-character transform is used.
 - A persistent localized pause/resume control is retained because the ambience runs longer than five seconds. The accepted P7.2 input, Enter/IME guard, suggestions, history and output architecture remain unchanged; every decorative layer remains pointer-inert.
 
-## P8 Beyond the Horizon (2026-12-16; owner review pending)
+## P8 Beyond the Horizon (2026-12-16; owner-approved 2026-12-18)
 
 - The owner accepted P7 as the preserved baseline and supplied `P8-Beyond-the-Horizon-Asset-Pack.zip` as the sole P8 visual source. The package ZIP SHA-256 is `00E613984C2D9F54DDF6C5F3943C00EF21BE78682536E66C83BA4F0A4F404157`; all 42 manifest entries passed SHA-256 validation and no extra unmanifested file was found. Runtime copies include only the approved WebPs, not the source package, PNG review sheets, preview video or metadata files.
 - P8 replaces the provisional plain Contact presentation with an editorial **Beyond the Horizon** scene while preserving Contact's native document position and real GitHub/LinkedIn destinations. The supplied composition and 12 astronaut/reflection pairs are used without regeneration. Direct frame inspection found stable body/helmet registration at the intended scale and no gross whole-body discontinuity; small suit/lighting variation inherent in the supplied sequence remains disclosed rather than hidden with a whole-body transform.
@@ -325,7 +325,7 @@
 - Clean Chrome/CDP review covered EN/VI at 1440×900 and 390×844, a reduced-motion static view, user pause/resume, offscreen exit/return and hidden-tab behavior. Sampled pages had no horizontal overflow, Next development issue or JavaScript exception. A 30-second autonomous capture contained all 12 poses, 180 sampled frames, zero astronaut/reflection ID mismatches and 17 sampled meteor-active frames. TypeScript, ESLint and final diff checks are recorded in `P8_BEYOND_THE_HORIZON_REVIEW.md`; Playwright/E2E remains **DEFERRED** until P11 and no production build was required.
 - `SOURCES.md` describes the package as owner-specific ChatGPT-generated artwork and asks the owner to confirm public distribution rights before deployment. Integration into this private project checkpoint is owner-authorized by the supplied package/request; deployment is not part of P8 and remains a separate owner gate.
 
-## P8.1 Living Ocean (2026-12-17; owner visual review pending)
+## P8.1 Living Ocean (2026-12-17; owner-approved 2026-12-18)
 
 - Preserve the approved P8 composition, artwork, astronaut, Contact typography and real destinations. Improve only environmental motion; P7 remains untouched and no P8.2/P9 work starts.
 - Reuse the supplied water/sky assets inside one responsive SVG. Three overlapping feathered masks create distant, middle and foreground water movement without translating the whole ocean or exposing horizontal layer boundaries. Split every paired reflection into anchored contact, middle and deep masks so distortion and attenuation grow with distance while pose IDs remain synchronized.
@@ -333,7 +333,7 @@
 - Preserve one lifecycle: near-viewport preload, visible-section animation, document-visibility pause, localized user pause and a static reduced-motion fallback. No new dependency, Canvas/WebGL scene, scroll interception or React frame-render loop was introduced.
 - The 60-second evidence contains 360 samples, zero astronaut/reflection mismatches, 256 resting/no-meteor samples with environmental values still changing and no runtime error. P95/P99 frame intervals stayed at 6.2/6.6ms with zero long tasks in the matched Chrome/CDP sample; real-device visual, GPU/battery and native hidden-tab behavior remain owner review gates. See `P8_1_LIVING_OCEAN_REVIEW.md`.
 
-## P8.2A Through the Starlight (2026-12-17; owner visual review pending)
+## P8.2A Through the Starlight (2026-12-17; owner-approved 2026-12-18)
 
 - Implement the owner-approved Midnight and Morning light-match narrative only as an opt-in development preview at `?starlightPreview=1`. Original URLs retain direct P7 → P8 flow until P8.2B receives explicit visual approval.
 - Use the real P7 `.midnight-scene`, its current blended exposure and live terminal as the source. Never remount, fake or blank the terminal. Snapshot the nearest visible branch at seam entry, keep it deterministic during reverse travel, and release it only after returning to P7.
@@ -341,20 +341,20 @@
 - Keep progress native-scroll driven over 1.4 viewport-heights with one passive dirty-frame loop, cached geometry and transform/opacity updates. Widths up to 1100px, reduced motion, direct Contact anchors, printing and unsupported conditions use immediate normal document flow.
 - The lower 8.75–11.5× runtime magnification intentionally diverges from the animatic's 28–56× study to preserve source detail. The two measured light centers remain under one CSS pixel apart at the representative 1440×900 overlap. Owner judgment on physical hardware remains the gate; no P8.2B, push, deployment, P9, P10 or P11 is authorized by this checkpoint. See `P8_2A_THROUGH_STARLIGHT_REVIEW.md`.
 
-## P8.2A-R1 Through the Starlight refinement (2026-12-17; owner visual review pending)
+## P8.2A-R1 Through the Starlight refinement (2026-12-17; owner-approved 2026-12-18)
 
 - Owner review rejected the first visual transition because its conservative 8.75–11.5× approach retained recognizable window geography and therefore read as a conventional room-to-sky crossfade. Preserve the architecture but supersede that visual calibration.
 - Derive the source maximum from actual rendered source scale and the clear radius around the approved landmark, bounded to 42–56× Midnight and 34–44× Morning. At 1440×900 this produced 50.945× and 41.609×, sufficient to remove every mullion before blend.
 - Use one rounded logarithmic approach/retreat with a single reversal at `.49`, equal-power opacity across `.462–.518`, and a fixed common optical axis throughout that match interval. Begin target pan only after the blend, reach exact P8 cover geometry by `.955`, and reveal the real Contact during `.975–1`.
 - Retain the preview flag, 1.4-viewport native scroll corridor, branch snapshot, direct/mobile/reduced-motion fallbacks and deferred P8 dynamic preload. No P7/P8 content or ambient algorithm, asset, dependency or production default changed. Owner physical-browser review remains required before P8.2B. See `P8_2A_R1_THROUGH_STARLIGHT_REVIEW.md`.
 
-## P8 final production integration (2026-12-18; final owner review gate)
+## P8 final production integration (2026-12-18; owner-approved and complete)
 
 - The owner approved the P8.3 Living Cosmos visual experience and authorized the approved P8.2A-R1 bridge plus P8.3 destination on the normal homepage. The former `=1` preview parameters are no longer required. Explicit `starlightPreview=0` and `livingCosmosPreview=0` values remain diagnostic rollback switches; they are not public navigation requirements.
 - Runtime diagnosis before modification confirmed that the combined preview route rendered both systems while the normal route rendered neither. The missing transition was therefore the intentional preview gate, not a broken sampler, camera path or renderer handoff. The approved choreography, branch landmarks, equal-power match, tier-matched P8 plate and Living Cosmos algorithms remain unchanged.
 - A resize audit exposed one integration bug: geometry was remeasured after a breakpoint change without scheduling a corresponding render. Re-enabling desktop could leave `starlight:settled` false and the Contact renderer disposed until the next scroll event. Measurement and render are now queued together; desktop → tablet → desktop recovers the transition, then reaches Living Cosmos in `ready/running` state with zero horizontal overflow.
 - Normal-route Chrome/CDP evidence covers Midnight and Morning at 30 FPS in slow and fast forward/reverse travel, with zero progress regressions, JavaScript exceptions or application console errors. Direct Contact bypass, EN/VI, mobile/reduced-motion static fallbacks, viewport resizing, real GitHub/LinkedIn links and physical-key Enter/button/suggestion terminal paths passed. Synthetic capture emitted only expected initial `ERR_ABORTED` navigation cancellations and development-only LCP warnings caused by jumping below the fold.
-- P8 is committed locally at the final owner review gate. No dependency, production build, Playwright, push, deployment or P9 work is included. See `P8_FINAL_INTEGRATION_REVIEW.md`.
+- The owner accepted P8 and all completed P8.1, P8.2A, P8.2A-R1 and P8.3 subphases on 2026-12-18. This closes the visual/integration review gate without erasing the recorded physical-device, production-build, licensing or P11 E2E follow-ups. No P9 implementation is authorized; the project stops at its planning gate. See `P8_FINAL_INTEGRATION_REVIEW.md`.
 
 ## Primary references
 - P2 Aceternity component references: https://ui.aceternity.com/components/background-cubes-grid ; https://ui.aceternity.com/components/encrypted-text ; https://ui.aceternity.com/components/layout-text-flip ; https://ui.aceternity.com/components/floating-dock . Free component usage/licensing guidance: https://ui.aceternity.com/components and https://ui.aceternity.com/licence .

@@ -1,6 +1,6 @@
 # P8 — Final production integration review
 
-Status: **implemented locally; final owner review gate**
+Status: **owner-approved / complete**
 
 Date: 2026-12-18
 
@@ -108,10 +108,10 @@ Evidence is local and Git-ignored under `artifacts/p8-final-integration/`:
 - `docs/TASKS.md`
 - `docs/P8_FINAL_INTEGRATION_REVIEW.md`
 
-## Remaining review limits
+## Deferred validation and deployment limits
 
-- The recordings are actual browser-rendered frame sequences, but not a physical trackpad capture. Final subjective scroll weight remains an owner review decision.
+- The recordings are actual browser-rendered frame sequences, but not a physical trackpad capture. Cross-device input and performance coverage remains a P10/P11 validation item.
 - Mobile intentionally uses the approved static Contact fallback instead of the desktop WebGL2 renderer and cinematic bridge.
 - Public deployment and final asset-rights confirmation remain outside this local integration checkpoint.
 
-P8 stops here. No push, deployment or P9 implementation is included.
+The owner approved P8 and all completed subphases on 2026-12-18. P8 stops here; deployment and P9 implementation are not included.

@@ -1,6 +1,6 @@
 # P8.2A-R1 — Through the Starlight visual refinement
 
-Status: **implemented behind `?starlightPreview=1`; owner visual approval required**
+Status: **implemented / owner-approved / enabled by default in final P8**
 
 Date: 2026-12-17
 
@@ -78,6 +78,6 @@ The recordings are actual clean-profile Chrome renders captured as deterministic
 - Production build — not run; not needed for this opt-in development visual pass.
 - Playwright/E2E — **DEFERRED to P11**, not failed.
 
-## Remaining owner gate
+## Approval and deferred validation
 
-The implementation now follows the approved approach → light match → pullback structure rather than a conventional room crossfade. Owner review on a physical browser remains required for subjective camera weight, pixel magnification and trackpad response. P8.2B remains disabled; no push, deployment, P10 or P11 work is included.
+The implementation follows the approved approach → light match → pullback structure rather than a conventional room crossfade. The owner approved this path and its default integration on 2026-12-18. Physical trackpad/input-device coverage remains a later validation item; no separate P8.2B phase is required by the accepted P8 scope.

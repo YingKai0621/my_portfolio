@@ -1,6 +1,6 @@
 # P8.3 — Living Cosmos implementation review
 
-Status: **owner visual review gate**
+Status: **implemented / owner-approved / enabled by default in final P8**
 
 Date: 2026-12-18
 
@@ -116,8 +116,8 @@ All evidence is local and Git-ignored under `artifacts/p8-3-validation/`:
 
 ## Known limitations
 
-- The owner review remains required for subjective water weight, aurora strength, and celestial pacing; automated checks cannot establish cinematic approval.
+- The owner approved the water weight, aurora strength and celestial pacing on 2026-12-18; automated checks remain regression evidence rather than proof of subjective quality.
 - The current adaptive tier logic was exercised on one desktop GPU. The 2048 static/mobile path and forced renderer-failure path were validated; physical low-power and high-DPI devices were not available.
 - Direct `#contact` navigation to the final, taller-than-viewport mobile section initially aligns its bottom edge because Contact is the last document section. Normal scrolling and explicit top alignment show the complete heading/artwork; this pre-existing document-end anchor behavior was not changed in the P8.3 renderer scope.
 
-P8.3 is committed locally only after the final validation pass. It is not pushed, deployed, or enabled by default. P9, P10, and P11 were not started.
+P8.3 is included in the owner-approved default homepage through the final P8 integration. Deployment remains separate; P9 is at its planning gate, while P10 and P11 have not started.

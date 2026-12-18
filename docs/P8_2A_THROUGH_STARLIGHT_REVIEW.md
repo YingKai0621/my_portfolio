@@ -1,6 +1,6 @@
 # P8.2A — Through the Starlight review
 
-Status: **implemented behind the development-only review flag; owner visual approval required**
+Status: **implemented / owner-approved / superseded by the approved R1 production path**
 
 Date: 2026-12-17
 
@@ -90,9 +90,9 @@ At the requested 320px narrow viewport, the bridge was correctly disabled and bo
 - Production build — not run; unnecessary for this opt-in development review pass.
 - Playwright/E2E — **DEFERRED to P11**, not failed.
 
-## Remaining owner gates
+## Historical review considerations
 
 - Judge whether the lower magnification and short overlap retain enough of the approved animatic's cinematic emphasis on a physical display.
 - Review the brief source-window geometry visible near the overlap and the static-resting-plate handoff on actual desktop/GPU hardware.
 - Confirm trackpad, touchpad, keyboard PageDown, scrollbar drag, rapid reversal and resize feel in the owner's browser. CDP native scroll and deterministic reverse were recorded; a clean headless session does not substitute for every physical input device.
-- P8.2B remains disabled until explicit owner approval. No push, deployment, P9, P10 or P11 work is included.
+- The owner approved the refined R1 path and final production integration on 2026-12-18. The observations above remain useful regression targets; no separate P8.2B phase is required by the accepted P8 scope.

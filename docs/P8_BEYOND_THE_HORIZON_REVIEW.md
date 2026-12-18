@@ -1,6 +1,6 @@
 # P8 — Beyond the Horizon review
 
-Status: **implemented / owner review gate**
+Status: **implemented / owner-approved / complete**
 
 Date: 2026-12-16
 
@@ -69,10 +69,10 @@ Evidence is intentionally Git-ignored under `artifacts/p8-beyond-horizon/`.
 - Playwright: **DEFERRED to P11**, not failed.
 - Production build: not run; not necessary for this scoped visual phase.
 
-## Known limitations and owner gate
+## Known limitations and deferred validation
 
 - Browser automation is review evidence, not a real-device GPU/battery or assistive-technology lab.
 - LinkedIn blocks the command-line availability probe (HTTP 999); the page preserves the previously approved exact profile URL, but it should be opened manually during owner review.
 - The sequence has minor source-frame suit/lighting variation; it is disclosed rather than hidden with whole-body movement or excessive effects.
 - Package `SOURCES.md` requests confirmation of public distribution rights before deployment. P8 does not deploy or publish the site.
-- Owner visual approval is required before P8 is closed. Do not proceed to P9.
+- The owner approved the completed P8 experience on 2026-12-18. These limitations remain deployment and later validation follow-ups; P9 has not started.
