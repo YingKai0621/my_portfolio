@@ -655,9 +655,14 @@ export function BeyondHorizonContact({
           </nav>
 
           {dynamicReady ? (
-            <button className="beyond-horizon-motion-control" onClick={() => setUserPaused((current) => !current)} type="button">
+            <button
+              className="beyond-horizon-motion-control"
+              aria-label={userPaused ? copy.resumeMotion : copy.pauseMotion}
+              title={userPaused ? copy.resumeMotion : copy.pauseMotion}
+              onClick={() => setUserPaused((current) => !current)}
+              type="button"
+            >
               {userPaused ? <IconPlayerPlay aria-hidden="true" size={15} /> : <IconPlayerPause aria-hidden="true" size={15} />}
-              <span>{userPaused ? copy.resumeMotion : copy.pauseMotion}</span>
             </button>
           ) : null}
         </div>

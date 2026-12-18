@@ -1,5 +1,7 @@
 import { getTranslations } from "next-intl/server";
+import { Suspense } from "react";
 
+import { LocaleSwitcher } from "@/components/navigation/locale-switcher";
 import { GlacialHeroStage } from "./glacial-hero-stage";
 import { S01Hud } from "./s01-hud";
 
@@ -11,12 +13,17 @@ export async function GlacialHero() {
       <div className="awakening-atmosphere" aria-hidden="true" />
       <div className="simplified-hero-stripe" aria-hidden="true" />
       <div className="awakening-dither" aria-hidden="true" />
+      <div className="simplified-hero-scanlines" aria-hidden="true" />
       <GlacialHeroStage pauseLabel={t("pauseMotion")} resumeLabel={t("resumeMotion")} />
       <div className="simplified-hero-hud"><S01Hud /></div>
+      <div className="simplified-hero-locale">
+        <Suspense fallback={<div className="simplified-hero-locale-fallback" aria-hidden="true" />}>
+          <LocaleSwitcher />
+        </Suspense>
+      </div>
 
       <div className="awakening-frame">
         <div className="simplified-hero-copy">
-          <p className="awakening-kicker">{t("portfolioLabel")} · {t("kicker")}</p>
           <h1 className="simplified-hero-name" id="awakening-name">
             <span>{t("nameFirst")}</span>{" "}
             <span>{t("nameMiddle")}</span>{" "}

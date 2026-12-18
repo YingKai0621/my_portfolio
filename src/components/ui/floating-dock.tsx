@@ -58,7 +58,7 @@ export function FloatingDock({ items, menuLabel, unavailableLabel, desktopClassN
               transition={{ duration: 0.2 }}
             >
               {items.map((item) => item.href ? (
-                <a className={cn("dock-mobile-item", item.active && "dock-active")} href={item.href} target={item.external ? "_blank" : undefined} rel={item.external ? "noopener noreferrer" : undefined} aria-current={item.active ? "page" : undefined} key={item.title} onClick={() => setOpen(false)}>
+                <a className={cn("dock-mobile-item", item.active && "dock-active")} href={item.href} target={item.external ? "_blank" : undefined} rel={item.external ? "noopener noreferrer" : undefined} aria-current={item.active ? "location" : undefined} key={item.title} onClick={() => setOpen(false)}>
                   {item.icon}<span>{item.title}</span>
                 </a>
               ) : (
@@ -97,7 +97,7 @@ function DockIcon({ item, pointerX, unavailableLabel, reducedMotion }: {
   return (
     <div ref={ref} className="dock-icon-wrap">
       {item.href ? (
-        <motion.a className={className} href={item.href} target={item.external ? "_blank" : undefined} rel={item.external ? "noopener noreferrer" : undefined} aria-label={label} aria-current={item.active ? "page" : undefined} style={reducedMotion ? undefined : { width: size, height: size }}>{content}</motion.a>
+        <motion.a className={className} href={item.href} target={item.external ? "_blank" : undefined} rel={item.external ? "noopener noreferrer" : undefined} aria-label={label} aria-current={item.active ? "location" : undefined} style={reducedMotion ? undefined : { width: size, height: size }}>{content}</motion.a>
       ) : (
         <motion.button className={className} type="button" aria-disabled="true" aria-label={label} style={reducedMotion ? undefined : { width: size, height: size }}>{content}</motion.button>
       )}

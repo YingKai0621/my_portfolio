@@ -176,6 +176,26 @@
         "field": "Trí tuệ nhân tạo",
         "description": "Kiểm thử độ bền vững của LLM · Đồng tác giả nghiên cứu."
       }
+    },
+    "achievements": {
+      "seal": {
+        "date": "2025",
+        "rank": "TOP 3 THEO TRACK",
+        "title": "SEAL Hackathon",
+        "context": "Đại học FPT · Chung kết theo track, không phải giải ba toàn cuộc thi."
+      },
+      "research": {
+        "date": "2026",
+        "rank": "VÒNG CHUNG KẾT",
+        "title": "Nghiên cứu khoa học sinh viên",
+        "context": "Đại học FPT."
+      },
+      "nasa": {
+        "date": "THÁNG 10/2026",
+        "rank": "TOP 10 CHUNG KẾT",
+        "title": "NASA Space Apps Challenge TP. Hồ Chí Minh",
+        "context": "Vòng chung kết trong 54 đội."
+      }
     }
   },
   "Projects": {
@@ -189,7 +209,7 @@
     "goTo": "Đến dự án {index}",
     "explore": "Khám phá dự án",
     "caseStudy": "Xem câu chuyện dự án",
-    "artworkNote": "Minh họa ý tưởng, không phải ảnh chụp sản phẩm",
+    "caseStudyArtworkDisclosure": "Minh họa ý tưởng, không phải ảnh chụp sản phẩm",
     "selection": "Chọn dự án",
     "techStack": "Công nghệ sử dụng",
     "pauseTechStack": "Tạm dừng chuyển động công nghệ",
@@ -300,7 +320,7 @@
     "research": {
       "heading": "Nghiên cứu & Khám phá",
       "description": "Mình quan tâm đến trí tuệ nhân tạo và nghiên cứu khoa học. Với vai trò đồng tác giả, mình đã triển khai pipeline adaptive beam search để kiểm thử độ bền vững của bộ phân loại LLM trong các ràng buộc tính hợp lệ.",
-      "status": "Được chấp nhận tại ICIIT 2027 · Chưa xuất bản"
+      "status": "Được chấp nhận tại ICIIT 2027"
     }
   },
   "Hero": {
@@ -367,7 +387,6 @@
     "closingSecond": "TIẾP TỤC KIẾN TẠO."
   },
   "Playground": {
-    "label": "Một góc nhỏ cho sự tò mò / P7",
     "heading": "THE PLAYGROUND.",
     "introduction": "Một không gian sống động chuyển từ phiên làm việc yên tĩnh lúc nửa đêm sang ánh sáng đầu ngày.",
     "workspace": {
@@ -479,6 +498,7 @@
     "about": "Giới thiệu",
     "projects": "Dự án",
     "skillsResearch": "Kỹ năng và nghiên cứu",
+    "experience": "Thành tựu",
     "journey": "Hành trình",
     "playground": "Phòng thử nghiệm",
     "contact": "Liên hệ"

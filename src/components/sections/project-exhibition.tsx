@@ -30,7 +30,6 @@ export function ProjectExhibition({
   labels: {
     explore: string;
     caseStudy: string;
-    artworkNote: string;
     selection: string;
     techStack: string;
     pauseTechStack: string;
@@ -122,7 +121,6 @@ export function ProjectExhibition({
               </Link>
             </FollowerPointerCard>
           </div>
-          <p className="project-artwork-note">{labels.artworkNote}</p>
         </div>
 
         <article className="project-exhibition-copy">

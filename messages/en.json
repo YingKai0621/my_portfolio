@@ -176,6 +176,26 @@
         "field": "Artificial Intelligence",
         "description": "LLM Robustness · Research Co-author."
       }
+    },
+    "achievements": {
+      "seal": {
+        "date": "2025",
+        "rank": "TOP 3 TRACK FINALIST",
+        "title": "SEAL Hackathon",
+        "context": "FPT University · Track finalist, not an overall third-place award."
+      },
+      "research": {
+        "date": "2026",
+        "rank": "FINALIST",
+        "title": "Student Scientific Research Competition",
+        "context": "FPT University."
+      },
+      "nasa": {
+        "date": "OCT 2026",
+        "rank": "TOP 10 FINALIST",
+        "title": "NASA Space Apps Challenge Ho Chi Minh City",
+        "context": "Finalist among 54 teams."
+      }
     }
   },
   "Projects": {
@@ -189,7 +209,7 @@
     "goTo": "Go to project {index}",
     "explore": "Explore project",
     "caseStudy": "Read case study",
-    "artworkNote": "Conceptual artwork, not a product screenshot",
+    "caseStudyArtworkDisclosure": "Conceptual artwork, not a product screenshot",
     "selection": "Choose a project",
     "techStack": "Tech Stack",
     "pauseTechStack": "Pause technology animation",
@@ -300,7 +320,7 @@
     "research": {
       "heading": "Research & Exploration",
       "description": "I am interested in artificial intelligence and scientific research. As a research co-author, I implemented an adaptive beam-search pipeline for LLM classifier robustness testing under validity constraints.",
-      "status": "Accepted for ICIIT 2027 · Not yet published"
+      "status": "Accepted for ICIIT 2027"
     }
   },
   "Hero": {
@@ -367,7 +387,6 @@
     "closingSecond": "STILL BUILDING."
   },
   "Playground": {
-    "label": "A quiet corner for curiosity / P7",
     "heading": "THE PLAYGROUND.",
     "introduction": "A living workspace that moves from a quiet midnight build session into the first light of morning.",
     "workspace": {
@@ -479,6 +498,7 @@
     "about": "About",
     "projects": "Projects",
     "skillsResearch": "Skills and research",
+    "experience": "Achievements",
     "journey": "Journey",
     "playground": "Playground",
     "contact": "Contact"

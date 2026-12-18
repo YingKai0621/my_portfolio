@@ -1,5 +1,6 @@
 "use client";
 
+import { IconPlayerPause, IconPlayerPlay } from "@tabler/icons-react";
 import Image from "next/image";
 import {
   type CSSProperties,
@@ -788,10 +789,13 @@ export function MidnightWorkspace({ copy }: MidnightWorkspaceProps) {
             <button
               type="button"
               className="midnight-ambient-control"
+              aria-label={ambientPausedByUser ? copy.resumeAmbient : copy.pauseAmbient}
+              title={ambientPausedByUser ? copy.resumeAmbient : copy.pauseAmbient}
               onClick={() => setAmbientPausedByUser((paused) => !paused)}
             >
-              <span aria-hidden="true">{ambientPausedByUser ? "▶" : "Ⅱ"}</span>
-              {ambientPausedByUser ? copy.resumeAmbient : copy.pauseAmbient}
+              {ambientPausedByUser
+                ? <IconPlayerPlay aria-hidden="true" size={17} stroke={1.8} />
+                : <IconPlayerPause aria-hidden="true" size={17} stroke={1.8} />}
             </button>
           </div>
         ) : null}

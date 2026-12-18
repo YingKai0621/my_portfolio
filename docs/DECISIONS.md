@@ -356,6 +356,15 @@
 - Normal-route Chrome/CDP evidence covers Midnight and Morning at 30 FPS in slow and fast forward/reverse travel, with zero progress regressions, JavaScript exceptions or application console errors. Direct Contact bypass, EN/VI, mobile/reduced-motion static fallbacks, viewport resizing, real GitHub/LinkedIn links and physical-key Enter/button/suggestion terminal paths passed. Synthetic capture emitted only expected initial `ERR_ABORTED` navigation cancellations and development-only LCP warnings caused by jumping below the fold.
 - The owner accepted P8 and all completed P8.1, P8.2A, P8.2A-R1 and P8.3 subphases on 2026-12-18. This closes the visual/integration review gate without erasing the recorded physical-device, production-build, licensing or P11 E2E follow-ups. No P9 implementation is authorized; the project stops at its planning gate. See `P8_FINAL_INTEGRATION_REVIEW.md`.
 
+## P10.2 owner-approved UI refinement (2026-12-18; visual review pending)
+
+- The conventional homepage header is removed so the retained simplified Hero starts at the physical top edge. Locale selection moves into the existing HUD, while both approved Hero CTAs remain the immediate keyboard-accessible exits.
+- Reuse the existing Floating Dock as the single post-Hero navigation landmark. It tracks the active normal-flow section, exposes `aria-current="location"`, remains inert while hidden, and withdraws over Playground and Contact to protect terminal and contact interactions.
+- Restore only a restrained horizontal scan treatment beneath the character, typography and HUD. The effect uses original CSS, pauses with the existing lifecycle and does not resume the archived pinned cinematic system.
+- Replace the duplicate three-pillar Experience layout with a localized semantic list containing only the verified SEAL, Student Scientific Research and NASA Space Apps finalist achievements and their documented dates/scope.
+- Remove the owner-identified public decorative/development copy and keep the conceptual-art disclosure only in the case-study figure. Motion controls become icon-only without losing localized accessible names, keyboard interaction, reduced-motion behavior or lifecycle state.
+- No P4/P5/P7/P8 renderer, choreography, terminal architecture, palette, typography system or dependency is changed. Evidence and remaining limitations are documented in `P10_2_UI_REFINEMENT_REVIEW.md`; the implementation stops at local owner review without push.
+
 ## Primary references
 - P2 Aceternity component references: https://ui.aceternity.com/components/background-cubes-grid ; https://ui.aceternity.com/components/encrypted-text ; https://ui.aceternity.com/components/layout-text-flip ; https://ui.aceternity.com/components/floating-dock . Free component usage/licensing guidance: https://ui.aceternity.com/components and https://ui.aceternity.com/licence .
 - Owner CV and personal discovery provided in conversation; facts reproduced in CONTENT.md. Original CV intentionally not bundled.

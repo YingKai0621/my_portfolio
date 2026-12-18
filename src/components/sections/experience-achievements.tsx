@@ -4,7 +4,11 @@ import { Container } from "@/components/layout/container";
 
 export async function ExperienceAchievements() {
   const t = await getTranslations("About");
-  const pillars = ["engineering", "innovation", "research"] as const;
+  const achievements = [
+    { key: "seal", dateTime: "2025" },
+    { key: "research", dateTime: "2026" },
+    { key: "nasa", dateTime: "2026-10" },
+  ] as const;
 
   return (
     <section className="experience-achievements" id="experience" aria-labelledby="experience-achievements-title">
@@ -13,15 +17,18 @@ export async function ExperienceAchievements() {
           <div className="about-experience-heading">
             <h2 id="experience-achievements-title">{t("experienceTitle")}</h2>
           </div>
-          <div className="about-pillars">
-            {pillars.map((key) => (
-              <article className="about-pillar" key={key}>
-                <h3>{t(`pillars.${key}.title`)}</h3>
-                <p className="about-pillar-field">{t(`pillars.${key}.field`)}</p>
-                <p className="about-pillar-description">{t(`pillars.${key}.description`)}</p>
-              </article>
+          <ol className="achievement-index">
+            {achievements.map(({ key, dateTime }) => (
+              <li className="achievement-index-item" key={key}>
+                <time dateTime={dateTime}>{t(`achievements.${key}.date`)}</time>
+                <div>
+                  <p className="achievement-index-rank">{t(`achievements.${key}.rank`)}</p>
+                  <h3>{t(`achievements.${key}.title`)}</h3>
+                  <p className="achievement-index-context">{t(`achievements.${key}.context`)}</p>
+                </div>
+              </li>
             ))}
-          </div>
+          </ol>
         </div>
       </Container>
     </section>

@@ -239,7 +239,6 @@ export async function Playground() {
       <Container className="playground-container">
         <header className="playground-header">
           <div>
-            <p className="playground-label">{t("label")}</p>
             <h2 id="playground-title">{t("heading")}</h2>
           </div>
           <p className="playground-introduction">{t("introduction")}</p>

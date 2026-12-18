@@ -1,5 +1,6 @@
 "use client";
 
+import { IconPlayerPause, IconPlayerPlay } from "@tabler/icons-react";
 import { useEffect, useRef, useState } from "react";
 
 import type { GlacialHeroController } from "@/lib/glacier/hero-scene";
@@ -20,8 +21,7 @@ export function GlacialHeroStage({ pauseLabel, resumeLabel }: Props) {
     const host = hostRef.current;
     const canvas = canvasRef.current;
     if (!host || !canvas) return;
-    // The provisional GLB is authorized only for local visual review, not public builds.
-    if (process.env.NODE_ENV !== "development") return;
+    const shouldLoadLocalScene = process.env.NODE_ENV === "development";
 
     let disposed = false;
     let controller: GlacialHeroController | null = null;
@@ -50,6 +50,8 @@ export function GlacialHeroStage({ pauseLabel, resumeLabel }: Props) {
         controllerRef.current = next;
         controller.setVisible(visible && !document.hidden);
         canvas.classList.add("is-ready");
+        const section = host.closest<HTMLElement>(".simplified-hero");
+        if (section) section.dataset.sceneReady = "true";
         setSceneReady(true);
       } catch (error) {
         if (process.env.NODE_ENV === "development") console.warn("[Glacial Hero] 3D visual unavailable", error);
@@ -57,7 +59,8 @@ export function GlacialHeroStage({ pauseLabel, resumeLabel }: Props) {
     };
 
     // The identity is server-rendered; model decoding never blocks the first text paint.
-    const timerId = setTimeout(load, 80);
+    // The provisional GLB is authorized only for local visual review, not public builds.
+    const timerId = shouldLoadLocalScene ? setTimeout(load, 80) : null;
 
     const observer = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
@@ -92,7 +95,7 @@ export function GlacialHeroStage({ pauseLabel, resumeLabel }: Props) {
 
     return () => {
       disposed = true;
-      clearTimeout(timerId);
+      if (timerId !== null) clearTimeout(timerId);
       observer.disconnect();
       resize.disconnect();
       host.removeEventListener("pointermove", onPointer);
@@ -101,6 +104,8 @@ export function GlacialHeroStage({ pauseLabel, resumeLabel }: Props) {
       motion.removeEventListener("change", onMotion);
       controller?.dispose();
       controllerRef.current = null;
+      const section = host.closest<HTMLElement>(".simplified-hero");
+      if (section) delete section.dataset.sceneReady;
     };
   }, []);
 
@@ -120,12 +125,14 @@ export function GlacialHeroStage({ pauseLabel, resumeLabel }: Props) {
       <button
         className="simplified-hero-motion"
         type="button"
-        aria-pressed={paused}
+        aria-label={paused ? resumeLabel : pauseLabel}
+        title={paused ? resumeLabel : pauseLabel}
         onClick={togglePaused}
         hidden={!sceneReady}
       >
-        <span aria-hidden="true">{paused ? "▶" : "Ⅱ"}</span>
-        {paused ? resumeLabel : pauseLabel}
+        {paused
+          ? <IconPlayerPlay aria-hidden="true" size={17} stroke={1.8} />
+          : <IconPlayerPause aria-hidden="true" size={17} stroke={1.8} />}
       </button>
     </div>
   );

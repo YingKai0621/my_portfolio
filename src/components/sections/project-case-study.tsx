@@ -33,7 +33,7 @@ export async function ProjectCaseStudy({ project }: { project: Project }) {
 
       <figure className="case-study-artwork">
         <ProjectArtwork slug={project.slug} />
-        <figcaption>{t("artworkNote")}</figcaption>
+        <figcaption>{t("caseStudyArtworkDisclosure")}</figcaption>
       </figure>
 
       <Container>

@@ -29,7 +29,6 @@ export async function SelectedWorks() {
           labels={{
             explore: t("explore"),
             caseStudy: t("caseStudy"),
-            artworkNote: t("artworkNote"),
             selection: t("selection"),
             techStack: t("techStack"),
             pauseTechStack: t("pauseTechStack"),
