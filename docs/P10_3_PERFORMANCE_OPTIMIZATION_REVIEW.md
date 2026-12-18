@@ -142,6 +142,9 @@ Evidence is stored in Git-ignored files:
 - `artifacts/p10-3/resilience/hydration-fault.json`
 - `artifacts/p10-3/resilience/overflow-after.json`
 - `artifacts/p10-3/longevity/longevity.json`
+- `artifacts/p10-3-r1/recovery-validation.json`
+- `artifacts/p10-3-r1/global-error-validation.json`
+- `artifacts/p10-3-r1/history-validation.json`
 
 ### Full validation matrix
 
@@ -158,11 +161,11 @@ Evidence is stored in Git-ignored files:
 | RR-09 | F5/Ctrl+F5 during P8 Starlight match cut | **PASS** | At a live Midnight cut, scroll position `7462` and normalized progress `0.442` matched exactly before/after both reload modes; branch remained deterministic and no blank document or console error appeared. | Production scroll restoration is repeated in P11. |
 | RR-10 | F5/Ctrl+F5 in Living Cosmos | **PASS** | Direct `#contact` reloads restored `assetState=ready` and `cosmosState=ready`; contact links and fallback plate remained present throughout. | Physical shortcut and production texture caching remain P11. |
 | RR-11 | Valid case-study route | **PASS** | `/en/projects/book-street-event-management-system` returned localized metadata, H1 and main content. | Production status/cache headers remain P11. |
-| RR-12 | Unknown page and invalid project slug | **PASS** | `/en/not-a-route` and `/en/projects/not-a-project` returned HTTP 404 and Next.js' 404 document rather than crashing or leaking a server stack. | A branded/localized recovery screen is absent; see RR-15. |
-| RR-13 | Invalid locale | **PASS** | `/xx` was safely normalized by the locale middleware to `/en/xx`, then returned 404. It did not enter a redirect loop or render with an unsupported locale. | Whether invalid locales should bypass default-locale normalization is a product decision, not a runtime defect. |
-| RR-14 | Server 500 recovery | **DEFERRED** | No production-safe fault route exists, and this pass did not add debug-only failure behavior to production source. A development overlay is not representative of the production 500 document. | Must be fault-injected against the P11 production server. |
-| RR-15 | Next.js route error boundaries | **FAIL** | Source inspection confirms no active `error.tsx` or `global-error.tsx`. Unexpected render/runtime errors therefore have no portfolio-specific reset/recovery surface. This is an explicit production-readiness gap, not a defect observed in ordinary navigation. | Design and validate the recovery UI in P11 rather than inventing unapproved UI during the frozen P10.3 visual phase. |
-| RR-16 | Next.js route loading and not-found fallbacks | **FAIL** | No active `loading.tsx` or custom `not-found.tsx` exists. Next's default 404 works, and all active homepage sections retain their own SSR/static asset fallbacks, but route-level loading/404 recovery is not branded or localized. | Production streaming/loading behavior must be assessed in P11 before adding a route fallback. |
+| RR-12 | Unknown page and invalid project slug | **PASS** | `/en/not-a-route` and `/vi/projects/not-a-project` rendered the localized portfolio recovery surface, exposed `robots=noindex`, preserved zero horizontal overflow and returned Home actions to the correct locale. In this development streaming run, the response status was 200 after the loading boundary flushed; no production HTTP-status claim is made. | Production status/header verification remains P11. |
+| RR-13 | Invalid locale | **PASS** | `/xx` was safely normalized by the locale middleware to `/en/xx`, then rendered the EN noindex recovery surface. It did not enter a redirect loop or render with an unsupported locale. | Whether invalid locales should bypass default-locale normalization is a product decision, not a runtime defect. |
+| RR-14 | Server 500 recovery | **DEFERRED** | Controlled development faults validated both recovery components, but a development overlay and streamed development status are not representative of the production 500 document. No production-safe fault endpoint is exposed. | Must be fault-injected against the P11 production server. |
+| RR-15 | Next.js route error boundaries | **PASS** | Active localized `error.tsx` and root `global-error.tsx` boundaries were validated with controlled development faults. The locale boundary rendered EN copy and recovered through `reset()` without navigation; the root VI boundary rendered a self-contained document and recovered through a full reload after the injected cause was removed. Neither fallback renders the error object, digest or stack. | Production 500 rendering and status remain RR-14/P11. |
+| RR-16 | Next.js route loading and not-found fallbacks | **PASS** | Active localized `loading.tsx` and `not-found.tsx` surfaces rendered in EN/VI. A throttled route held the native indeterminate `<progress>` fallback, then completed after network restoration. Invalid route, invalid project slug and normalized invalid locale checks rendered localized noindex recovery content on desktop/mobile. | Production streaming status and cache/header behavior remain P11. |
 | RR-17 | Failed JavaScript chunks | **PASS** | Blocking every `/_next/static/chunks/*` request left the server-rendered H1 and main document readable. Interactions were correctly unavailable without client JavaScript. After unblocking and hard reload, the page hydrated and interactive state returned. | Stale hashed-chunk deployment behavior and automated retry UX are production-only P11 checks. |
 | RR-18 | Failed P7 ambient images | **PASS** | Blocking Midnight/Morning ambient plates kept the approved static Midnight image complete, left terminal input enabled and kept `data-assets-ready=false`; no broken artwork replaced the fallback. | Production CDN failure headers remain P11. |
 | RR-19 | Failed Living Cosmos atlas texture | **PASS** | Blocking `celestial-atlas-*.webp` produced `assetState=error` while retaining `entry-static-fallback-4096.webp` and four contact/attribution links. Unblocking plus hard reload restored both section and renderer to `ready`. | Production CDN/CORS behavior remains P11. |
@@ -194,7 +197,7 @@ One synthetic test that jumps from the top of a cold development page to P7 in 1
 - `npm.cmd run lint`: PASS.
 - `git diff --check`: PASS.
 - Runtime console/network: PASS in final D3D11 runs.
-- Runtime resilience matrix: 28 PASS, 2 FAIL and 3 DEFERRED items. The FAIL items are the confirmed absence of portfolio-specific route error/loading/not-found boundaries; they are documented for P11 rather than hidden or misreported as tested recovery.
+- Runtime resilience matrix: 30 PASS, 0 FAIL and 3 DEFERRED items. RR-15 and RR-16 were closed by the scoped P10.3-R1 recovery implementation and controlled development validation.
 - Playwright/E2E: **DEFERRED to P11**, not failed.
 - Production build/bundle measurement: **DEFERRED to P11** under the approved workflow.
 

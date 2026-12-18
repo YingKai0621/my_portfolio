@@ -17,6 +17,32 @@
     "designSystem": "Hệ thống thiết kế",
     "developmentOnly": "Bản xem trước phát triển"
   },
+  "ErrorRecovery": {
+    "notFound": {
+      "kicker": "404 / MẤT TÍN HIỆU",
+      "title": "Đường dẫn này nằm ngoài bản đồ.",
+      "description": "Trang có thể đã được di chuyển hoặc địa chỉ chưa đầy đủ. Những phần còn lại của portfolio vẫn luôn sẵn sàng.",
+      "home": "Về trang chủ"
+    },
+    "routeError": {
+      "kicker": "HỆ THỐNG / KHÔI PHỤC",
+      "title": "Trang này đã tạm dừng ngoài dự kiến.",
+      "description": "Không có thông tin nhạy cảm nào được hiển thị. Hãy thử tải lại trang này hoặc trở về trang chủ để tiếp tục khám phá.",
+      "retry": "Thử lại",
+      "home": "Về trang chủ"
+    },
+    "loading": {
+      "kicker": "HỆ THỐNG / CHUYỂN TIẾP",
+      "title": "Đang chuẩn bị trang tiếp theo.",
+      "description": "Đường dẫn đang tải trong khi trải nghiệm hiện tại vẫn phản hồi bình thường.",
+      "progressLabel": "Đang tải nội dung"
+    },
+    "test": {
+      "kicker": "PHÁT TRIỂN / ĐÃ KHÔI PHỤC",
+      "title": "Khôi phục hoàn tất.",
+      "description": "Lỗi kiểm thử đã được xóa và đường dẫn đã hiển thị trở lại."
+    }
+  },
   "Home": {
     "eyebrow": "Nền tảng / Giai đoạn P1",
     "title": "Một nền móng chỉn chu cho những bước tiếp theo.",

@@ -17,6 +17,32 @@
     "designSystem": "Design system",
     "developmentOnly": "Development preview"
   },
+  "ErrorRecovery": {
+    "notFound": {
+      "kicker": "404 / SIGNAL LOST",
+      "title": "This route drifted beyond the map.",
+      "description": "The page may have moved, or the address may be incomplete. The rest of the portfolio is still within reach.",
+      "home": "Return home"
+    },
+    "routeError": {
+      "kicker": "SYSTEM / RECOVERY",
+      "title": "This view paused unexpectedly.",
+      "description": "Nothing sensitive is shown here. Retry the view, or return home and continue exploring.",
+      "retry": "Try again",
+      "home": "Return home"
+    },
+    "loading": {
+      "kicker": "SYSTEM / TRANSIT",
+      "title": "Preparing the next view.",
+      "description": "The route is loading while the current experience remains responsive.",
+      "progressLabel": "Loading content"
+    },
+    "test": {
+      "kicker": "DEVELOPMENT / RECOVERED",
+      "title": "Recovery completed.",
+      "description": "The controlled fault was cleared and the route rendered again."
+    }
+  },
   "Home": {
     "eyebrow": "Foundation / Phase P1",
     "title": "A precise foundation for what comes next.",
