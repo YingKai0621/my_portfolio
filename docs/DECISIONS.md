@@ -373,6 +373,11 @@
 - The owner screenshot’s hydration diff identified `cz-shortcut-listen="true"` as a browser-extension DOM mutation. The attribute does not exist in repository source or server HTML, and a clean extension-disabled Chrome profile reports no Next issue, hydration exception or failed request. No application error suppression was added.
 - P7 physical-keyboard command execution and P8 deterministic forward/reverse transition sampling were rechecked after the layout changes. Evidence and limitations are recorded in `P10_2_R1_FINAL_VISUAL_REVIEW.md`. This checkpoint remains local; no push, deploy or P10.3 work is authorized.
 
+## P10.2 owner approval and P10.3 baseline (2026-12-18)
+
+- The owner approved P10.2 and P10.2-R1. The visual design is frozen at commits `569a3bb` and `abe889b`; P10.3 may improve measured runtime behavior without changing the approved compositions, animation direction or content hierarchy.
+- The P10.2 closeout documentation is pushed before P10.3 begins. P10.3 changes remain local until a separate owner review and must not be mixed into the approved checkpoint push.
+
 ## Primary references
 - P2 Aceternity component references: https://ui.aceternity.com/components/background-cubes-grid ; https://ui.aceternity.com/components/encrypted-text ; https://ui.aceternity.com/components/layout-text-flip ; https://ui.aceternity.com/components/floating-dock . Free component usage/licensing guidance: https://ui.aceternity.com/components and https://ui.aceternity.com/licence .
 - Owner CV and personal discovery provided in conversation; facts reproduced in CONTENT.md. Original CV intentionally not bundled.

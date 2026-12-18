@@ -2,7 +2,7 @@
 
 Date: 2026-12-18
 
-Status: **IMPLEMENTED / OWNER VISUAL REVIEW PENDING**
+Status: **OWNER APPROVED (2026-12-18) / VISUAL DESIGN FROZEN**
 
 Scope: the owner's final P10.2 corrections only. No P4, P5, P7 or P8 visual system was redesigned.
 
@@ -152,6 +152,6 @@ Detailed browser diagnostics: `artifacts/p10-2-r1/diagnostics.json`.
 - `docs/DECISIONS.md`
 - `docs/P10_2_R1_FINAL_VISUAL_REVIEW.md`
 
-## Review gate
+## Approval
 
-P10.2-R1 stops here for owner visual review. No push, deployment, P10.3, P11, dependency installation or production build is included.
+The owner approved P10.2 and P10.2-R1 on 2026-12-18. This composition is the frozen visual baseline for P10.3. P10.3 may optimize confirmed runtime bottlenecks but must not redesign the approved experience.

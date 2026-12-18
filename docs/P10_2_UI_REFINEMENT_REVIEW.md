@@ -1,6 +1,6 @@
 # P10.2 — Owner-Approved UI Refinement Review
 
-Status: **implemented; owner visual review pending**
+Status: **OWNER APPROVED (2026-12-18); superseded in detail by P10.2-R1**
 Date: 2026-12-18
 Scope: the owner-approved UI findings from `P10_1_FULL_PORTFOLIO_AUDIT.md` only. P4/P5/P7/P8 visual systems and animation choreography were preserved.
 
