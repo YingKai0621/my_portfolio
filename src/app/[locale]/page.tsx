@@ -14,8 +14,8 @@ type HomePageProps = {
 
 export default async function HomePage({ searchParams }: HomePageProps) {
   const query = await searchParams;
-  const starlightPreview = query.starlightPreview === "1";
-  const livingCosmosPreview = query.livingCosmosPreview === "1";
+  const starlightPreview = query.starlightPreview !== "0";
+  const livingCosmosPreview = query.livingCosmosPreview !== "0";
   const livingCosmosFreeze = livingCosmosPreview && query.cosmosFreeze === "1";
   const requestedCosmosTime = Number.parseFloat(
     typeof query.cosmosTime === "string" ? query.cosmosTime : "0",

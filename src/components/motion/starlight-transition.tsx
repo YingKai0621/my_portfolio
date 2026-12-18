@@ -149,6 +149,7 @@ export function StarlightTransition({
     let measurements: Measurements | null = null;
     let branch: StarlightBranch | null = null;
     let frame = 0;
+    let measureFrame = 0;
     let dirty = true;
     let enabled = false;
     let active = false;
@@ -324,6 +325,15 @@ export function StarlightTransition({
       if (!frame) frame = window.requestAnimationFrame(render);
     };
 
+    const requestMeasure = () => {
+      if (measureFrame) window.cancelAnimationFrame(measureFrame);
+      measureFrame = window.requestAnimationFrame(() => {
+        measureFrame = 0;
+        measure();
+        requestRender();
+      });
+    };
+
     const configure = () => {
       directBypass = window.location.hash === "#contact";
       enabled = desktopQuery.matches && !motionQuery.matches && !directBypass;
@@ -334,7 +344,7 @@ export function StarlightTransition({
         return;
       }
       dispatchSettled(false, true);
-      window.requestAnimationFrame(measure);
+      requestMeasure();
     };
 
     const handleHashChange = () => {
@@ -347,13 +357,13 @@ export function StarlightTransition({
     };
 
     const resizeObserver = new ResizeObserver(() => {
-      if (enabled) window.requestAnimationFrame(measure);
+      if (enabled) requestMeasure();
     });
     resizeObserver.observe(root);
     resizeObserver.observe(source);
     resizeObserver.observe(contactSection);
     window.addEventListener("scroll", requestRender, { passive: true });
-    window.addEventListener("resize", measure, { passive: true });
+    window.addEventListener("resize", requestMeasure, { passive: true });
     window.addEventListener("hashchange", handleHashChange);
     document.addEventListener("visibilitychange", handleVisibility);
     motionQuery.addEventListener("change", configure);
@@ -362,9 +372,10 @@ export function StarlightTransition({
 
     return () => {
       if (frame) window.cancelAnimationFrame(frame);
+      if (measureFrame) window.cancelAnimationFrame(measureFrame);
       resizeObserver.disconnect();
       window.removeEventListener("scroll", requestRender);
-      window.removeEventListener("resize", measure);
+      window.removeEventListener("resize", requestMeasure);
       window.removeEventListener("hashchange", handleHashChange);
       document.removeEventListener("visibilitychange", handleVisibility);
       motionQuery.removeEventListener("change", configure);
