@@ -8,6 +8,7 @@ import { createS01Atmosphere } from "./cinematic-s01-atmosphere";
 import { sampleS01Awakening } from "./cinematic-s01-awakening";
 import { applyS01Look, createS01MaterialAmbient, getS01LightingProfile } from "./cinematic-s01-look";
 import { getS01PreviewCamera } from "./cinematic-s01-preview";
+import { createS01IndustrialStripes } from "./cinematic-s01-stripes";
 import { createHeroLighting } from "./hero-lighting";
 import { glacierPixelRatio } from "./quality-policy";
 
@@ -65,6 +66,7 @@ export async function createGlacialHeroScene({ canvas, reducedMotion, onFrame }:
   applyS01Look(character.materialSlots, APPROVED_LOOK);
   scene.add(character.root);
   const atmosphere = createS01Atmosphere(scene, "dense");
+  const industrialStripes = createS01IndustrialStripes(scene, "bold");
   const materialAmbient = createS01MaterialAmbient(character.materialSlots);
 
   let disposed = false;
@@ -146,6 +148,7 @@ export async function createGlacialHeroScene({ canvas, reducedMotion, onFrame }:
     renderer.setPixelRatio(ratio);
     renderer.setSize(width, height, false);
     atmosphere.resize(width, height, ratio);
+    industrialStripes.resize(width, height, ratio);
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
     schedule();
@@ -186,6 +189,7 @@ export async function createGlacialHeroScene({ canvas, reducedMotion, onFrame }:
       if (frame) cancelAnimationFrame(frame);
       materialAmbient.restore();
       atmosphere.dispose();
+      industrialStripes.dispose();
       character.dispose();
       lighting.dispose();
       renderer.dispose();

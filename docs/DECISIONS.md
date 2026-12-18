@@ -365,6 +365,14 @@
 - Remove the owner-identified public decorative/development copy and keep the conceptual-art disclosure only in the case-study figure. Motion controls become icon-only without losing localized accessible names, keyboard interaction, reduced-motion behavior or lifecycle state.
 - No P4/P5/P7/P8 renderer, choreography, terminal architecture, palette, typography system or dependency is changed. Evidence and remaining limitations are documented in `P10_2_UI_REFINEMENT_REVIEW.md`; the implementation stops at local owner review without push.
 
+## P10.2-R1 final owner-requested visual corrections (2026-12-18; visual review pending)
+
+- The homepage mounts neither the existing `GlobalDock` nor the Hero locale switcher. No replacement navigation UI is introduced. Native scrolling, the skip link, direct anchors and both Hero CTAs remain available; `/en` and `/vi` routing is unchanged. The Dock and locale-switcher source remain in the repository for historical recovery.
+- “Scanline” was clarified by the owner to mean the approved wide lime/black industrial hazard band, not a CRT overlay. The active Hero therefore reuses the H3.1.1-R5 Three shader plane with the `bold` profile. It is ordered behind the robot for true depth occlusion; the matching CSS fallback is visible only before WebGL is ready. The P10.2 CRT scan layer is removed.
+- Experience & Achievements now contains the six owner-verified achievements and the two owner-verified specializations in compact bilingual semantic rows. The SEAL title remains “Top 3 Track Finalist”; the unnecessary qualification about overall placement is removed. Detailed research copy is not duplicated.
+- The owner screenshot’s hydration diff identified `cz-shortcut-listen="true"` as a browser-extension DOM mutation. The attribute does not exist in repository source or server HTML, and a clean extension-disabled Chrome profile reports no Next issue, hydration exception or failed request. No application error suppression was added.
+- P7 physical-keyboard command execution and P8 deterministic forward/reverse transition sampling were rechecked after the layout changes. Evidence and limitations are recorded in `P10_2_R1_FINAL_VISUAL_REVIEW.md`. This checkpoint remains local; no push, deploy or P10.3 work is authorized.
+
 ## Primary references
 - P2 Aceternity component references: https://ui.aceternity.com/components/background-cubes-grid ; https://ui.aceternity.com/components/encrypted-text ; https://ui.aceternity.com/components/layout-text-flip ; https://ui.aceternity.com/components/floating-dock . Free component usage/licensing guidance: https://ui.aceternity.com/components and https://ui.aceternity.com/licence .
 - Owner CV and personal discovery provided in conversation; facts reproduced in CONTENT.md. Original CV intentionally not bundled.

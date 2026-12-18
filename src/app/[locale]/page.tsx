@@ -5,7 +5,6 @@ import { GlacialHero } from "@/components/sections/glacial-hero";
 import { SelectedWorks } from "@/components/sections/selected-works";
 import { EngineeringResearch } from "@/components/sections/engineering-research";
 import { Playground } from "@/components/sections/playground";
-import { GlobalDock } from "@/components/navigation/global-dock";
 import { StarlightTransition } from "@/components/motion/starlight-transition";
 
 type HomePageProps = {
@@ -56,7 +55,6 @@ export default async function HomePage({ searchParams }: HomePageProps) {
           </>
         )}
       </main>
-      <GlobalDock />
     </>
   );
 }

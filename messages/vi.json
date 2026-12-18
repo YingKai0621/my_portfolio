@@ -160,6 +160,7 @@
       "builder": { "title": "Kiến tạo", "description": "Xây dựng phần mềm hữu ích" }
     },
     "experienceTitle": "Kinh nghiệm & Thành tựu",
+    "certificationsTitle": "Chứng chỉ",
     "pillars": {
       "engineering": {
         "title": "Kỹ thuật.",
@@ -182,9 +183,9 @@
         "date": "2025",
         "rank": "TOP 3 THEO TRACK",
         "title": "SEAL Hackathon",
-        "context": "Đại học FPT · Chung kết theo track, không phải giải ba toàn cuộc thi."
+        "context": "Đại học FPT."
       },
-      "research": {
+      "researchCompetition": {
         "date": "2026",
         "rank": "VÒNG CHUNG KẾT",
         "title": "Nghiên cứu khoa học sinh viên",
@@ -195,6 +196,36 @@
         "rank": "TOP 10 CHUNG KẾT",
         "title": "NASA Space Apps Challenge TP. Hồ Chí Minh",
         "context": "Vòng chung kết trong 54 đội."
+      },
+      "topStudents": {
+        "date": "2025–2026",
+        "rank": "HAI HỌC KỲ LIÊN TIẾP",
+        "title": "Top 100 Sinh viên Xuất sắc",
+        "context": "Được ghi nhận trong nhóm sinh viên có GPA cao nhất toàn campus."
+      },
+      "academicExcellence": {
+        "date": "BỐN HỌC KỲ LIÊN TIẾP",
+        "rank": "THÀNH TÍCH HỌC TẬP XUẤT SẮC",
+        "title": "Danh hiệu Sinh viên Xuất sắc",
+        "context": "Được ghi nhận trong bốn học kỳ liên tiếp."
+      },
+      "researchCoauthor": {
+        "date": "ICIIT 2027",
+        "rank": "ĐỒNG TÁC GIẢ NGHIÊN CỨU",
+        "title": "Được chấp nhận tại ICIIT 2027",
+        "context": "Nghiên cứu về độ bền vững của LLM."
+      }
+    },
+    "certifications": {
+      "ux": {
+        "date": "THÁNG 10/2026",
+        "title": "Chuyên ngành Nghiên cứu và Thiết kế Trải nghiệm Người dùng",
+        "issuer": "Đại học Michigan"
+      },
+      "oop": {
+        "date": "THÁNG 3/2026",
+        "title": "Chuyên ngành Lập trình Hướng đối tượng bằng Java",
+        "issuer": "Đại học Duke & Đại học California San Diego"
       }
     }
   },

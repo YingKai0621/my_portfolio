@@ -160,6 +160,7 @@
       "builder": { "title": "Builder", "description": "Creating useful software" }
     },
     "experienceTitle": "Experience & Achievements",
+    "certificationsTitle": "Certifications",
     "pillars": {
       "engineering": {
         "title": "Engineering.",
@@ -182,9 +183,9 @@
         "date": "2025",
         "rank": "TOP 3 TRACK FINALIST",
         "title": "SEAL Hackathon",
-        "context": "FPT University · Track finalist, not an overall third-place award."
+        "context": "FPT University."
       },
-      "research": {
+      "researchCompetition": {
         "date": "2026",
         "rank": "FINALIST",
         "title": "Student Scientific Research Competition",
@@ -195,6 +196,36 @@
         "rank": "TOP 10 FINALIST",
         "title": "NASA Space Apps Challenge Ho Chi Minh City",
         "context": "Finalist among 54 teams."
+      },
+      "topStudents": {
+        "date": "2025–2026",
+        "rank": "TWO CONSECUTIVE SEMESTERS",
+        "title": "Top 100 Outstanding Students",
+        "context": "Recognized among the highest GPA achievers campus-wide."
+      },
+      "academicExcellence": {
+        "date": "FOUR CONSECUTIVE SEMESTERS",
+        "rank": "ACADEMIC EXCELLENCE AWARD",
+        "title": "Excellent Student Recognition",
+        "context": "Recognized for four consecutive semesters."
+      },
+      "researchCoauthor": {
+        "date": "ICIIT 2027",
+        "rank": "RESEARCH CO-AUTHOR",
+        "title": "Accepted at ICIIT 2027",
+        "context": "LLM robustness research."
+      }
+    },
+    "certifications": {
+      "ux": {
+        "date": "OCT 2026",
+        "title": "User Experience Research and Design Specialization",
+        "issuer": "University of Michigan"
+      },
+      "oop": {
+        "date": "MAR 2026",
+        "title": "Object Oriented Programming in Java Specialization",
+        "issuer": "Duke University & UC San Diego"
       }
     }
   },
