@@ -2,13 +2,19 @@
 
 import Image from "next/image";
 import type { ReactNode } from "react";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import {
   sampleStarlightProgress,
   type StarlightBranch,
   type StarlightZoomProfile,
 } from "@/lib/starlight-transition";
+import {
+  LIVING_COSMOS_MIDNIGHT_TARGET,
+  livingCosmosFallbackPath,
+  selectLivingCosmosTier,
+  type LivingCosmosTier,
+} from "@/lib/living-cosmos-assets";
 
 const SOURCE_SIZE = { width: 1671, height: 941 } as const;
 const TARGET_SIZE = { width: 1670, height: 941 } as const;
@@ -40,6 +46,7 @@ const TARGET_ZOOM_RATIO = {
 type StarlightTransitionProps = {
   playground: ReactNode;
   contact: ReactNode;
+  livingCosmosPreview?: boolean;
 };
 
 type Measurements = {
@@ -107,11 +114,24 @@ function setTransform(
   element.style.transform = `translate3d(${left.toFixed(3)}px, ${top.toFixed(3)}px, 0) scale(${scale.toFixed(6)})`;
 }
 
-export function StarlightTransition({ playground, contact }: StarlightTransitionProps) {
+export function StarlightTransition({
+  playground,
+  contact,
+  livingCosmosPreview = false,
+}: StarlightTransitionProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const targetRef = useRef<HTMLImageElement>(null);
+  const [cosmosTier, setCosmosTier] = useState<LivingCosmosTier>("4096");
+
+  useEffect(() => {
+    if (!livingCosmosPreview) return;
+    const update = () => setCosmosTier(selectLivingCosmosTier());
+    update();
+    window.addEventListener("resize", update, { passive: true });
+    return () => window.removeEventListener("resize", update);
+  }, [livingCosmosPreview]);
 
   useEffect(() => {
     const root = rootRef.current;
@@ -231,7 +251,9 @@ export function StarlightTransition({ playground, contact }: StarlightTransition
       const zoomProfile = deriveZoomProfile(selectedBranch, measurements, focusX);
       const sample = sampleStarlightProgress(rawProgress, selectedBranch, zoomProfile);
       const sourceLandmark = SOURCE_LANDMARK[selectedBranch];
-      const targetLandmark = TARGET_LANDMARK[selectedBranch];
+      const targetLandmark = livingCosmosPreview && selectedBranch === "midnight"
+        ? LIVING_COSMOS_MIDNIGHT_TARGET[cosmosTier]
+        : TARGET_LANDMARK[selectedBranch];
       const sourceAnchorX = measurements.sourceWidth * sourceLandmark.x / SOURCE_SIZE.width;
       const sourceAnchorY = measurements.sourceHeight * sourceLandmark.y / SOURCE_SIZE.height;
       const targetCover = getCoverPlacement(
@@ -350,7 +372,7 @@ export function StarlightTransition({ playground, contact }: StarlightTransition
       deactivate();
       window.dispatchEvent(new CustomEvent("starlight:settled", { detail: true }));
     };
-  }, []);
+  }, [cosmosTier, livingCosmosPreview]);
 
   return (
     <div
@@ -358,6 +380,7 @@ export function StarlightTransition({ playground, contact }: StarlightTransition
       data-active="false"
       data-branch="unlocked"
       data-enabled="false"
+      data-living-cosmos={livingCosmosPreview ? cosmosTier : "off"}
       data-progress="0.000"
       data-starlight-transition
       ref={rootRef}
@@ -370,7 +393,9 @@ export function StarlightTransition({ playground, contact }: StarlightTransition
             className="starlight-target-plate"
             height={TARGET_SIZE.height}
             ref={targetRef}
-            src="/assets/contact/beyond-the-horizon/static-fallback.webp"
+            src={livingCosmosPreview
+              ? livingCosmosFallbackPath(cosmosTier)
+              : "/assets/contact/beyond-the-horizon/static-fallback.webp"}
             unoptimized
             width={TARGET_SIZE.width}
           />

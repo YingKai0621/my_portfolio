@@ -465,7 +465,9 @@
     "githubLabel": "Visit Luong Khuong Duy's GitHub profile",
     "linkedinLabel": "Visit Luong Khuong Duy's LinkedIn profile",
     "pauseMotion": "Pause ambient animation",
-    "resumeMotion": "Resume ambient animation"
+    "resumeMotion": "Resume ambient animation",
+    "skyAttribution": "Sky:",
+    "skyCredit": "ESO/S. Brunier (adapted)"
   },
   "Dock": {
     "label": "Main navigation",

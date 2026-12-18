@@ -15,6 +15,14 @@ type HomePageProps = {
 export default async function HomePage({ searchParams }: HomePageProps) {
   const query = await searchParams;
   const starlightPreview = query.starlightPreview === "1";
+  const livingCosmosPreview = query.livingCosmosPreview === "1";
+  const livingCosmosFreeze = livingCosmosPreview && query.cosmosFreeze === "1";
+  const requestedCosmosTime = Number.parseFloat(
+    typeof query.cosmosTime === "string" ? query.cosmosTime : "0",
+  );
+  const livingCosmosInitialTime = Number.isFinite(requestedCosmosTime)
+    ? Math.max(0, requestedCosmosTime)
+    : 0;
 
   return (
     <>
@@ -27,13 +35,25 @@ export default async function HomePage({ searchParams }: HomePageProps) {
         <ExperienceAchievements />
         {starlightPreview ? (
           <StarlightTransition
+            livingCosmosPreview={livingCosmosPreview}
             playground={<Playground />}
-            contact={<Contact starlightPreview />}
+            contact={(
+              <Contact
+                livingCosmosInitialTime={livingCosmosInitialTime}
+                livingCosmosPreview={livingCosmosPreview}
+                livingCosmosFreeze={livingCosmosFreeze}
+                starlightPreview
+              />
+            )}
           />
         ) : (
           <>
             <Playground />
-            <Contact />
+            <Contact
+              livingCosmosInitialTime={livingCosmosInitialTime}
+              livingCosmosPreview={livingCosmosPreview}
+              livingCosmosFreeze={livingCosmosFreeze}
+            />
           </>
         )}
       </main>

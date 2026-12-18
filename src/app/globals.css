@@ -816,6 +816,10 @@ a:active {
   .starlight-preview[data-active="true"] .beyond-horizon-art[data-ready="true"] .beyond-horizon-scene--dynamic {
     opacity: 0;
   }
+
+  .starlight-preview[data-active="true"] .living-cosmos-canvas[data-ready="true"] {
+    opacity: 0;
+  }
 }
 
 @media print {
@@ -4767,6 +4771,11 @@ html.has-s01-background-only .identity-bar { visibility: hidden; }
   color: var(--bone);
 }
 
+.beyond-horizon[data-living-cosmos="preview"] {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 56rem;
+}
+
 .beyond-horizon-stage {
   position: relative;
   isolation: isolate;
@@ -4800,6 +4809,19 @@ html.has-s01-background-only .identity-bar { visibility: hidden; }
 .beyond-horizon-scene--dynamic { opacity: 0; }
 .beyond-horizon-art[data-ready="true"] .beyond-horizon-scene--static { opacity: 0; }
 .beyond-horizon-art[data-ready="true"] .beyond-horizon-scene--dynamic { opacity: 1; }
+
+.living-cosmos-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 700ms ease;
+}
+
+.living-cosmos-canvas[data-ready="true"] { opacity: 1; }
 
 .beyond-horizon-art::after {
   position: absolute;
@@ -4934,6 +4956,31 @@ html.has-s01-background-only .identity-bar { visibility: hidden; }
   border-radius: .2rem;
   outline: 2px solid var(--focus);
   outline-offset: .25rem;
+}
+
+.living-cosmos-attribution {
+  position: absolute;
+  z-index: 3;
+  inset-block-end: clamp(.65rem, 1.5vw, 1.15rem);
+  inset-inline-start: clamp(.8rem, 2vw, 1.5rem);
+  margin: 0;
+  color: rgb(232 243 246 / .62);
+  font: 500 clamp(.58rem, .62vw, .7rem)/1.5 var(--font-jetbrains-mono), monospace;
+  letter-spacing: .02em;
+}
+
+.living-cosmos-attribution a {
+  color: inherit;
+  text-decoration-color: rgb(112 217 244 / .55);
+  text-decoration-thickness: 1px;
+  text-underline-offset: .2em;
+}
+
+.living-cosmos-attribution a:hover { color: var(--bone); }
+.living-cosmos-attribution a:focus-visible {
+  border-radius: .1rem;
+  outline: 2px solid var(--focus);
+  outline-offset: .2rem;
 }
 
 .beyond-horizon-water-strip,
@@ -5246,6 +5293,17 @@ html.has-s01-background-only .identity-bar { visibility: hidden; }
 
   .beyond-horizon-scene--desktop { display: none; }
   .beyond-horizon-scene--mobile { display: block; }
+  .living-cosmos-canvas { display: none; }
+
+  .living-cosmos-attribution {
+    position: relative;
+    z-index: 2;
+    order: 3;
+    align-self: stretch;
+    padding: .75rem 1rem 1rem;
+    background: #060a11;
+    text-align: center;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -5254,4 +5312,5 @@ html.has-s01-background-only .identity-bar { visibility: hidden; }
   .beyond-horizon-links a { transition: color 180ms ease, filter 180ms ease; }
   .beyond-horizon-links a:hover { transform: none; }
   .beyond-horizon-motion-control { display: none; }
+  .living-cosmos-canvas { display: none; }
 }

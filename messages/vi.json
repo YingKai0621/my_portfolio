@@ -465,7 +465,9 @@
     "githubLabel": "Truy cập hồ sơ GitHub của Lương Khương Duy",
     "linkedinLabel": "Truy cập hồ sơ LinkedIn của Lương Khương Duy",
     "pauseMotion": "Tạm dừng chuyển động nền",
-    "resumeMotion": "Tiếp tục chuyển động nền"
+    "resumeMotion": "Tiếp tục chuyển động nền",
+    "skyAttribution": "Bầu trời:",
+    "skyCredit": "ESO/S. Brunier (đã chỉnh sửa)"
   },
   "Dock": {
     "label": "Điều hướng chính",

@@ -14,6 +14,16 @@ import {
   useState,
 } from "react";
 
+import {
+  livingCosmosFallbackPath,
+  selectLivingCosmosTier,
+  type LivingCosmosTier,
+} from "@/lib/living-cosmos-assets";
+import {
+  createLivingCosmosRenderer,
+  type LivingCosmosController,
+} from "@/lib/living-cosmos";
+
 const ASSET_ROOT = "/assets/contact/beyond-the-horizon";
 const STATIC_SCENE = `${ASSET_ROOT}/static-fallback.webp`;
 const OCEAN_SKY = `${ASSET_ROOT}/ocean-sky.webp`;
@@ -67,15 +77,21 @@ export type BeyondHorizonCopy = {
   linkedinLabel: string;
   pauseMotion: string;
   resumeMotion: string;
+  skyAttribution: string;
+  skyCredit: string;
 };
 
 type BeyondHorizonContactProps = {
   copy: BeyondHorizonCopy;
   deferAmbientUntilStarlightSettled?: boolean;
+  livingCosmosPreview?: boolean;
+  livingCosmosInitialTime?: number;
+  livingCosmosFreeze?: boolean;
 };
 
 type SceneProps = {
   mobile?: boolean;
+  source?: string;
   setAstronautRef?: RefCallback<SVGImageElement>;
   setReflectionRef?: (slot: number, element: SVGImageElement | null) => void;
 };
@@ -100,7 +116,7 @@ function preloadImage(src: string) {
   });
 }
 
-function StaticScene({ mobile = false }: SceneProps) {
+function StaticScene({ mobile = false, source = STATIC_SCENE }: SceneProps) {
   return (
     <svg
       aria-hidden="true"
@@ -109,7 +125,7 @@ function StaticScene({ mobile = false }: SceneProps) {
       preserveAspectRatio="xMidYMid slice"
       viewBox={mobile ? "180 115 650 826" : "0 0 1670 941"}
     >
-      <image height="941" href={STATIC_SCENE} width="1670" x="0" y="0" />
+      <image height="941" href={source} width="1670" x="0" y="0" />
     </svg>
   );
 }
@@ -284,8 +300,13 @@ function DynamicScene({ mobile = false, setAstronautRef, setReflectionRef }: Sce
 export function BeyondHorizonContact({
   copy,
   deferAmbientUntilStarlightSettled = false,
+  livingCosmosPreview = false,
+  livingCosmosInitialTime = 0,
+  livingCosmosFreeze = false,
 }: BeyondHorizonContactProps) {
   const sectionRef = useRef<HTMLElement>(null);
+  const cosmosCanvasRef = useRef<HTMLCanvasElement>(null);
+  const cosmosControllerRef = useRef<LivingCosmosController | null>(null);
   const astronautRefs = useRef<Array<SVGImageElement | null>>([]);
   const reflectionRefs = useRef<Array<SVGImageElement | null>>([]);
   const meteorRef = useRef<HTMLSpanElement>(null);
@@ -296,11 +317,37 @@ export function BeyondHorizonContact({
   const [isInView, setIsInView] = useState(false);
   const [hasEntered, setHasEntered] = useState(false);
   const [pageVisible, setPageVisible] = useState(false);
-  const [userPaused, setUserPaused] = useState(false);
+  const [userPaused, setUserPaused] = useState(livingCosmosFreeze);
   const [starlightSettled, setStarlightSettled] = useState(!deferAmbientUntilStarlightSettled);
+  const [cosmosTier, setCosmosTier] = useState<LivingCosmosTier>("4096");
+  const [rendererEligible, setRendererEligible] = useState(false);
+  const [renderingSkipped, setRenderingSkipped] = useState(false);
 
   const dynamicReady = assetState === "ready" && motionPreference === "no-preference";
-  const ambientRunning = dynamicReady && isInView && pageVisible && !userPaused && starlightSettled;
+  const ambientRunning = dynamicReady && isInView && pageVisible && !renderingSkipped && !userPaused && starlightSettled;
+  const staticSceneSource = livingCosmosPreview ? livingCosmosFallbackPath(cosmosTier) : STATIC_SCENE;
+
+  useEffect(() => {
+    if (!livingCosmosPreview) return;
+    const desktopRenderer = window.matchMedia("(min-width: 768px)");
+    const update = () => {
+      setCosmosTier(selectLivingCosmosTier());
+      setRendererEligible(desktopRenderer.matches);
+    };
+    update();
+    desktopRenderer.addEventListener("change", update);
+    return () => desktopRenderer.removeEventListener("change", update);
+  }, [livingCosmosPreview]);
+
+  useEffect(() => {
+    const section = sectionRef.current;
+    if (!livingCosmosPreview || !section) return;
+    const update = (event: Event) => {
+      setRenderingSkipped(Boolean((event as Event & { skipped?: boolean }).skipped));
+    };
+    section.addEventListener("contentvisibilityautostatechange", update);
+    return () => section.removeEventListener("contentvisibilityautostatechange", update);
+  }, [livingCosmosPreview]);
 
   useEffect(() => {
     if (!deferAmbientUntilStarlightSettled) return;
@@ -318,10 +365,10 @@ export function BeyondHorizonContact({
   }, [deferAmbientUntilStarlightSettled]);
 
   useEffect(() => {
-    if (!deferAmbientUntilStarlightSettled || starlightSettled || !dynamicReady) return;
+    if (livingCosmosPreview || !deferAmbientUntilStarlightSettled || starlightSettled || !dynamicReady) return;
     astronautRefs.current.forEach((element) => element?.setAttribute("href", posePath("00")));
     reflectionRefs.current.forEach((element) => element?.setAttribute("href", reflectionPath("00")));
-  }, [deferAmbientUntilStarlightSettled, dynamicReady, starlightSettled]);
+  }, [deferAmbientUntilStarlightSettled, dynamicReady, livingCosmosPreview, starlightSettled]);
 
   useEffect(() => {
     const query = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -352,10 +399,15 @@ export function BeyondHorizonContact({
       loadObserver.disconnect();
     }, { rootMargin: "600px 0px" });
 
-    const visibilityObserver = new IntersectionObserver(([entry]) => {
-      const visible = entry.isIntersecting && entry.intersectionRatio >= 0.08;
+    const measureVisibility = () => {
+      const rect = section.getBoundingClientRect();
+      const visibleHeight = Math.max(0, Math.min(rect.bottom, window.innerHeight) - Math.max(rect.top, 0));
+      const visible = rect.height > 0 && visibleHeight / rect.height >= 0.08;
       setIsInView(visible);
       if (visible) setHasEntered(true);
+    };
+    const visibilityObserver = new IntersectionObserver(() => {
+      measureVisibility();
     }, { threshold: [0, 0.08, 0.25] });
     const updatePageVisibility = () => setPageVisible(document.visibilityState === "visible");
     updatePageVisibility();
@@ -365,8 +417,7 @@ export function BeyondHorizonContact({
     const directEntryFrame = window.location.hash === "#contact"
       ? window.requestAnimationFrame(() => {
           setShouldLoad(true);
-          setIsInView(true);
-          setHasEntered(true);
+          measureVisibility();
         })
       : 0;
 
@@ -379,6 +430,7 @@ export function BeyondHorizonContact({
   }, []);
 
   useEffect(() => {
+    if (livingCosmosPreview) return;
     if (
       !shouldLoad
       || motionPreference !== "no-preference"
@@ -401,10 +453,68 @@ export function BeyondHorizonContact({
     return () => {
       cancelled = true;
     };
-  }, [deferAmbientUntilStarlightSettled, motionPreference, shouldLoad, starlightSettled]);
+  }, [deferAmbientUntilStarlightSettled, livingCosmosPreview, motionPreference, shouldLoad, starlightSettled]);
 
   useEffect(() => {
-    if (!ambientRunning) return;
+    const canvas = cosmosCanvasRef.current;
+    if (
+      !livingCosmosPreview
+      || !rendererEligible
+      || !shouldLoad
+      || motionPreference !== "no-preference"
+      || !canvas
+      || (deferAmbientUntilStarlightSettled && !starlightSettled)
+    ) return;
+
+    let cancelled = false;
+    let resolvedTier = cosmosTier;
+    setAssetState("idle");
+
+    createLivingCosmosRenderer({
+      canvas,
+      tier: cosmosTier,
+      initialTime: livingCosmosInitialTime,
+      onReady: (tier) => { resolvedTier = tier; },
+      onError: () => {
+        if (!cancelled) setAssetState("error");
+      },
+    })
+      .then((controller) => {
+        if (cancelled) {
+          controller.dispose();
+          return;
+        }
+        cosmosControllerRef.current = controller;
+        setCosmosTier(resolvedTier);
+        setAssetState("ready");
+      })
+      .catch(() => {
+        if (!cancelled) setAssetState("error");
+      });
+
+    return () => {
+      cancelled = true;
+      cosmosControllerRef.current?.dispose();
+      cosmosControllerRef.current = null;
+    };
+  }, [
+    cosmosTier,
+    deferAmbientUntilStarlightSettled,
+    livingCosmosInitialTime,
+    livingCosmosPreview,
+    motionPreference,
+    rendererEligible,
+    shouldLoad,
+    starlightSettled,
+  ]);
+
+  useEffect(() => {
+    if (!livingCosmosPreview) return;
+    cosmosControllerRef.current?.setPaused(!ambientRunning);
+  }, [ambientRunning, livingCosmosPreview]);
+
+  useEffect(() => {
+    if (livingCosmosPreview || !ambientRunning) return;
 
     let timer = 0;
     let sequenceIndex = 0;
@@ -443,11 +553,11 @@ export function BeyondHorizonContact({
       cancelled = true;
       window.clearTimeout(timer);
     };
-  }, [ambientRunning]);
+  }, [ambientRunning, livingCosmosPreview]);
 
   useEffect(() => {
     const meteor = meteorRef.current;
-    if (!ambientRunning || !meteor) return;
+    if (livingCosmosPreview || !ambientRunning || !meteor) return;
 
     let launchTimer = 0;
     let finishTimer = 0;
@@ -484,7 +594,7 @@ export function BeyondHorizonContact({
       window.clearTimeout(finishTimer);
       meteor.dataset.active = "false";
     };
-  }, [ambientRunning]);
+  }, [ambientRunning, livingCosmosPreview]);
 
   return (
     <section
@@ -492,7 +602,13 @@ export function BeyondHorizonContact({
       data-ambient={ambientRunning ? "running" : "paused"}
       data-asset-state={assetState}
       data-entered={hasEntered ? "true" : "false"}
+      data-in-view={isInView ? "true" : "false"}
       data-motion={motionPreference}
+      data-page-visible={pageVisible ? "true" : "false"}
+      data-user-paused={userPaused ? "true" : "false"}
+      data-living-cosmos={livingCosmosPreview ? "preview" : "off"}
+      data-cosmos-tier={livingCosmosPreview ? cosmosTier : undefined}
+      data-rendering-skipped={renderingSkipped ? "true" : "false"}
       data-starlight-settled={starlightSettled ? "true" : "false"}
       id="contact"
       aria-labelledby="contact-title"
@@ -500,9 +616,11 @@ export function BeyondHorizonContact({
     >
       <div className="beyond-horizon-stage">
         <div className="beyond-horizon-art" aria-hidden="true" data-ready={dynamicReady ? "true" : "false"}>
-          <StaticScene />
-          <StaticScene mobile />
-          {dynamicReady ? (
+          <StaticScene source={staticSceneSource} />
+          <StaticScene mobile source={staticSceneSource} />
+          {livingCosmosPreview ? (
+            <canvas className="living-cosmos-canvas" data-ready={dynamicReady ? "true" : "false"} ref={cosmosCanvasRef} />
+          ) : dynamicReady ? (
             <>
               <DynamicScene
                 setAstronautRef={(element) => { astronautRefs.current[0] = element; }}
@@ -543,6 +661,14 @@ export function BeyondHorizonContact({
             </button>
           ) : null}
         </div>
+
+        {livingCosmosPreview ? (
+          <p className="living-cosmos-attribution">
+            {copy.skyAttribution}{" "}
+            <a href="https://www.eso.org/public/images/eso0932a/" rel="noopener noreferrer" target="_blank">{copy.skyCredit}</a>{" · "}
+            <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener noreferrer" target="_blank">CC BY 4.0</a>
+          </p>
+        ) : null}
       </div>
     </section>
   );
