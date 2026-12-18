@@ -424,14 +424,14 @@
         "period": "2026 / RESEARCH",
         "title": "Research & exploration.",
         "description": "Finalist in FPT University's Student Scientific Research competition; research co-author on LLM robustness testing.",
-        "detail": "The co-authored paper was accepted for ICIIT 2027 according to the supplied CV; it has not yet been published."
+        "detail": "The co-authored paper was accepted for ICIIT 2027 according to the supplied CV."
       }
     },
     "achievements": {
       "seal": {
         "rank": "TOP 3",
         "title": "SEAL Hackathon Track Finalist",
-        "context": "FPT University · 2025 · Track finalist, not an overall third-place award."
+        "context": "FPT University · 2025."
       },
       "nasa": {
         "rank": "TOP 10",
