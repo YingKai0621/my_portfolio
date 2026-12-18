@@ -1,9 +1,9 @@
 # P10.3-R1 — Error Recovery Review
 
-Status: **implementation complete; owner review pending**  
+Status: **owner approved / complete**
 Date: 2026-12-18  
 Scope: localized App Router recovery only  
-Push/deploy: **not performed**
+Push: **authorized for the P10.3 closeout** · Deploy: **not performed**
 
 ## Outcome
 
@@ -92,4 +92,4 @@ The global-error screenshot intentionally removes only the Next.js development o
 
 ## Stop gate
 
-P10.3-R1 stops at the owner review gate. No push, deployment or P10.4 work is authorized.
+P10.3-R1 was owner-approved on 2026-12-18 and closes the two confirmed recovery gaps. Its checkpoint is preserved with the other P10.3 commits for remote synchronization. No deployment was performed.

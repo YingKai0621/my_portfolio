@@ -1,10 +1,10 @@
 # P10.3 — Performance & Runtime Optimization Review
 
-Status: **implementation complete; owner review pending**  
+Status: **owner approved / complete**
 Date: 2026-12-18  
 Approved visual baseline: `315a429188bc72adcd6e5bb2af6150732c81df38`  
 Runtime source checkpoint: `920247e` (`perf: defer offscreen work and harden WebGL runtime`)  
-Push/deploy: **not performed**
+Push: **authorized for the P10.3 closeout** · Deploy: **not performed**
 
 ## Scope and method
 
@@ -225,4 +225,4 @@ One synthetic test that jumps from the top of a cold development page to P7 in 1
 
 ## Stop gate
 
-P10.3 is complete as a local review checkpoint. No P10.3 commit is pushed, no deployment is performed and P10.4 is not started. Owner approval is required before any next phase or remote synchronization.
+P10.3 was owner-approved on 2026-12-18. All four scoped checkpoints are preserved for remote synchronization. No deployment was performed; P10.4 remains a separate content/asset-readiness gate.
