@@ -709,6 +709,8 @@ export function MidnightWorkspace({ copy }: MidnightWorkspaceProps) {
               src="/assets/playground/living/midnight-ambient.webp"
               alt=""
               fill
+              fetchPriority="high"
+              loading="eager"
               sizes="(max-width: 1100px) 100vw, min(100vw, 1671px)"
               unoptimized
             />
@@ -717,6 +719,8 @@ export function MidnightWorkspace({ copy }: MidnightWorkspaceProps) {
               src="/assets/playground/living/morning-ambient.webp"
               alt=""
               fill
+              fetchPriority="low"
+              loading="lazy"
               sizes="(max-width: 1100px) 100vw, min(100vw, 1671px)"
               unoptimized
             />

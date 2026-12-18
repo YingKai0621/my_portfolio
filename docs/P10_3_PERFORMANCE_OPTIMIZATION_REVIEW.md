@@ -127,12 +127,74 @@ Visual inspection found no in-scope composition change:
 
 Generated evidence, screenshots, recordings and diagnostic scripts remain Git-ignored.
 
+## Runtime resilience and edge-case cross-check
+
+### Method and status rules
+
+This closeout cross-check used Chrome 159 through the Chrome DevTools Protocol against the Next.js development server. `Page.reload({ignoreCache:false})` and `Page.reload({ignoreCache:true})` are browser-engine equivalents of normal F5 and cache-bypassing Ctrl+F5. They exercise the same document navigation and cache modes, but they are not evidence that a physical keyboard chord was pressed. Literal physical shortcut automation, production chunk hashes/cache headers and production 500 rendering remain P11 checks.
+
+`PASS` means the requested behavior was observed in this development environment. `FAIL` means a confirmed current gap exists. `DEFERRED` means the result would be misleading without a production server, a headed owner browser or controlled production fault injection.
+
+Evidence is stored in Git-ignored files:
+
+- `artifacts/p10-3/resilience/resilience-results.json`
+- `artifacts/p10-3/resilience/targeted-results.json`
+- `artifacts/p10-3/resilience/hydration-fault.json`
+- `artifacts/p10-3/resilience/overflow-after.json`
+- `artifacts/p10-3/longevity/longevity.json`
+
+### Full validation matrix
+
+| ID | Scenario | Status | Explicit evidence and observed result | Production/P11 boundary |
+|---|---|---|---|---|
+| RR-01 | Normal reload during Hero entrance | **PASS** | Reload at the opening viewport returned `ready=complete`, preserved `/en`, H1 and zero horizontal overflow; no exception, hydration or network event was recorded. | Literal keyboard F5 remains manual P11 evidence. |
+| RR-02 | Hard reload during Hero entrance | **PASS** | `ignoreCache:true` returned the same complete Hero document with no recorded runtime event. Existing P10.3 evidence separately confirms the GLB fallback. | Production asset caching remains P11. |
+| RR-03 | F5/Ctrl+F5 during About-card interaction | **PASS** | Both reload modes recovered the About section at the same anchor. The ephemeral active card reset from index `0` to no selection, as expected for non-persisted UI state; controls remained usable and no runtime event occurred. | Physical keyboard shortcut remains manual P11 evidence. |
+| RR-04 | F5/Ctrl+F5 during Burn project transition | **PASS** | The Burn canvas reported `data-ready=true` immediately before and after both reload modes at `#work`; the page returned to the default selected project without an overlapping shader transition or error. | Cache-hashed production chunks remain P11. |
+| RR-05 | F5/Ctrl+F5 during technology marquee interaction | **PASS** | Reload while user-paused changed the accessible control from Resume back to Pause, confirming the default running state was re-established. No errors occurred. User pause is intentionally session-local. | Physical shortcut remains manual P11 evidence. |
+| RR-06 | F5/Ctrl+F5 while Icon Cloud runs | **PASS** | At `#expertise`, the cloud reported `data-ready=true` after both reload modes with the anchor/scroll position restored and no runtime event. | Physical shortcut remains manual P11 evidence. |
+| RR-07 | Reload during P7 terminal draft | **PASS** | Draft `projects` was cleared by reload, the visible input remained enabled, and a subsequent real keyboard Enter executed `help` and rendered output without navigation. Scroll position and `#playground` stayed intact. Draft/history are intentionally in-memory and are not promised across document reloads. | Persistence across reload is not a product requirement. |
+| RR-08 | F5/Ctrl+F5 during P7 manual Morning scene | **PASS** | Both modes recovered P7 with ambient motion running and terminal input enabled. The command-selected Morning scene reset to the default Midnight scene, as expected for ephemeral command state. | Physical shortcut remains manual P11 evidence. |
+| RR-09 | F5/Ctrl+F5 during P8 Starlight match cut | **PASS** | At a live Midnight cut, scroll position `7462` and normalized progress `0.442` matched exactly before/after both reload modes; branch remained deterministic and no blank document or console error appeared. | Production scroll restoration is repeated in P11. |
+| RR-10 | F5/Ctrl+F5 in Living Cosmos | **PASS** | Direct `#contact` reloads restored `assetState=ready` and `cosmosState=ready`; contact links and fallback plate remained present throughout. | Physical shortcut and production texture caching remain P11. |
+| RR-11 | Valid case-study route | **PASS** | `/en/projects/book-street-event-management-system` returned localized metadata, H1 and main content. | Production status/cache headers remain P11. |
+| RR-12 | Unknown page and invalid project slug | **PASS** | `/en/not-a-route` and `/en/projects/not-a-project` returned HTTP 404 and Next.js' 404 document rather than crashing or leaking a server stack. | A branded/localized recovery screen is absent; see RR-15. |
+| RR-13 | Invalid locale | **PASS** | `/xx` was safely normalized by the locale middleware to `/en/xx`, then returned 404. It did not enter a redirect loop or render with an unsupported locale. | Whether invalid locales should bypass default-locale normalization is a product decision, not a runtime defect. |
+| RR-14 | Server 500 recovery | **DEFERRED** | No production-safe fault route exists, and this pass did not add debug-only failure behavior to production source. A development overlay is not representative of the production 500 document. | Must be fault-injected against the P11 production server. |
+| RR-15 | Next.js route error boundaries | **FAIL** | Source inspection confirms no active `error.tsx` or `global-error.tsx`. Unexpected render/runtime errors therefore have no portfolio-specific reset/recovery surface. This is an explicit production-readiness gap, not a defect observed in ordinary navigation. | Design and validate the recovery UI in P11 rather than inventing unapproved UI during the frozen P10.3 visual phase. |
+| RR-16 | Next.js route loading and not-found fallbacks | **FAIL** | No active `loading.tsx` or custom `not-found.tsx` exists. Next's default 404 works, and all active homepage sections retain their own SSR/static asset fallbacks, but route-level loading/404 recovery is not branded or localized. | Production streaming/loading behavior must be assessed in P11 before adding a route fallback. |
+| RR-17 | Failed JavaScript chunks | **PASS** | Blocking every `/_next/static/chunks/*` request left the server-rendered H1 and main document readable. Interactions were correctly unavailable without client JavaScript. After unblocking and hard reload, the page hydrated and interactive state returned. | Stale hashed-chunk deployment behavior and automated retry UX are production-only P11 checks. |
+| RR-18 | Failed P7 ambient images | **PASS** | Blocking Midnight/Morning ambient plates kept the approved static Midnight image complete, left terminal input enabled and kept `data-assets-ready=false`; no broken artwork replaced the fallback. | Production CDN failure headers remain P11. |
+| RR-19 | Failed Living Cosmos atlas texture | **PASS** | Blocking `celestial-atlas-*.webp` produced `assetState=error` while retaining `entry-static-fallback-4096.webp` and four contact/attribution links. Unblocking plus hard reload restored both section and renderer to `ready`. | Production CDN/CORS behavior remains P11. |
+| RR-20 | Slow network | **PASS** | With 400ms latency and 64 KiB/s download throttling, the development homepage reached a complete H1/main/static composition in 3.95s without a runtime error. Heavy below-fold islands remained deferred. | This is a lab development observation, not a production load-time target or field metric. |
+| RR-21 | Interrupted/offline navigation | **PASS** | A fully offline new navigation showed Chrome's `ERR_INTERNET_DISCONNECTED` page, as expected for a non-PWA. After restoring the network and hard reload, `/vi` returned complete localized content with no retained error state. | No offline-first capability is claimed. Production service/CDN recovery remains P11. |
+| RR-22 | Browser Back/Forward | **PASS** | Home `#work` → Book Street case study → Back → Forward preserved the correct URLs/H1s and restored `#work` scroll position without an exception. | Repeat in production for bfcache classification in P11. |
+| RR-23 | Direct-anchor navigation | **PASS** | Fresh navigation to `#about`, `#work`, `#expertise`, `#experience`, `#playground` and `#contact` resolved each target close to the viewport start with main content present. | Production browser matrix remains P11. |
+| RR-24 | Multiple tabs and state isolation | **PASS** | Concurrent EN and VI tabs retained independent terminal state: the VI tab executed `help` while the EN tab remained at zero exchanges. Locale and output did not leak across tabs. | Real multi-window browser behavior remains a manual P11 repeat. |
+| RR-25 | Hidden-tab pause | **PASS** | Existing 180-second evidence shows Living Cosmos time held exactly at `192.706s` across the frozen interval; the new P7 probe changed ambient from running to paused and left input enabled. | None for pause behavior. |
+| RR-26 | Hidden-tab foreground recovery | **DEFERRED** | Headless Chrome remained `document.visibilityState=hidden` even after CDP lifecycle `active`, target activation and `bringToFront`; therefore this environment cannot honestly prove native foreground recovery. Source listeners are present, but source inspection is not runtime proof. | Verify by switching real headed tabs in P11/owner browser. |
+| RR-27 | Repeated resizing | **PASS** | Desktop-width cycling `1440→390→1024→320→1920→768→1440` initially exposed narrow-window overflow. The confirmed root causes were the root `20rem` minimum against a classic scrollbar and a retained mobile attribution inset. After the scoped CSS fix, early and settled overflow deltas were `0` at every width. | Physical orientation/high-DPI resize remains P11. |
+| RR-28 | Interrupted initialization and rapid route replacement | **PASS** | While P7/P8 assets were blocked, navigation changed rapidly through Playground, Contact and VI Work. The final VI page remained complete and interactive; after unblocking and hard reload there were no retained error events. | Production abort/cache behavior remains P11. |
+| RR-29 | Hydration failures | **DEFERRED** | Clean-profile runs produced no hydration failure. A response-rewrite fault probe produced an inert SSR terminal but no attributable React hydration diagnostic, so it is intentionally not treated as valid proof. The historical `cz-shortcut-listen` mismatch was caused by owner-browser extension mutation, not confirmed application HTML. | Re-test the owner profile and use controlled production fault injection in P11. |
+| RR-30 | Rapid project switching | **PASS** | Twenty-four alternating selections ended with active index and `aria-pressed` index both equal to `1`; Burn stayed ready and no exception was emitted. The existing transition guard prevented contradictory selected state. | Physical pointer/touch stress remains P11. |
+| RR-31 | Rapid terminal execution | **PASS** | Twelve alternating `help`/`time` Enter submissions left an empty draft, unchanged URL and 12 logical history entries (24 rendered exchange nodes because desktop and mobile accessible surfaces share the same state). No native navigation occurred. | IME was already validated in P10.1/P7 evidence; repeat cross-browser in P11. |
+| RR-32 | Rapid Starlight direction changes | **PASS** | Scroll progress was driven through `0→.8→.15→.95→.35→.7→.1→1→.45`. Intermediate samples were intentionally coalesced by the dirty-RAF scheduler; after 900ms it settled to the latest geometry-derived progress `0.406`, stayed on the Midnight branch and emitted no exception. | Fast wheel/touch input on physical hardware remains P11. |
+| RR-33 | WebGL context loss/restoration | **PASS** | Existing P10.3 fault injection moved Cosmos `ready→context-lost→ready`, with the static fallback visible during loss and renderer resources recreated on restore. | Cross-browser/driver variants remain P11. |
+
+### Confirmed additional fixes
+
+1. **P7 direct-entry LCP warning:** direct Playground reloads reproducibly caused the development issue overlay to report `midnight-ambient.webp` as an LCP candidate without eager loading. The visible Midnight ambient layer now declares eager/high priority only when that already deferred ambient stage mounts; the hidden Morning layer is explicitly lazy/low priority. The section-level decode gate and initial-homepage deferral remain unchanged. A clean direct `#playground` recheck produced an empty Next.js portal and no application warning.
+2. **Narrow desktop resize overflow:** the root minimum width is now capped by the available width, root overflow is clipped at the actual scroll container, and the mobile Cosmos attribution clears its former absolute inset. Repeated early/settled resize samples now report zero horizontal overflow at 320, 390, 768, 1024, 1440 and 1920 pixels.
+
+One synthetic test that jumps from the top of a cold development page to P7 in 1.6 seconds can still trigger Next.js' heuristic warning for the lazy static `midnight-approved.webp`. Making that below-fold fallback globally eager would undo the measured initial-load savings, so it was not changed. Normal direct `#playground`, normal scrolling and both reload modes completed without the warning after the scoped ambient fix. This warning is development-only and is not reported as a production runtime error.
+
 ## Validation results
 
 - `npm.cmd run typecheck`: PASS.
 - `npm.cmd run lint`: PASS.
 - `git diff --check`: PASS.
 - Runtime console/network: PASS in final D3D11 runs.
+- Runtime resilience matrix: 28 PASS, 2 FAIL and 3 DEFERRED items. The FAIL items are the confirmed absence of portfolio-specific route error/loading/not-found boundaries; they are documented for P11 rather than hidden or misreported as tested recovery.
 - Playwright/E2E: **DEFERRED to P11**, not failed.
 - Production build/bundle measurement: **DEFERRED to P11** under the approved workflow.
 
@@ -152,6 +214,7 @@ Generated evidence, screenshots, recordings and diagnostic scripts remain Git-ig
 - `src/components/sections/capability-icon-cloud.tsx`
 - `src/components/sections/glacial-hero-stage.tsx`
 - `src/components/sections/midnight-workspace.tsx`
+- `src/app/globals.css`
 - `src/lib/living-cosmos.ts`
 - `docs/TASKS.md`
 - `docs/DECISIONS.md`
