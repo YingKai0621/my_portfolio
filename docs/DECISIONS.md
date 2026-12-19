@@ -403,7 +403,7 @@
 - P11 may run the real production build and a local production server, perform manual browser/CDP validation, finish localized SEO metadata and revisit the three P10.3 resilience deferrals. It may not invent a public domain, deploy, redesign approved visuals or publish assets whose distribution rights remain unresolved.
 - The approved P10.4 checkpoint may be synchronized to `origin/main` after a restricted-asset and sensitive-content review. P11 implementation remains a separate local checkpoint until owner review.
 
-## P11 production and SEO implementation (2026-12-19; owner review pending)
+## P11 production and SEO implementation (2026-12-19; owner approved)
 
 - Keep the approved visual/runtime experience unchanged. Add a server-only `SITE_URL` setting for canonical absolute URLs, sitemap host and metadata base rather than inventing a public domain. Without that setting, sitemap publication is intentionally empty and Next reports that absolute social-image resolution is not deployment-ready.
 - Publish only the active locale homes and four case-study URLs in the sitemap. Add EN/VI/x-default alternates, generated Glacial social images, the existing SVG favicon and conservative Person, WebSite and CreativeWork structured data; do not claim employment, publication, awards or project evidence beyond approved content.
@@ -411,7 +411,15 @@
 - Keep controlled production fault injection behind the server-only `P11_VALIDATION_MODE=1` gate. Ordinary production without the flag returns 404 for the internal recovery route. Do not set this flag in a deployment.
 - Local production Chrome 159 evidence covers 12 EN/VI responsive samples, all active routes, keyboard terminal paths, project and expertise controls, P7/P8 animation lifecycle, reversible Starlight travel, reduced motion, direct Contact, 404/500 recovery, hydration mismatch recovery and asset/script failure fallbacks. The native OS tab-switch attempt never changed `document.visibilityState`, so headed hidden-tab recovery remains explicitly unconfirmed rather than inferred.
 - Public history already contains the owner-supplied P7 Personal Edition artwork and non-ESO P8 artwork. Do not rewrite history, but do not deploy those files until written public distribution rights are retained. The provisional 2.54 MiB Hero GLB remains ignored and absent from every Git commit. Because Next would otherwise serve any ignored file left under `public/` during a local production build, the production proxy now returns 404 for `/assets/provisional/*`; development-only local review remains available.
-- Playwright is **SKIPPED BY OWNER DECISION**. No package, browser, script or E2E configuration is added. P11 stops at a local commit and owner production review; no deployment or P11 push is authorized.
+- Playwright is **SKIPPED BY OWNER DECISION**. No package, browser, script or E2E configuration is added. The owner approved P11 on 2026-12-19 and authorized its checkpoint plus final deployment-preparation documentation to be pushed without force. Public deployment remains separately gated.
+
+## Final deployment preparation (2026-12-19; deployment approval pending)
+
+- A detached clean worktree from the committed checkpoint, followed by `npm ci`, is the authoritative deployment-artifact test. Ignored workspace files are not copied into that checkout.
+- The clean checkout proves the provisional Hero GLB is absent. Production source also intentionally skips the Hero scene outside development and blocks `/assets/provisional/*`. Therefore the clean production experience matches the approved P11 production fallback, but it does **not** match the owner-reviewed local-development robot composition. Do not publish the GLB or remove this block without explicit written distribution/modification rights.
+- Owner-supplied P7 and non-ESO P8 artwork remains tracked and buildable, but public distribution rights are still not documented. Git inclusion is not permission. These assets and the Hero GLB remain legal deployment blockers.
+- Refresh the lockfile's compatible dev-only transitive versions (`cross-spawn`, `minimatch`, `@isaacs/nonrecursive-glob-match`) to clear the current npm audit findings without changing declared dependencies or runtime packages. Validate from a second clean checkout before push.
+- A deployment requires a selected host, final HTTPS origin in `SITE_URL`, DNS/TLS verification, production metadata checks, physical-device smoke testing and explicit owner approval. No domain purchase or public deployment is included in this checkpoint.
 
 ## Primary references
 - P2 Aceternity component references: https://ui.aceternity.com/components/background-cubes-grid ; https://ui.aceternity.com/components/encrypted-text ; https://ui.aceternity.com/components/layout-text-flip ; https://ui.aceternity.com/components/floating-dock . Free component usage/licensing guidance: https://ui.aceternity.com/components and https://ui.aceternity.com/licence .
