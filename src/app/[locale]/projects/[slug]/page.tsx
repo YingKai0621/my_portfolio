@@ -4,8 +4,16 @@ import { getTranslations } from "next-intl/server";
 
 import { FoundationHeader } from "@/components/navigation/foundation-header";
 import { ProjectCaseStudy } from "@/components/sections/project-case-study";
+import { JsonLd } from "@/components/system/json-ld";
 import { getProject, projects } from "@/content/projects";
 import { routing } from "@/i18n/routing";
+import type { AppLocale } from "@/i18n/routing";
+import {
+  absoluteSiteUrl,
+  localizedAlternates,
+  localizedPath,
+  OWNER_NAME,
+} from "@/lib/site-metadata";
 
 type PageProps = {
   params: Promise<{ locale: string; slug: string }>;
@@ -20,27 +28,56 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const project = getProject(slug);
   if (!project || !routing.locales.includes(locale as (typeof routing.locales)[number])) notFound();
   const t = await getTranslations({ locale, namespace: "Projects" });
+  const appLocale = locale as AppLocale;
+  const title = t(`items.${project.key}.title`);
+  const description = t(`items.${project.key}.summary`);
 
   return {
-    title: t(`items.${project.key}.title`),
-    description: t(`items.${project.key}.summary`),
-    alternates: {
-      canonical: `/${locale}/projects/${project.slug}`,
-      languages: {
-        en: `/en/projects/${project.slug}`,
-        vi: `/vi/projects/${project.slug}`,
-      },
+    title,
+    description,
+    alternates: localizedAlternates(appLocale, `/projects/${project.slug}`),
+    openGraph: {
+      type: "article",
+      url: localizedPath(appLocale, `/projects/${project.slug}`),
+      title,
+      description,
+      locale: appLocale === "vi" ? "vi_VN" : "en_US",
+      alternateLocale: appLocale === "vi" ? ["en_US"] : ["vi_VN"],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
     },
   };
 }
 
 export default async function ProjectPage({ params }: PageProps) {
-  const { slug } = await params;
+  const { locale, slug } = await params;
   const project = getProject(slug);
   if (!project) notFound();
+  if (!routing.locales.includes(locale as AppLocale)) notFound();
+
+  const appLocale = locale as AppLocale;
+  const t = await getTranslations({ locale, namespace: "Projects" });
+  const projectPath = localizedPath(appLocale, `/projects/${project.slug}`);
+  const projectJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "CreativeWork",
+    ...(absoluteSiteUrl(projectPath) ? { url: absoluteSiteUrl(projectPath) } : {}),
+    name: t(`items.${project.key}.title`),
+    description: t(`items.${project.key}.summary`),
+    inLanguage: appLocale,
+    author: {
+      "@type": "Person",
+      name: OWNER_NAME,
+    },
+    keywords: project.technologies,
+  };
 
   return (
     <>
+      <JsonLd id="project-structured-data" value={projectJsonLd} />
       <FoundationHeader />
       <main id="main-content">
         <ProjectCaseStudy project={project} />

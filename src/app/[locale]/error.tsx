@@ -14,11 +14,17 @@ export default function RouteError({ reset }: RouteErrorProps) {
   const t = useTranslations("ErrorRecovery.routeError");
 
   const retry = () => {
-    if (
-      process.env.NODE_ENV === "development" &&
-      window.location.pathname.includes("/recovery-test-internal")
-    ) {
-      const token = new URL(window.location.href).searchParams.get("token");
+    if (window.location.pathname.includes("/recovery-test-internal")) {
+      const url = new URL(window.location.href);
+      const mode = url.searchParams.get("mode");
+      const token = url.searchParams.get("token");
+
+      if (mode === "server-error") {
+        url.searchParams.set("mode", "ready");
+        window.location.replace(url);
+        return;
+      }
+
       if (token) {
         window.sessionStorage.setItem(`p10-recovery:${token}`, "recovered");
       }

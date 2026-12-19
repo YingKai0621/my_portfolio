@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 
 import { RecoveryState } from "@/components/system/recovery-state";
 
-export default function Loading() {
+export default function ProjectLoading() {
   const t = useTranslations("ErrorRecovery.loading");
 
   return (

@@ -9,7 +9,16 @@ import { notFound } from "next/navigation";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getMessages, getTranslations } from "next-intl/server";
 
+import { JsonLd } from "@/components/system/json-ld";
 import { routing } from "@/i18n/routing";
+import type { AppLocale } from "@/i18n/routing";
+import {
+  getSiteUrl,
+  localizedAlternates,
+  OWNER_NAME,
+  personJsonLd,
+  websiteJsonLd,
+} from "@/lib/site-metadata";
 import { cn } from "@/lib/utils";
 
 import "../globals.css";
@@ -60,19 +69,44 @@ export async function generateMetadata({
   }
 
   const t = await getTranslations({ locale, namespace: "Metadata" });
+  const appLocale = locale as AppLocale;
+  const siteUrl = getSiteUrl();
+  const isVietnamese = appLocale === "vi";
 
   return {
+    ...(siteUrl ? { metadataBase: siteUrl } : {}),
+    applicationName: `${OWNER_NAME} Portfolio`,
     title: {
       default: t("title"),
-      template: `%s · ${t("title")}`,
+      template: `%s · ${isVietnamese ? "Lương Khương Duy" : OWNER_NAME}`,
     },
     description: t("description"),
-    alternates: {
-      canonical: `/${locale}`,
-      languages: {
-        en: "/en",
-        vi: "/vi",
-      },
+    alternates: localizedAlternates(appLocale),
+    authors: [{ name: OWNER_NAME }],
+    creator: OWNER_NAME,
+    category: "technology",
+    formatDetection: {
+      address: false,
+      email: false,
+      telephone: false,
+    },
+    openGraph: {
+      type: "website",
+      url: `/${locale}`,
+      title: t("title"),
+      description: t("description"),
+      siteName: `${OWNER_NAME} Portfolio`,
+      locale: isVietnamese ? "vi_VN" : "en_US",
+      alternateLocale: isVietnamese ? ["en_US"] : ["vi_VN"],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: t("title"),
+      description: t("description"),
+    },
+    robots: {
+      index: true,
+      follow: true,
     },
   };
 }
@@ -89,6 +123,9 @@ export default async function LocaleLayout({
 
   const messages = await getMessages();
   const t = await getTranslations("Common");
+  const metadata = await getTranslations("Metadata");
+  const appLocale = locale as AppLocale;
+  const website = websiteJsonLd(appLocale);
 
   return (
     <html
@@ -102,6 +139,11 @@ export default async function LocaleLayout({
       lang={locale}
     >
       <body>
+        <JsonLd
+          id="person-structured-data"
+          value={personJsonLd({ locale: appLocale, description: metadata("description") })}
+        />
+        {website ? <JsonLd id="website-structured-data" value={website} /> : null}
         <NextIntlClientProvider messages={messages}>
           <a className="skip-link" href="#main-content">
             {t("skipToContent")}
