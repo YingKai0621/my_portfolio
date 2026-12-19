@@ -389,13 +389,19 @@
 - The final resilience matrix is 30 PASS, 0 FAIL and 3 DEFERRED. Production-level 500 behavior, attributable hydration-fault injection and native headed-tab foreground recovery remain explicit P11 checks rather than inferred passes.
 - The approved checkpoints may be pushed to `origin/main` without force. No deployment is authorized. P10.4 is a separate content/asset-readiness review and must not alter the frozen visual design.
 
-## P10.4 content and asset readiness (2026-12-18; owner review pending)
+## P10.4 content and asset readiness (2026-12-18; owner approved 2026-12-19)
 
 - Treat `docs/CONTENT.md` and the owner-provided November 2026 CV as the factual baseline. Active EN/VI identity, education, project, research, achievement, certification and technical-skill copy remains within that evidence. Remove only the stale defensive SEAL wording and the archived Journey “not yet published” phrase; retain the precise public status “Accepted for ICIIT 2027.”
 - The public GitHub profile and candidate Book Street/MoonCake repositories are reachable and their README architecture broadly corroborates the portfolio stacks. Do not add repository buttons until the owner confirms those destinations and repository sanitization. Exact personal contribution metrics remain qualified owner-supplied claims, not independently verified public metrics.
 - Keep conceptual posters clearly disclosed inside case studies and do not fabricate product screenshots, diagrams, tests or paper evidence. Real project screenshots, architecture/contribution evidence, credential links, a paper/DOI link and a sanitized CV remain owner-supplied follow-ups.
 - Public deployment remains blocked on written rights for the provisional Hero GLB, the P7 Personal Edition artwork/Black Myth: Wukong wallpaper and the non-ESO P8 artwork. The ESO/S. Brunier sky may be used under the official CC BY 4.0 policy only with its existing visible credit, source link, license link and adaptation notice.
-- P10.4 does not alter approved visual design, animation or dependency architecture. Playwright, clean production packaging, production HTTP behavior, real-device/browser coverage and final SEO/accessibility checks remain P11 work. No deployment is authorized.
+- P10.4 does not alter approved visual design, animation or dependency architecture. The owner approved this checkpoint on 2026-12-19. Clean production packaging, production HTTP behavior, real-device/browser coverage and final SEO/accessibility checks remain P11 work. No deployment is authorized.
+
+## P11 validation policy (2026-12-19)
+
+- The owner explicitly waived Playwright. Record automated Playwright/E2E as **SKIPPED BY OWNER DECISION**, not deferred or failed, and do not install Playwright or browser downloads.
+- P11 may run the real production build and a local production server, perform manual browser/CDP validation, finish localized SEO metadata and revisit the three P10.3 resilience deferrals. It may not invent a public domain, deploy, redesign approved visuals or publish assets whose distribution rights remain unresolved.
+- The approved P10.4 checkpoint may be synchronized to `origin/main` after a restricted-asset and sensitive-content review. P11 implementation remains a separate local checkpoint until owner review.
 
 ## Primary references
 - P2 Aceternity component references: https://ui.aceternity.com/components/background-cubes-grid ; https://ui.aceternity.com/components/encrypted-text ; https://ui.aceternity.com/components/layout-text-flip ; https://ui.aceternity.com/components/floating-dock . Free component usage/licensing guidance: https://ui.aceternity.com/components and https://ui.aceternity.com/licence .

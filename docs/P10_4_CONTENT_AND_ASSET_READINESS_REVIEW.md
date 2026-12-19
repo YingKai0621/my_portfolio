@@ -1,6 +1,6 @@
 # P10.4 — Content and asset readiness review
 
-Status: **implemented and validated / owner review required**
+Status: **owner approved / complete (2026-12-19)**
 
 Date: 2026-12-18
 
@@ -136,7 +136,7 @@ The development server returned the localized not-found UI for invalid project s
 
 ## Final P11 validation backlog
 
-- Install/configure Playwright only in P11 and execute the full EN/VI route, terminal, project-selection, motion-control, reduced-motion, error-recovery and P7→P8 regression suite.
+- Playwright/E2E is **SKIPPED BY OWNER DECISION** for P11. Do not install Playwright or browser downloads; retain the same EN/VI route, terminal, project-selection, motion-control, reduced-motion, error-recovery and P7→P8 coverage as explicit manual production checks.
 - Run a clean production build from a fresh checkout that does not contain the ignored GLB; inspect the output for restricted media, source maps, secrets and accidental archived assets.
 - Verify production HTTP 404/500 behavior, chunk/image/texture failures, Back/Forward, direct anchors, hard refresh, slow/interrupted network and browser restoration.
 - Test headed Chrome, Firefox, Safari/iOS and Android hardware, including keyboard, IME, touch, reduced motion, WebGL fallback, hidden-tab recovery and long-session memory/frame pacing.
@@ -156,7 +156,7 @@ The development server returned the localized not-found UI for invalid project s
 - TypeScript: **PASS** — `npm.cmd run typecheck` (`tsc --noEmit`).
 - ESLint: **PASS** — `npm.cmd run lint`.
 - `git diff --check`: **PASS** — no whitespace error; Git reported only the repository's expected LF→CRLF working-tree notices.
-- Playwright/E2E and production build: **DEFERRED to P11**, not failed.
+- Playwright/E2E: **SKIPPED BY OWNER DECISION**. Production build and local production validation remain P11 work.
 
 ## Changed files
 
@@ -166,4 +166,4 @@ The development server returned the localized not-found UI for invalid project s
 - `docs/TASKS.md`
 - `docs/DECISIONS.md`
 
-P10.4 stops at the owner review gate. No push, deployment or P11 implementation is authorized by this checkpoint.
+The owner approved P10.4 on 2026-12-19. Its checkpoint may be pushed after the requested restricted-asset and sensitive-content review. Deployment remains unauthorized; P11 is a separate local review gate.
