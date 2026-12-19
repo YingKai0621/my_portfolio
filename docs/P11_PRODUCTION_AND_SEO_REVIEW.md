@@ -31,7 +31,7 @@ P11 changed production infrastructure only. Approved compositions, copy, camera 
 - `src/app/sitemap.ts`: publishes only EN/VI home and the four active localized case-study URLs when a real `SITE_URL` exists.
 - `src/app/[locale]/opengraph-image.tsx` and `twitter-image.tsx`: generate an original 1200×630 Glacial Precision social image.
 - `src/app/[locale]/layout.tsx`: localized canonical, hreflang, Open Graph, Twitter, author, robots and Person/WebSite JSON-LD.
-- `src/app/[locale]/projects/[slug]/page.tsx`: localized case-study metadata and accurate CreativeWork JSON-LD.
+- `src/app/[locale]/projects/[slug]/page.tsx`: localized case-study metadata, generated 1200×630 social-image inheritance and accurate CreativeWork JSON-LD.
 - `src/proxy.ts`: blocks `/assets/provisional/*` in production while preserving local development review.
 - `.env.example`: documents `SITE_URL` without supplying or implying a production domain.
 

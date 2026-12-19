@@ -31,6 +31,12 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const appLocale = locale as AppLocale;
   const title = t(`items.${project.key}.title`);
   const description = t(`items.${project.key}.summary`);
+  const socialImage = {
+    url: `/${appLocale}/opengraph-image`,
+    alt: `${title} — ${appLocale === "vi" ? "Lương Khương Duy" : OWNER_NAME}`,
+    width: 1200,
+    height: 630,
+  };
 
   return {
     title,
@@ -43,11 +49,13 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       description,
       locale: appLocale === "vi" ? "vi_VN" : "en_US",
       alternateLocale: appLocale === "vi" ? ["en_US"] : ["vi_VN"],
+      images: [socialImage],
     },
     twitter: {
       card: "summary_large_image",
       title,
       description,
+      images: [socialImage],
     },
   };
 }
