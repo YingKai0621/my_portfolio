@@ -6,7 +6,9 @@ Status: **OWNER APPROVED / COMPLETE — 2026-12-19**
 
 Baseline synchronized before P11: `c03d644986c4cf80861c1f0dcf9db1963aa3ce22` (`main` = `origin/main`)
 
-Deployment: **NOT AUTHORIZED / BLOCKED**
+Deployment: **NOT AUTHORIZED / TECHNICALLY PREPARED**
+
+> **2026-12-19 Hero parity addendum:** The owner completed asset permission checks independently and removed them from this task's scope. The subsequent technical checkpoint packages the approved GLB, enables the existing scene in production and validates development/production parity. See `P11_HERO_PRODUCTION_PARITY_REVIEW.md`. Statements below about the original ignored provisional asset describe the P11 baseline at the time of that review and are superseded for the active production Hero.
 
 ## Executive summary
 
@@ -16,7 +18,7 @@ Deployment: **NOT AUTHORIZED / BLOCKED**
 - A confirmed production HTTP defect was fixed: the locale-root loading boundary caused streamed invalid routes and controlled errors to return HTTP 200. Moving the localized loading UI to the project segment restored genuine 404 and 500 responses.
 - Twelve EN/VI responsive homepage samples, all public case-study routes, terminal interactions, project selection, technology controls, P7/P8 animation paths, reduced motion, direct anchors, refresh paths and controlled recovery were exercised against the production server.
 - Of the three P10.3 resilience deferrals, production-level 500 recovery and attributable hydration-failure recovery now pass. Native hidden-tab foreground recovery remains **DEFERRED / NOT CONFIRMED** because neither CDP target activation nor attempted OS tab switching changed `document.visibilityState` in the available test session.
-- P7 Personal Edition art and non-ESO P8 art are already tracked in public Git history. Their public distribution rights remain unconfirmed. The provisional Hero GLB is ignored, untracked and absent from Git history. Public deployment remains blocked.
+- The owner subsequently completed asset-related checks independently. The approved Hero GLB is now tracked at a content-addressed production URL; the legacy ignored provisional URL remains blocked.
 - Playwright/E2E is **SKIPPED BY OWNER DECISION**. No Playwright dependency, browser or configuration was installed.
 
 ## Scope and implementation
@@ -32,7 +34,8 @@ P11 changed production infrastructure only. Approved compositions, copy, camera 
 - `src/app/[locale]/opengraph-image.tsx` and `twitter-image.tsx`: generate an original 1200×630 Glacial Precision social image.
 - `src/app/[locale]/layout.tsx`: localized canonical, hreflang, Open Graph, Twitter, author, robots and Person/WebSite JSON-LD.
 - `src/app/[locale]/projects/[slug]/page.tsx`: localized case-study metadata, generated 1200×630 social-image inheritance and accurate CreativeWork JSON-LD.
-- `src/proxy.ts`: blocks `/assets/provisional/*` in production while preserving local development review.
+- `src/proxy.ts`: blocks the obsolete `/assets/provisional/*` namespace in production.
+- Hero parity addendum: `next.config.ts` gives the hashed approved GLB immutable caching, while the existing client island loads the same scene after hydration in development and production.
 - `.env.example`: documents `SITE_URL` without supplying or implying a production domain.
 
 The implementation follows the current Next.js metadata conventions for [metadata generation](https://nextjs.org/docs/app/api-reference/functions/generate-metadata), [robots](https://nextjs.org/docs/app/api-reference/file-conventions/metadata/robots), [sitemap](https://nextjs.org/docs/app/api-reference/file-conventions/metadata/sitemap), [generated social images](https://nextjs.org/docs/app/api-reference/file-conventions/metadata/opengraph-image) and [JSON-LD](https://nextjs.org/docs/app/guides/json-ld).
@@ -220,25 +223,22 @@ The approved P10.4 commit `41ca435` and closeout `c03d644` contain documentation
 
 | Asset group | Public Git state | Size in current checkout | Readiness |
 |---|---|---:|---|
-| Provisional Hero GLB | Ignored, untracked, absent from all commits | 2.54MiB local only | **BLOCKED.** The initial local production audit confirmed that Next would serve the ignored `public/` file directly. The production proxy now returns 404 for `/assets/provisional/*`; development still supports local review. |
-| P7 Living Workspace | 19 files tracked since `69ca9fc` | 6.92MiB | **BLOCKED** pending written rights for the Personal Edition artwork and Black Myth: Wukong wallpaper. |
-| P8 Beyond the Horizon | 27 files tracked since `ef7fcc7` | 3.52MiB | **BLOCKED** pending public web-distribution rights for astronaut/ocean/reflection art. |
-| P8 Living Cosmos | 8 files tracked since `10fa325` | 8.86MiB | Non-ESO entry/atmosphere layers remain **BLOCKED** pending rights evidence. |
+| Approved Hero GLB | Tracked at `public/assets/hero/mecha-aa69672c.glb`; legacy provisional path still ignored/blocked | 2.54MiB | **TECHNICALLY READY.** Valid self-contained GLB, exact hash/length verified, production HTTP 200 and visual parity confirmed. |
+| P7 Living Workspace | 19 files tracked since `69ca9fc` | 6.92MiB | **TECHNICALLY READY.** Owner completed permission checks independently; no legal audit is asserted here. |
+| P8 Beyond the Horizon | 27 files tracked since `ef7fcc7` | 3.52MiB | **TECHNICALLY READY.** Owner completed permission checks independently; no legal audit is asserted here. |
+| P8 Living Cosmos | 8 files tracked since `10fa325` | 8.86MiB | **TECHNICALLY READY.** Owner completed permission checks independently; no legal audit is asserted here. |
 | ESO/S. Brunier celestial panorama | Tracked with visible runtime credit | Included above | **READY WITH ATTRIBUTION** under the retained CC BY 4.0 source/license links and adaptation notice. |
 
-The P7/P8 files are already on `origin/main`. This report does not rewrite history. Git presence is not treated as permission to deploy.
+The P7/P8 files are already on `origin/main`. The Hero parity checkpoint does not rewrite history and does not expose the obsolete provisional path.
 
 ## Remaining deployment blockers and owner checks
 
 1. Supply the final HTTPS production origin and set `SITE_URL` during build/runtime.
-2. Retain written public distribution/modification rights for the Hero character or replace it with a licensed asset. Keep the production proxy block even though the current file is ignored and untracked.
-3. Retain written public distribution rights for the P7 Personal Edition room art/wallpaper.
-4. Retain written public distribution rights for all non-ESO P8 art.
-5. Confirm the desired public project repository destinations and repository sanitization before adding links.
-6. Supply credential links, paper/DOI link, real project screenshots/evidence, sanitized CV and public email only if the owner wants them published.
-7. Perform native OS tab-background/foreground recovery and physical IME entry on an owner browser/device.
-8. Review physical mobile, low-power and high-DPI frame pacing. Local lab results are not field performance.
+2. Confirm the desired public project repository destinations and repository sanitization before adding links.
+3. Supply credential links, paper/DOI link, real project screenshots/evidence, sanitized CV and public email only if the owner wants them published.
+4. Perform native OS tab-background/foreground recovery and physical IME entry on an owner browser/device.
+5. Review physical mobile, low-power and high-DPI frame pacing. Local lab results are not field performance.
 
 ## Final gate
 
-The owner approved P11 on 2026-12-19. The repository must not be deployed while any asset-rights blocker remains. No public deployment was performed and no domain was invented. Final clean-checkout and deployment-preparation findings are maintained in `DEPLOYMENT_CHECKLIST.md`.
+The owner approved P11 on 2026-12-19. Asset permission checks are owner-managed and outside the Hero parity task. No public deployment was performed and no domain was invented. Final technical deployment and physical-device gates are maintained in `DEPLOYMENT_CHECKLIST.md`.

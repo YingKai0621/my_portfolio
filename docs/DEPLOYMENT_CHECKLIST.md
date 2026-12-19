@@ -2,7 +2,7 @@
 
 Date: 2026-12-19
 
-Status: **PREPARED — DEPLOYMENT APPROVAL BLOCKED**
+Status: **TECHNICALLY PREPARED — OWNER DEPLOYMENT APPROVAL PENDING**
 
 This checklist prepares the owner-approved P11 checkpoint for a future deployment. It does not authorize a public release, domain purchase or asset publication.
 
@@ -29,15 +29,15 @@ This checklist prepares the owner-approved P11 checkpoint for a future deploymen
 
 ## 3. Asset release gate
 
-- [ ] Obtain and retain written public distribution/modification rights for the provisional Hero GLB, or replace it with an independently licensed asset.
-- [ ] Decide whether the public production Hero should contain the robot. The current production code intentionally renders the complete fallback and does not load the GLB.
+- [x] Package the owner-approved Hero GLB at `/assets/hero/mecha-aa69672c.glb` and include it in clean deployment artifacts.
+- [x] Verify the production Hero loads the approved 3D robot while retaining the complete static fallback.
+- [x] Verify the GLB is self-contained: all 12 images and both buffers are embedded; no adjacent runtime files are required.
 - [x] `/assets/provisional/*` returns HTTP 404 in production.
-- [ ] Obtain and retain written public distribution rights for the P7 Personal Edition room artwork and Black Myth: Wukong wallpaper.
-- [ ] Obtain and retain written public distribution rights for the non-ESO P8 astronaut, ocean, reflection, atmosphere and entry artwork.
+- [x] Owner completed the P7/P8 asset permission review independently; that audit is outside this technical checkpoint.
 - [x] Preserve visible ESO/S. Brunier adaptation credit plus source and CC BY 4.0 license links.
-- [ ] Review the final deployment artifact/file manifest after rights decisions; do not infer permission from Git history.
+- [x] Review the reproducible deployment artifact: approved Hero GLB is present, legacy provisional path is absent and P7/P8 production assets remain present.
 
-The Hero GLB is absent from a clean checkout because it is ignored and untracked. Consequently, the clean production build matches the approved P11 fallback screenshots but cannot reproduce the local-development robot scene. This is a release blocker, not a build failure.
+The approved Hero asset is content-addressed by its SHA-256 prefix, is 2,667,520 bytes (2.54 MiB), and receives an immutable one-year cache header. Its full SHA-256 is `AA69672CF29A4ABAA1BC354AB79FFF1848A1CF8A9909A37F3A64C2F231A3D8F5`. The legacy ignored file remains excluded from the deployment artifact.
 
 ## 4. Production route and application smoke test
 
@@ -48,6 +48,7 @@ The Hero GLB is absent from a clean checkout because it is ignored and untracked
 - [ ] Verify a controlled staging fault reaches the localized route error boundary; do not expose the internal validation route publicly.
 - [ ] Verify Back/Forward, hard refresh, direct `#playground` and direct `#contact` navigation.
 - [ ] Verify Hero CTAs, project selector/Burn transition, technology marquee and Icon Cloud controls.
+- [ ] Verify the Hero GLB returns HTTP 200 with `model/gltf-binary`, immutable caching and the expected checksum.
 - [ ] Verify terminal typing, Enter, execute button, suggestions, history, completion and localized responses.
 - [ ] Verify P7 Midnight/Morning ambience and pause/resume.
 - [ ] Verify P8 Through the Starlight in both directions and Living Cosmos ocean, sky, aurora, astronaut/reflection and pause/resume.
@@ -86,4 +87,4 @@ The Hero GLB is absent from a clean checkout because it is ignored and untracked
 - [ ] Create a rollback point before release.
 - [ ] Obtain explicit owner authorization to deploy publicly.
 
-Until every blocking asset and origin item is resolved, the correct state is **repository synchronized, deployment withheld**.
+Until the hosting, final HTTPS origin, physical-device smoke test and explicit approval items are resolved, the correct state is **deployment technically prepared, public release withheld**.

@@ -21,7 +21,6 @@ export function GlacialHeroStage({ pauseLabel, resumeLabel }: Props) {
     const host = hostRef.current;
     const canvas = canvasRef.current;
     if (!host || !canvas) return;
-    const shouldLoadLocalScene = process.env.NODE_ENV === "development";
 
     let disposed = false;
     let controller: GlacialHeroController | null = null;
@@ -75,8 +74,8 @@ export function GlacialHeroStage({ pauseLabel, resumeLabel }: Props) {
     };
 
     // The identity is server-rendered; model decoding never blocks the first text paint.
-    // The provisional GLB is authorized only for local visual review, not public builds.
-    const timerId = shouldLoadLocalScene ? setTimeout(load, 80) : null;
+    // The approved scene enhances the complete static composition after hydration.
+    const timerId = setTimeout(load, 80);
 
     const observer = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
@@ -111,7 +110,7 @@ export function GlacialHeroStage({ pauseLabel, resumeLabel }: Props) {
 
     return () => {
       disposed = true;
-      if (timerId !== null) clearTimeout(timerId);
+      clearTimeout(timerId);
       observer.disconnect();
       resize.disconnect();
       host.removeEventListener("pointermove", onPointer);

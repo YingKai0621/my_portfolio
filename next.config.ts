@@ -8,6 +8,19 @@ const nextConfig: NextConfig = {
   agentRules: false,
   // IDE previews may open the local dev server through its loopback IP.
   allowedDevOrigins: ["127.0.0.1"],
+  async headers() {
+    return [
+      {
+        source: "/assets/hero/mecha-aa69672c.glb",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=31536000, immutable",
+          },
+        ],
+      },
+    ];
+  },
 };
 
 export default withNextIntl(nextConfig);

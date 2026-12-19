@@ -416,10 +416,19 @@
 ## Final deployment preparation (2026-12-19; deployment approval pending)
 
 - A detached clean worktree from the committed checkpoint, followed by `npm ci`, is the authoritative deployment-artifact test. Ignored workspace files are not copied into that checkout.
-- The clean checkout proves the provisional Hero GLB is absent. Production source also intentionally skips the Hero scene outside development and blocks `/assets/provisional/*`. Therefore the clean production experience matches the approved P11 production fallback, but it does **not** match the owner-reviewed local-development robot composition. Do not publish the GLB or remove this block without explicit written distribution/modification rights.
-- Owner-supplied P7 and non-ESO P8 artwork remains tracked and buildable, but public distribution rights are still not documented. Git inclusion is not permission. These assets and the Hero GLB remain legal deployment blockers.
+- At this checkpoint the clean checkout proved the provisional Hero GLB was absent and production intentionally rendered the complete static fallback. The later **P11 Hero production parity** decision below supersedes that active behavior by packaging the owner-approved model at a new production URL while retaining the legacy provisional block.
+- P7/P8 asset-permission questions were open during this checkpoint. The owner later confirmed those checks were completed independently and removed them from the technical Hero-parity scope.
 - Refresh the lockfile's compatible dev-only transitive versions (`cross-spawn`, `minimatch`, `@isaacs/nonrecursive-glob-match`) to clear the current npm audit findings without changing declared dependencies or runtime packages. Validate from a second clean checkout before push.
 - A deployment requires a selected host, final HTTPS origin in `SITE_URL`, DNS/TLS verification, production metadata checks, physical-device smoke testing and explicit owner approval. No domain purchase or public deployment is included in this checkpoint.
+
+## P11 Hero production parity (2026-12-19; owner review gate)
+
+- The owner confirmed that all asset licensing and permission checks were completed independently and are outside this technical task. That statement supersedes the earlier technical release hold for the Hero/P7/P8 assets without creating a new legal conclusion in project documentation.
+- Package the approved self-contained Hero model at the content-addressed URL `/assets/hero/mecha-aa69672c.glb`. Its SHA-256 is `AA69672CF29A4ABAA1BC354AB79FFF1848A1CF8A9909A37F3A64C2F231A3D8F5`, its size is 2,667,520 bytes, and its embedded buffers/textures require no adjacent model assets.
+- Run the existing delayed `GlacialHeroStage` initialization in production as well as development. Preserve every approved camera, pose, material, light, hazard stripe, entrance, typography and responsive value. Do not preload the 2.54 MiB model ahead of the server-rendered identity.
+- Retain the complete HTML/CSS fallback on loader/WebGL failure. Reduced motion renders a static model pose without a continuous animation loop. Intersection and page-visibility lifecycle suspension remain unchanged.
+- Keep `/assets/provisional/*` blocked in production and do not expose archived Hero inspectors or cinematic routes. The new hashed asset receives a one-year immutable cache header.
+- Local production and development captures at 1440×900, plus mobile, reduced-motion and blocked-model fallback evidence, establish technical parity. P7/P8 production regression checks remain passing. No deployment or push is part of this owner-review checkpoint.
 
 ## Primary references
 - P2 Aceternity component references: https://ui.aceternity.com/components/background-cubes-grid ; https://ui.aceternity.com/components/encrypted-text ; https://ui.aceternity.com/components/layout-text-flip ; https://ui.aceternity.com/components/floating-dock . Free component usage/licensing guidance: https://ui.aceternity.com/components and https://ui.aceternity.com/licence .

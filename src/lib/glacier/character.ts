@@ -3,7 +3,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { CHARACTER_MANIFEST, type CharacterClip } from "./manifest";
 
-// Provisional local-development asset. Permission scope is documented in DESIGN_REFERENCES.
+// Approved production asset. The manifest keeps the character independently replaceable.
 export type { CharacterClip } from "./manifest";
 export type MaterialRole = "silver" | "graphite" | "gold" | "emissive";
 
